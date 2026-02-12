@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Tracking System | Company Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="ats-style.css">
+</head>
+<body class="neon">
+    <div class="ats-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-ats">
+                    <span class="logo-icon">⚡</span>
+                    <div>
+                        <div class="logo-text-main">INTERNSKILL</div>
+                        <div class="logo-text-sub">COMPANY PORTAL</div>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-section">
+                    <div class="nav-label">MAIN MENU</div>
+                    <a href="#" class="nav-item active" onclick="switchTab('dashboard', event)">
+                        <span class="nav-icon">📊</span>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="../Home page/index.html" class="nav-item">
+                        <span class="nav-icon">🏠</span>
+                        <span>HOME PAGE</span>
+                    </a>
+                </div>
+
+                <div class="nav-section">
+                    <div class="nav-label">RECRUITMENT</div>
+                    <a href="#" class="nav-item" onclick="switchTab('applicants', event)">
+                        <span class="nav-icon">👥</span>
+                        <span>Applicants (ATS)</span>
+                        <span class="badge">5</span>
+                    </a>
+                    <a href="#" class="nav-item" onclick="switchTab('jobs', event)">
+                        <span class="nav-icon">📝</span>
+                        <span>Posted Jobs</span>
+                    </a>
+                    <a href="#" class="nav-item" onclick="switchTab('profile', event)">
+                        <span class="nav-icon">🏢</span>
+                        <span>Company Profile</span>
+                    </a>
+                </div>
+            </nav>
+
+            <div class="sidebar-footer">
+                <p>© 2026 TechNova Inc.</p>
+                <p>v2.5.0 (Enterprise)</p>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="ats-header">
+                <div class="header-left">
+                    <h1 id="page-title">Dashboard Overview</h1>
+                    <p class="header-subtitle">Manage your hiring pipeline efficiently</p>
+                </div>
+                <div class="header-right">
+                    <div class="user-profile">
+                        <div class="user-avatar">AS</div>
+                        <div class="user-info">
+                            <div class="user-name">Ashish Sarkate</div>
+                            <div class="user-role">HR MANAGER</div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Tab -->
+                <section id="dashboard-tab" class="tab-content active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📨</div>
+                            <div class="stat-info">
+                                <div class="stat-value">5</div>
+                                <div class="stat-label">New Applications</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">👤</div>
+                            <div class="stat-info">
+                                <div class="stat-value">12</div>
+                                <div class="stat-label">Total Applicants</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✓</div>
+                            <div class="stat-info">
+                                <div class="stat-value">3</div>
+                                <div class="stat-label">Shortlisted</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📋</div>
+                            <div class="stat-info">
+                                <div class="stat-value">2</div>
+                                <div class="stat-label">Active Jobs</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="recent-activity">
+                        <h2>Recent Activity</h2>
+                        <div class="activity-list">
+                            <div class="activity-item">
+                                <span class="activity-icon">➕</span>
+                                <div class="activity-text">
+                                    <div class="activity-title">New Application</div>
+                                    <div class="activity-desc">Swaraj Koyande applied for Java Backend position</div>
+                                    <div class="activity-time">2 hours ago</div>
+                                </div>
+                            </div>
+                            <div class="activity-item">
+                                <span class="activity-icon">➕</span>
+                                <div class="activity-text">
+                                    <div class="activity-title">New Application</div>
+                                    <div class="activity-desc">Karan Bhoir applied for UX Designer position</div>
+                                    <div class="activity-time">4 hours ago</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Applicants Tab -->
+                <section id="applicants-tab" class="tab-content">
+                    <div class="applicants-header">
+                        <input type="text" id="searchBox" class="search-box" placeholder="Search by name, email, or skills...">
+                        <select id="statusFilter" class="filter-select">
+                            <option value="">All Status</option>
+                            <option value="new">New</option>
+                            <option value="review">Under Review</option>
+                            <option value="shortlisted">Shortlisted</option>
+                            <option value="rejected">Rejected</option>
+                        </select>
+                    </div>
+
+                    <div class="applicants-grid" id="applicantsGrid">
+                        <!-- Applications will be loaded here -->
+                    </div>
+                </section>
+
+                <!-- Jobs Tab -->
+                <section id="jobs-tab" class="tab-content">
+                    <div class="jobs-container">
+                        <h2>Posted Job Openings</h2>
+                        <div class="jobs-list" id="jobsList">
+                            <!-- Jobs will be loaded here -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Company Profile Tab -->
+                <section id="profile-tab" class="tab-content">
+                    <div class="profile-container">
+                        <h2>Company Profile</h2>
+                        <form class="profile-form" id="profileForm">
+                            <div class="form-group">
+                                <label>Company Name</label>
+                                <input type="text" id="profileCompanyName" value="TechNova Solutions" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Contact Person</label>
+                                <input type="text" id="profileContactPerson" value="Ashish Sarkate" placeholder="Enter name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email</label>
+                                <input type="email" id="profileEmail" value="hr@technova.com" readonly>
+                            </div>
+                            <div class="form-group">
+                                <label>Location</label>
+                                <input type="text" id="profileLocation" value="Mumbai, India" placeholder="Enter location">
+                            </div>
+                            <div class="form-group">
+                                <label>Website</label>
+                                <input type="url" id="profileWebsite" value="https://technova.com" placeholder="Enter website">
+                            </div>
+                            <button type="submit" class="btn-submit">Save Changes</button>
+                        </form>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Detail Modal -->
+    <div id="applicationModal" class="modal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div class="modal-header">
+                <h2>Application Details</h2>
+            </div>
+            <div class="modal-body">
+                <div class="applicant-detail-header">
+                    <div class="detail-avatar" id="detailAvatar">SK</div>
+                    <div class="detail-header-info">
+                        <h3 id="detailName">Swaraj Koyande</h3>
+                        <p id="detailPosition">Java Backend</p>
+                    </div>
+                </div>
+
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Email</label>
+                        <p id="detailEmail">swaraj@example.com</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Phone</label>
+                        <p id="detailPhone">9876543210</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Qualification</label>
+                        <p id="detailQualification">B.Tech Computer Science</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Skills</label>
+                        <p id="detailSkills">Java, Spring Boot, AWS</p>
+                    </div>
+                </div>
+
+                <div class="detail-section">
+                    <label>Application Status</label>
+                    <select id="statusSelect" class="status-select">
+                        <option value="new">New</option>
+                        <option value="review">Under Review</option>
+                        <option value="shortlisted">Shortlisted</option>
+                        <option value="rejected">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn-secondary" onclick="closeModal()">Close</button>
+                    <button class="btn-primary" onclick="updateStatus()">Save Changes</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="ats-script.js"></script>
+</body>
+</html>

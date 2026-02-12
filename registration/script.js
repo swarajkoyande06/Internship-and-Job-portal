@@ -6,7 +6,7 @@ function switchUser(type) {
 
             // Fields that are mandatory for students
             const studentReqFields = [
-                'stdPhone', 'stdSSC', 'stdHSC', 'stdCollege', 'stdStream'
+                'stdPhone', 'stdBirthDate'
             ];
 
             if (type === 'student') {
@@ -16,7 +16,10 @@ function switchUser(type) {
                 cBtn.classList.remove('active');
                 
                 // Set student fields back to required
-                studentReqFields.forEach(id => document.getElementById(id).required = true);
+                studentReqFields.forEach(id => {
+                    const field = document.getElementById(id);
+                    if (field) field.required = true;
+                });
             } else {
                 studentSection.style.display = 'none';
                 companySection.style.display = 'block';
@@ -24,7 +27,10 @@ function switchUser(type) {
                 sBtn.classList.remove('active');
                 
                 // Disable student required fields so Company can submit
-                studentReqFields.forEach(id => document.getElementById(id).required = false);
+                studentReqFields.forEach(id => {
+                    const field = document.getElementById(id);
+                    if (field) field.required = false;
+                });
             }
         }
 

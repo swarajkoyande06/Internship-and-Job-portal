@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Portal | Internship & Job Portal</title>
+</head>
+<body style="margin: 0; padding: 0; background: #240454; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: Poppins, sans-serif; color: #e6eef8;">
+    <div style="text-align: center;">
+        <h1>Redirecting to ATS Dashboard...</h1>
+        <p>If you are not redirected automatically, <a href="ats-dashboard.html" style="color: #00d4ff; text-decoration: none;">click here</a></p>
+    </div>
+    <script>
+        // Auto-redirect to ATS dashboard
+        window.location.href = 'ats-dashboard.html';
+
+        
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans h-screen flex overflow-hidden">
+
+    <aside class="w-72 bg-dark-900 text-white flex flex-col shadow-2xl z-20 hidden md:flex">
+        <div class="h-24 flex items-center px-8 border-b border-slate-800">
+            <div class="w-10 h-10 bg-gradient-to-br from-brand-400 to-brand-600 rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-brand-500/30">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+            </div>
+            <div>
+                <span class="text-xl font-bold tracking-tight block leading-none">TechNova</span>
+                <span class="text-xs text-slate-400 tracking-widest uppercase font-semibold">Enterprise</span>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
+            <p class="px-4 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Main Menu</p>
+            
+            <button onclick="nav('dashboard', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-900/50 transition-all group">
+                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+                Dashboard Overview
+            </button>
+            
+            <button onclick="nav('applicants', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                <div class="relative mr-3">
+                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <span class="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full animate-pulse"></span>
+                </div>
+                Applicants (ATS)
+            </button>
+            
+            <p class="px-4 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 mt-8">Recruitment</p>
+
+            <button onclick="nav('jobs', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Post New Job
+            </button>
+            
+            <button onclick="nav('mails', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Mail History
+            </button>
+            
+            <button onclick="nav('profile', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                Company Profile
+            </button>
+        </nav>
+
+        <div class="p-6 border-t border-slate-800 text-xs text-slate-500 text-center">
+            &copy; 2026 TechNova Inc. <br> v2.5.0 (Enterprise)
+        </div>
+    </aside>
+
+    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50 relative">
+        
+        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 z-10 shadow-sm">
+            
+            <div>
+                <h1 id="page-title" class="text-2xl font-bold text-slate-800 tracking-tight">Dashboard Overview</h1>
+                <p class="text-xs text-slate-400 mt-0.5">Manage your hiring pipeline efficiently</p>
+            </div>
+
+            <div class="flex items-center gap-6">
+                <button class="relative p-2 text-slate-400 hover:text-brand-600 transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    <span class="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full border border-white"></span>
+                </button>
+
+                <div class="flex items-center gap-3 pl-6 border-l border-slate-200 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
+                    <div class="text-right hidden md:block">
+                        <p class="text-sm font-bold text-slate-800">Ashish Sarkate</p>
+                        <p class="text-xs text-brand-600 font-semibold uppercase tracking-wide">Senior HR Manager</p>
+                    </div>
+                    <div class="relative">
+                        <div class="w-10 h-10 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold border-2 border-brand-500 shadow-sm">AS</div>
+                        <span class="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-green-500 ring-2 ring-white"></span>
+                    </div>
+                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                </div>
+            </div>
+        </header>
+
+        <div class="flex-1 overflow-y-auto p-6 md:p-10 scroll-smooth">
+            
+            <div id="dashboard" class="section fade-in block">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
+                        <div class="p-4 rounded-xl bg-blue-50 text-blue-600 mr-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Total Applicants</p>
+                            <p class="text-3xl font-extrabold text-slate-800">124</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
+                        <div class="p-4 rounded-xl bg-purple-50 text-purple-600 mr-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Pending Review</p>
+                            <p class="text-3xl font-extrabold text-slate-800">38</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
+                        <div class="p-4 rounded-xl bg-green-50 text-green-600 mr-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Hired Candidates</p>
+                            <p class="text-3xl font-extrabold text-slate-800">8</p>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
+                        <div class="p-4 rounded-xl bg-orange-50 text-orange-600 mr-4">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Active Jobs</p>
+                            <p id="activeJobsStat" class="text-3xl font-extrabold text-slate-800">2</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+                    <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center">
+                        <span class="w-2 h-6 bg-brand-500 rounded mr-3"></span>
+                        Recent Recruitment Activity
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="text-xs font-semibold tracking-wide text-slate-500 uppercase border-b border-slate-200 bg-slate-50">
+                                    <th class="px-4 py-3">Candidate</th>
+                                    <th class="px-4 py-3">Role</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3">Date</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-sm">
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-4 py-3 font-medium text-slate-700">John Doe</td>
+                                    <td class="px-4 py-3">Frontend Dev</td>
+                                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-bold text-yellow-700 bg-yellow-100 rounded-full">Pending</span></td>
+                                    <td class="px-4 py-3 text-slate-500">2 mins ago</td>
+                                </tr>
+                                <tr class="hover:bg-slate-50">
+                                    <td class="px-4 py-3 font-medium text-slate-700">Sarah Smith</td>
+                                    <td class="px-4 py-3">Java Backend</td>
+                                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-bold text-red-700 bg-red-100 rounded-full">Rejected</span></td>
+                                    <td class="px-4 py-3 text-slate-500">1 hour ago</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div id="applicants" class="section hidden fade-in">
+                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+                    
+                    <div id="app-1" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
+                        <div class="h-2 bg-brand-500 w-full"></div> <div class="p-6">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center">
+                                    <div class="h-14 w-14 rounded-full bg-slate-100 flex items-center justify-center text-xl font-bold text-slate-600 mr-4 border-2 border-white shadow-md">SK</div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-800 group-hover:text-brand-600 transition-colors">Swaraj Koyande</h3>
+                                        <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Java Backend</p>
+                                    </div>
+                                </div>
+                                <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-xs font-bold border border-slate-200">New</span>
+                            </div>
+
+                            <div class="mb-6 space-y-3">
+                                <div class="flex items-center text-xs text-slate-500">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                    Skills: Java, Spring Boot, AWS
+                                </div>
+                                <div class="flex items-center text-xs text-slate-500">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Applied: Feb 10, 2026
+                                </div>
+                            </div>
+
+                            <button onclick="viewResume(1)" class="w-full mb-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Review Resume
+                            </button>
+
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                <button class="btn-analyze w-full bg-slate-900 text-white py-3 rounded-lg text-sm font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2" onclick="analyze(1)">
+                                    <svg class="w-5 h-5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    Run AI Analysis
+                                </button>
+
+                                <div id="res-1" class="hidden mt-4">
+                                    <div class="flex justify-between items-end mb-2">
+                                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Match Score</span>
+                                        <span id="score-text-1" class="text-2xl font-black text-slate-800">0%</span>
+                                    </div>
+                                    <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden mb-4 shadow-inner">
+                                        <div id="fill-1" class="h-full bg-green-500 w-0 transition-all duration-1000 ease-out"></div>
+                                    </div>
+                                    
+                                    <div class="flex gap-3">
+                                        <button onclick="decide(1, 'Rejected', 'Swaraj Koyande')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-red-600 hover:bg-red-50 border border-red-200 transition-colors">Reject</button>
+                                        <button onclick="decide(1, 'Approved', 'Swaraj Koyande')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-colors">Approve</button>
+                                    </div>
+                                </div>
+                                <div id="status-1" class="hidden mt-4 text-center text-sm font-bold p-3 rounded-lg border"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="app-2" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
+                        <div class="h-2 bg-purple-500 w-full"></div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-start mb-6">
+                                <div class="flex items-center">
+                                    <div class="h-14 w-14 rounded-full bg-slate-100 flex items-center justify-center text-xl font-bold text-slate-600 mr-4 border-2 border-white shadow-md">KB</div>
+                                    <div>
+                                        <h3 class="text-lg font-bold text-slate-800 group-hover:text-purple-600 transition-colors">Karan Bhoir</h3>
+                                        <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">UX Designer</p>
+                                    </div>
+                                </div>
+                                <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-xs font-bold border border-slate-200">New</span>
+                            </div>
+
+                            <div class="mb-6 space-y-3">
+                                <div class="flex items-center text-xs text-slate-500">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                                    Skills: Figma, CSS, Photoshop
+                                </div>
+                                <div class="flex items-center text-xs text-slate-500">
+                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                    Applied: Feb 11, 2026
+                                </div>
+                            </div>
+
+                            <button onclick="viewResume(2)" class="w-full mb-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                                Review Resume
+                            </button>
+
+                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                <button class="btn-analyze w-full bg-slate-900 text-white py-3 rounded-lg text-sm font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2" onclick="analyze(2)">
+                                    <svg class="w-5 h-5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+                                    Run AI Analysis
+                                </button>
+
+                                <div id="res-2" class="hidden mt-4">
+                                    <div class="flex justify-between items-end mb-2">
+                                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Match Score</span>
+                                        <span id="score-text-2" class="text-2xl font-black text-slate-800">0%</span>
+                                    </div>
+                                    <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden mb-4 shadow-inner">
+                                        <div id="fill-2" class="h-full bg-red-500 w-0 transition-all duration-1000 ease-out"></div>
+                                    </div>
+                                    
+                                    <div class="flex gap-3">
+                                        <button onclick="decide(2, 'Rejected', 'Karan Bhoir')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-red-600 hover:bg-red-50 border border-red-200 transition-colors">Reject</button>
+                                        <button onclick="decide(2, 'Approved', 'Karan Bhoir')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-colors">Approve</button>
+                                    </div>
+                                </div>
+                                <div id="status-2" class="hidden mt-4 text-center text-sm font-bold p-3 rounded-lg border"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="jobs" class="section hidden fade-in">
+                <div class="w-full bg-white p-10 rounded-3xl shadow-lg border border-slate-100 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-10 opacity-5">
+                        <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
+                    </div>
+                    
+                    <h2 class="text-3xl font-extrabold text-slate-800 mb-2 relative z-10">Create Job Opening</h2>
+                    <p class="text-slate-500 text-base mb-10 relative z-10">Configure your job posting and set the AI screening parameters.</p>
+                    
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-10">
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Job Title</label>
+                                <input type="text" id="jobTitle" placeholder="e.g. Senior Full Stack Engineer" class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition font-medium text-lg shadow-sm">
+                            </div>
+                            
+                            <div class="grid grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Employment Type</label>
+                                    <select class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition bg-white">
+                                        <option>Full Time</option>
+                                        <option>Internship</option>
+                                        <option>Contract</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Location</label>
+                                    <select class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition bg-white">
+                                        <option>Remote</option>
+                                        <option>On-Site (Mumbai)</option>
+                                        <option>Hybrid</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Estimated Salary Range</label>
+                                <div class="flex items-center gap-4">
+                                    <input type="text" placeholder="Min" class="w-full px-5 py-4 rounded-xl border border-slate-200 outline-none">
+                                    <span class="text-slate-400 font-bold">-</span>
+                                    <input type="text" placeholder="Max" class="w-full px-5 py-4 rounded-xl border border-slate-200 outline-none">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-6">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Required Skills (AI Tags)</label>
+                                <div class="relative">
+                                    <input type="text" id="jobSkills" placeholder="React, Java, AWS, Python..." class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition font-medium text-lg shadow-sm pl-12">
+                                    <svg class="w-6 h-6 text-slate-400 absolute left-4 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
+                                </div>
+                                <p class="text-xs text-brand-600 mt-2 font-medium">✨ These tags will be used by the Applicant Tracking System to score resumes.</p>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-2">Job Description</label>
+                                <textarea rows="5" class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition resize-none" placeholder="Describe the role responsibilities..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 pt-8 border-t border-slate-100 flex justify-end gap-4 relative z-10">
+                        <button class="px-8 py-3 rounded-xl font-bold text-slate-500 hover:bg-slate-50 transition">Save Draft</button>
+                        <button onclick="postJob()" class="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold shadow-xl shadow-slate-900/20 hover:bg-slate-800 hover:scale-105 transition transform">🚀 Publish Job Opening</button>
+                    </div>
+                </div>
+                
+                <div class="mt-8">
+                    <h3 class="text-lg font-bold text-slate-800 mb-4">Active Listings</h3>
+                    <div id="postedJobsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                    <p id="noJobsMessage" class="text-slate-400 italic">No jobs posted yet.</p>
+                </div>
+            </div>
+
+            <div id="mails" class="section hidden fade-in">
+                <div class="w-full bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
+                    <div class="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <div>
+                            <h2 class="text-2xl font-extrabold text-slate-800">Communication Log</h2>
+                            <p class="text-slate-500 text-sm mt-1">Audit trail of automated emails sent to applicants.</p>
+                        </div>
+                        <button class="px-5 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-600 shadow-sm hover:bg-slate-50">Export Logs</button>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left">
+                            <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-100">
+                                <tr>
+                                    <th class="px-8 py-4">Status</th>
+                                    <th class="px-8 py-4">Recipient</th>
+                                    <th class="px-8 py-4">Subject</th>
+                                    <th class="px-8 py-4">Date Sent</th>
+                                    <th class="px-8 py-4">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="mailTableBody" class="divide-y divide-slate-100 text-sm">
+                                </tbody>
+                        </table>
+                        <div id="emptyMailState" class="p-12 text-center text-slate-400 italic">
+                            No emails sent yet. Approve or reject candidates to generate logs.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile" class="section hidden fade-in">
+                <div class="w-full bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
+                    <div class="h-48 bg-gradient-to-r from-slate-800 to-slate-900 relative">
+                        <div class="absolute bottom-4 right-6 text-white text-xs opacity-50">Recommended Size: 1600x400px</div>
+                    </div>
+
+                    <div class="px-10 pb-10 relative">
+                        <div class="w-32 h-32 bg-white rounded-2xl border-4 border-white shadow-xl -mt-16 flex items-center justify-center relative cursor-pointer group mb-6">
+                            <span class="text-3xl font-black text-slate-800">TN</span>
+                            <div class="absolute inset-0 bg-black/50 rounded-xl hidden group-hover:flex items-center justify-center text-white text-xs font-bold transition">Change Logo</div>
+                        </div>
+
+                        <h2 class="text-3xl font-extrabold text-slate-800 mb-8">Company Settings</h2>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Company Name</label>
+                                    <input type="text" value="TechNova Solutions" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Industry / Sector</label>
+                                    <input type="text" value="SaaS / Software Development" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Website URL</label>
+                                    <input type="text" value="https://technova.inc" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 text-brand-600">
+                                </div>
+                            </div>
+
+                            <div class="space-y-6">
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">About Us (Public)</label>
+                                    <textarea rows="6" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 resize-none leading-relaxed">TechNova is a leading innovator in cloud solutions. We believe in empowering the next generation of engineers through rigorous training and real-world project experience.</textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-slate-700 mb-2">Headquarters Address</label>
+                                    <input type="text" value="1204 Tech Park, Navi Mumbai, India" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mt-10 pt-8 border-t border-slate-100 flex justify-end">
+                            <button class="bg-brand-600 text-white px-10 py-3 rounded-xl font-bold shadow-lg shadow-brand-600/30 hover:bg-brand-700 transition">Save Profile Changes</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="resumeModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center fade-in">
+        <div class="bg-white w-full max-w-2xl h-[85vh] rounded-2xl shadow-2xl flex flex-col relative overflow-hidden transform scale-100 transition-transform">
+            <div class="bg-slate-50 px-8 py-5 flex justify-between items-center border-b border-slate-200">
+                <h3 class="font-bold text-slate-700">Resume Preview</h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-3xl leading-none">&times;</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-12 bg-slate-100">
+                <div id="resumeContent" class="bg-white shadow-xl p-10 min-h-full border border-slate-200 text-sm leading-relaxed text-slate-700 rounded-sm"></div>
+            </div>
+            <div class="px-8 py-5 border-t border-slate-200 bg-white flex justify-end gap-3">
+                <button onclick="closeModal()" class="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-bold hover:bg-slate-50">Close</button>
+                <button class="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        let jobs = JSON.parse(localStorage.getItem('jobs')) || [];
+        const applicants = [
+            { name: 'Swaraj Koyande', skills: ['Java', 'Spring Boot', 'AWS', 'MySQL'], role: 'Java Backend' },
+            { name: 'Karan Bhoir', skills: ['Figma', 'Photoshop', 'CSS'], role: 'UX Designer' }
+        ];
+        
+        // Dummy Mail Log
+        let mailLog = [];
+
+        // --- NAVIGATION ---
+        function nav(sectionId, btn) {
+            document.querySelectorAll('.nav-item').forEach(el => {
+                el.classList.remove('bg-brand-600', 'text-white', 'shadow-lg');
+                el.classList.add('text-slate-400', 'hover:bg-slate-800');
+            });
+            btn.classList.remove('text-slate-400', 'hover:bg-slate-800');
+            btn.classList.add('bg-brand-600', 'text-white', 'shadow-lg');
+
+            document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden');
+
+            const titles = {
+                'dashboard': 'Dashboard Overview',
+                'applicants': 'Applicant Tracking System (ATS)',
+                'jobs': 'Job & Internship Management',
+                'mails': 'Sent Mail History',
+                'profile': 'Company Profile'
+            };
+            document.getElementById('page-title').innerText = titles[sectionId];
+        }
+
+        // --- JOB LOGIC ---
+        function renderJobs() {
+            const list = document.getElementById('postedJobsList');
+            const noMsg = document.getElementById('noJobsMessage');
+            list.innerHTML = '';
+            
+            if (jobs.length === 0) {
+                noMsg.style.display = 'block';
+            } else {
+                noMsg.style.display = 'none';
+                jobs.forEach(job => {
+                    list.innerHTML += `
+                        <div class="p-5 bg-white rounded-xl border border-slate-200 shadow-sm flex justify-between items-center">
+                            <div>
+                                <p class="font-bold text-slate-800 text-lg">${job.title}</p>
+                                <p class="text-sm text-slate-500 mt-1">Tags: ${job.skills.join(', ')}</p>
+                            </div>
+                            <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-bold uppercase tracking-wide">Active</span>
+                        </div>
+                    `;
+                });
+                document.getElementById('activeJobsStat').innerText = jobs.length;
+            }
+        }
+
+        function postJob() {
+            const title = document.getElementById('jobTitle').value;
+            const skills = document.getElementById('jobSkills').value.split(',').map(s => s.trim()).filter(s => s);
+            if (title && skills.length) {
+                jobs.push({ title, skills });
+                localStorage.setItem('jobs', JSON.stringify(jobs));
+                renderJobs();
+                document.getElementById('jobTitle').value = '';
+                document.getElementById('jobSkills').value = '';
+                alert("Job Posted Successfully!");
+            } else {
+                alert("Please fill in Job Title and Skills.");
+            }
+        }
+
+        // --- MAIL LOGIC (NEW) ---
+        function renderMails() {
+            const tbody = document.getElementById('mailTableBody');
+            const empty = document.getElementById('emptyMailState');
+            tbody.innerHTML = '';
+
+            if (mailLog.length === 0) {
+                empty.style.display = 'block';
+            } else {
+                empty.style.display = 'none';
+                mailLog.forEach(mail => {
+                    tbody.innerHTML += `
+                        <tr class="hover:bg-slate-50 border-b border-slate-50 group">
+                            <td class="px-8 py-4">
+                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Sent
+                                </span>
+                            </td>
+                            <td class="px-8 py-4 font-semibold text-slate-700">${mail.to}</td>
+                            <td class="px-8 py-4 text-slate-600">${mail.subject}</td>
+                            <td class="px-8 py-4 text-slate-500 text-xs">${mail.date}</td>
+                            <td class="px-8 py-4">
+                                <button class="text-brand-600 hover:text-brand-800 font-bold text-xs uppercase tracking-wide">View</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+            }
+        }
+
+        function addMailLog(to, status) {
+            const subject = status === 'Approved' ? "Congrats! Interview Next Steps" : "Update on your application";
+            const date = new Date().toLocaleString();
+            mailLog.unshift({ to, subject, date }); // Add to top
+            renderMails();
+        }
+
+
+        // --- AI LOGIC ---
+        function analyze(id) {
+            const btn = document.querySelector(`#app-${id} .btn-analyze`);
+            const res = document.getElementById(`res-${id}`);
+            const fill = document.getElementById(`fill-${id}`);
+            const scoreText = document.getElementById(`score-text-${id}`);
+
+            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Analyzing...`;
+            
+            setTimeout(() => {
+                btn.style.display = "none";
+                res.classList.remove("hidden");
+                const targetScore = id === 1 ? 94 : 35; 
+                scoreText.innerText = targetScore + "%";
+                fill.style.width = targetScore + "%";
+                if(targetScore < 50) fill.classList.replace('bg-green-500', 'bg-red-500');
+            }, 1500);
+        }
+
+        function decide(id, status, name) {
+            const res = document.getElementById(`res-${id}`);
+            const statusDiv = document.getElementById(`status-${id}`);
+            res.classList.add("hidden");
+            statusDiv.classList.remove("hidden");
+            
+            if(status === 'Approved') {
+                statusDiv.classList.add('bg-green-50', 'text-green-700', 'border-green-200');
+                statusDiv.innerHTML = `✅ Candidate Approved`;
+            } else {
+                statusDiv.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
+                statusDiv.innerHTML = `❌ Candidate Rejected`;
+            }
+            
+            // Trigger Email Simulation
+            addMailLog(name, status);
+            alert(`System: Automated email sent to ${name} regarding ${status} status.`);
+        }
+
+        // --- RESUME ---
+        function viewResume(id) {
+            const app = applicants[id-1];
+            const content = `
+                <div class="text-center mb-8 pb-8 border-b border-slate-200">
+                    <h1 class="text-3xl font-black text-slate-800 mb-2">${app.name}</h1>
+                    <p class="text-slate-500 font-medium">${app.role} | Engineering Student</p>
+                    <div class="flex justify-center gap-4 mt-4 text-sm text-slate-600 font-medium">
+                        <span>📍 Mumbai, India</span>
+                        <span>📧 applicant@example.com</span>
+                    </div>
+                </div>
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Professional Summary</h3>
+                <p class="mb-8 text-slate-700 leading-relaxed">Passionate developer seeking internship opportunities. Highly skilled in ${app.skills.join(', ')}. Eager to contribute to enterprise-level projects.</p>
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Technical Stack</h3>
+                <div class="flex flex-wrap gap-2 mb-8">
+                    ${app.skills.map(s => `<span class="bg-slate-800 text-white px-3 py-1 rounded text-xs font-bold">${s}</span>`).join('')}
+                </div>
+                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Education</h3>
+                <div>
+                    <p class="font-bold text-slate-800">Bachelor of Engineering (Computer Science)</p>
+                    <p class="text-slate-500">Mumbai University | 2024 - 2028</p>
+                </div>
+            `;
+            document.getElementById('resumeContent').innerHTML = content;
+            document.getElementById('resumeModal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('resumeModal').classList.add('hidden'); }
+
+        renderJobs();
+        renderMails();
+    </script>
+</body>
+</html>

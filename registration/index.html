@@ -127,43 +127,45 @@
 
         <script src="script.js"></script>
         <script>
-        // Registration form submit — posts minimal fields to backend API
+        // Simplified registration form submit
                 (function(){
             const form = document.getElementById('registrationForm');
             form.addEventListener('submit', async function(e){
                 e.preventDefault();
+                
                 const email = document.getElementById('userEmail').value.trim();
                 const password = document.getElementById('password').value;
                 const passwordRepeat = document.getElementById('passwordRepeat').value;
-                const studentFields = document.getElementById('student-fields');
                 const companyFields = document.getElementById('company-fields');
-                const role = (companyFields && companyFields.style.display !== 'none') ? 'company' : 'student';
-                const name = role === 'student' ? (document.getElementById('fullName').value || '') : (document.getElementById('companyName') ? document.getElementById('companyName').value : '');
-                const phone = document.getElementById('stdPhone') ? document.getElementById('stdPhone').value : '';
-                const birth_date = document.getElementById('stdBirthDate') ? document.getElementById('stdBirthDate').value : null;
-                const age = document.getElementById('stdAge') ? document.getElementById('stdAge').value : null;
-                const gender = document.getElementById('genderSelect') ? document.getElementById('genderSelect').value : '';
-                const qualification = document.getElementById('qualificationInput') ? document.getElementById('qualificationInput').value : '';
-                const company_name = document.getElementById('companyName') ? document.getElementById('companyName').value : '';
-                const contact_person = document.getElementById('companyContact') ? document.getElementById('companyContact').value : '';
-                const website = document.getElementById('companyWebsite') ? document.getElementById('companyWebsite').value : '';
-                const company_location = document.getElementById('companyLocation') ? document.getElementById('companyLocation').value : '';
+                const role = (companyFields.style.display !== 'none') ? 'company' : 'student';
 
-                if (!email || !password) { alert('Please provide email and password'); return; }
-                if (password !== passwordRepeat) { alert('Passwords do not match'); return; }
+                if (!email || !password) { 
+                    alert('Please provide email and password'); 
+                    return; 
+                }
+                if (password !== passwordRepeat) { 
+                    alert('Passwords do not match'); 
+                    return; 
+                }
 
-                try {
-                    const res = await fetch('http://localhost:3000/api/register', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ name, email, password, role, phone, birth_date, age, gender, qualification, company_name, contact_person, website, company_location })
-                    });
-                    const data = await res.json();
-                    if (!res.ok) throw new Error(data.error || 'Registration failed');
-                    alert('Registered: ' + data.email);
+                // Store company data if registering as company
+                if (role === 'company') {
+                    const companyData = {
+                        email: email,
+                        companyName: document.getElementById('companyName').value || '',
+                        contactPerson: document.getElementById('companyContact').value || '',
+                        website: document.getElementById('companyWebsite').value || '',
+                        location: document.getElementById('companyLocation').value || '',
+                        password: password
+                    };
+                    localStorage.setItem('companyProfile', JSON.stringify(companyData));
+                }
+
+                // Redirect based on user role
+                if (role === 'company') {
+                    window.location.href = '../company 1/index.html';
+                } else {
                     window.location.href = '../Home page/index.html';
-                } catch (err) {
-                    alert(err.message);
                 }
             });
         })();
