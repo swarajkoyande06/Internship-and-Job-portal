@@ -1,0 +1,135 @@
+document.addEventListener('DOMContentLoaded', function () {
+  const slides = document.querySelectorAll('.hero-slider .slide');
+  const dots = document.querySelectorAll('.hero-dots .dot');
+  const prevBtn = document.querySelector('.hero-arrow.prev');
+  const nextBtn = document.querySelector('.hero-arrow.next');
+  const loginBtn = document.querySelector('.btn.login');
+  const filterPills = document.querySelectorAll('.filter-pills .pill');
+  const jobCards = document.querySelectorAll('.job-cards .job-card');
+  
+  // Handle login button navigation
+  if (loginBtn) {
+    loginBtn.addEventListener('click', () => {
+      window.location.href = '../registration/index.html';
+    });
+  }
+  
+  // Handle CTA button scroll navigation
+  const findInternshipsBtn = document.querySelector('#findInternshipsBtn');
+  const exploreJobsBtn = document.querySelector('#exploreJobsBtn');
+  
+  if (findInternshipsBtn) {
+    findInternshipsBtn.addEventListener('click', () => {
+      document.getElementById('internships').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  
+  if (exploreJobsBtn) {
+    exploreJobsBtn.addEventListener('click', () => {
+      document.getElementById('fresher-jobs').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+  
+  // Handle filter pill functionality
+  filterPills.forEach(pill => {
+    pill.addEventListener('click', function() {
+      // Remove active class from all pills
+      filterPills.forEach(p => p.classList.remove('active'));
+      // Add active class to clicked pill
+      this.classList.add('active');
+      
+      // Get the selected category
+      const selectedCategory = this.textContent.trim();
+      
+      // Filter job cards based on selected category
+      jobCards.forEach(card => {
+        const cardCategories = card.getAttribute('data-category').split(' ');
+        if (cardCategories.includes(selectedCategory)) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+  
+  if (!slides || slides.length === 0) return;
+
+  let idx = 0;
+  const total = slides.length;
+  const intervalMs = 2500; // 2.5 seconds
+
+  function show(i) {
+    idx = (i + total) % total;
+    slides.forEach((s, j) => {
+      s.classList.toggle('active', j === idx);
+    });
+    dots.forEach((d, j) => {
+      d.classList.toggle('active', j === idx);
+    });
+  }
+
+  // initial
+  show(idx);
+
+  // auto rotate
+  let timer = setInterval(() => {
+    show(idx + 1);
+  }, intervalMs);
+
+  // manual navigation
+  if (nextBtn) nextBtn.addEventListener('click', () => {
+    clearInterval(timer);
+    show(idx + 1);
+    timer = setInterval(() => show(idx + 1), intervalMs);
+  });
+
+  if (prevBtn) prevBtn.addEventListener('click', () => {
+    clearInterval(timer);
+    show(idx - 1);
+    timer = setInterval(() => show(idx + 1), intervalMs);
+  });
+
+  // dot navigation
+  dots.forEach((dot) => {
+    dot.addEventListener('click', (e) => {
+      const dotIdx = parseInt(e.target.dataset.index);
+      clearInterval(timer);
+      show(dotIdx);
+      timer = setInterval(() => show(idx + 1), intervalMs);
+    });
+  });
+
+  // pause rotation when hovering hero (optional)
+  const hero = document.querySelector('.hero');
+  if (hero) {
+    hero.addEventListener('mouseenter', () => clearInterval(timer));
+    hero.addEventListener('mouseleave', () => {
+      timer = setInterval(() => {
+        show(idx + 1);
+      }, intervalMs);
+    });
+  }
+
+  // subtle neon flicker for hero title + logo glow
+  const heroTitle = document.querySelector('.hero-content h1');
+  const logo = document.querySelector('.logo');
+
+  function randomFlicker() {
+    if (!heroTitle) return;
+    heroTitle.classList.add('flicker');
+    setTimeout(() => heroTitle.classList.remove('flicker'), 120 + Math.random() * 140);
+    setTimeout(randomFlicker, 2000 + Math.random() * 4200);
+  }
+
+  setTimeout(randomFlicker, 1500);
+
+  if (logo) {
+    setInterval(() => {
+      logo.style.transition = 'filter 600ms ease';
+      logo.style.filter = 'drop-shadow(0 0 22px rgba(106,92,255,0.22)) drop-shadow(0 0 12px rgba(0,212,255,0.08))';
+      setTimeout(() => (logo.style.filter = ''), 900 + Math.random() * 900);
+    }, 4500 + Math.random() * 3000);
+  }
+});
+

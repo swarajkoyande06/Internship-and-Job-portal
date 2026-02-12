@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up | Internship & Job Portal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="neon">
+    
+
+    <div class="main-container">
+        <div class="left-side">
+            <div class="overlay"></div>
+            <div class="left-content">
+                <button class="back-btn" onclick="window.location.href='../Home page/index.html';" aria-label="Back to home">
+                    <svg class="back-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                        <!-- Roof -->
+                        <polygon points="10,45 50,15 90,45" fill="currentColor" />
+                        <!-- House body -->
+                        <rect x="20" y="45" width="60" height="35" rx="4" fill="currentColor" />
+                        <!-- Chimney -->
+                        <rect x="66" y="22" width="6" height="12" rx="1" fill="currentColor" />
+                    </svg>
+                </button>
+                <h2>Join Our Network</h2>
+                <p>Find Internships and Jobs as per your Skills & Knowlegde. Boost your Experience with us.</p>
+            </div>
+        </div>
+
+        <div class="right-side">
+            
+            <div class="form-wrapper">
+                <h1>Sign Up</h1>
+
+                <div class="role-toggle">
+                    <button id="btnStudent" class="active" onclick="switchUser('student')">Student</button>
+                    <button id="btnCompany" onclick="switchUser('company')">Company</button>
+                </div>
+
+                <form id="registrationForm">
+                    <div class="input-box">
+                        <label>Email Address <span class="required">*</span></label>
+                        <input type="email" placeholder="email@example.com" id="userEmail" required>
+                    </div>
+
+                    <div id="student-fields">
+                        <div class="input-box">
+                            <label>Full Name</label>
+                            <input type="text" id="fullName" placeholder="Your full name">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-box">
+                                <label>Phone Number <span class="required">*</span></label>
+                                <input type="tel" placeholder="xxxxxx" id="stdPhone" required>
+                            </div>
+                            <div class="input-box">
+                                <label>Date of Birth <span class="required">*</span></label>
+                                <input type="date" id="stdBirthDate" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-box">
+                                <label>Age</label>
+                                <input type="number" id="stdAge" readonly placeholder="Age will appear here">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="input-box">
+                                <label>Gender</label>
+                                <select id="genderSelect">
+                                    <option value="">Select</option>
+                                    <option>Male</option>
+                                    <option>Female</option>
+                                    <option>Other</option>
+                                </select>
+                            </div>
+                            <div class="input-box">
+                                <label>Qualification (Current)</label>
+                                <input type="text" id="qualificationInput" placeholder="e.g. Pursuing B.E.">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="company-fields" style="display: none;">
+                        <div class="input-box">
+                            <label>Company Name</label>
+                            <input type="text" id="companyName" placeholder="Tech Solutions Pvt Ltd">
+                        </div>
+                        <div class="input-box">
+                            <label>HR / Contact Person Name</label>
+                            <input type="text" id="companyContact" placeholder="Name of Recruiter">
+                        </div>
+                        <div class="input-box">
+                            <label>Company Website URL</label>
+                            <input type="url" id="companyWebsite" placeholder="https://www.company.com">
+                        </div>
+                        <div class="input-box">
+                            <label>Company Location</label>
+                            <input type="text" id="companyLocation" placeholder="City, State">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="input-box">
+                            <label>Password <span class="required">*</span></label>
+                            <input type="password" id="password" placeholder="********" required>
+                        </div>
+                        <div class="input-box">
+                            <label>Repeat Password <span class="required">*</span></label>
+                            <input type="password" id="passwordRepeat" placeholder="********" required>
+                        </div>
+                    </div>
+
+                    <div class="footer-row">
+                        <button type="submit" class="signup-btn">Sign Up</button>
+                        <a href="/Login page/index.html" class="signin-link">Login &rarr;</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+        <script src="script.js"></script>
+        <script>
+        // Registration form submit — posts minimal fields to backend API
+                (function(){
+            const form = document.getElementById('registrationForm');
+            form.addEventListener('submit', async function(e){
+                e.preventDefault();
+                const email = document.getElementById('userEmail').value.trim();
+                const password = document.getElementById('password').value;
+                const passwordRepeat = document.getElementById('passwordRepeat').value;
+                const studentFields = document.getElementById('student-fields');
+                const companyFields = document.getElementById('company-fields');
+                const role = (companyFields && companyFields.style.display !== 'none') ? 'company' : 'student';
+                const name = role === 'student' ? (document.getElementById('fullName').value || '') : (document.getElementById('companyName') ? document.getElementById('companyName').value : '');
+                const phone = document.getElementById('stdPhone') ? document.getElementById('stdPhone').value : '';
+                const birth_date = document.getElementById('stdBirthDate') ? document.getElementById('stdBirthDate').value : null;
+                const age = document.getElementById('stdAge') ? document.getElementById('stdAge').value : null;
+                const gender = document.getElementById('genderSelect') ? document.getElementById('genderSelect').value : '';
+                const qualification = document.getElementById('qualificationInput') ? document.getElementById('qualificationInput').value : '';
+                const company_name = document.getElementById('companyName') ? document.getElementById('companyName').value : '';
+                const contact_person = document.getElementById('companyContact') ? document.getElementById('companyContact').value : '';
+                const website = document.getElementById('companyWebsite') ? document.getElementById('companyWebsite').value : '';
+                const company_location = document.getElementById('companyLocation') ? document.getElementById('companyLocation').value : '';
+
+                if (!email || !password) { alert('Please provide email and password'); return; }
+                if (password !== passwordRepeat) { alert('Passwords do not match'); return; }
+
+                try {
+                    const res = await fetch('http://localhost:3000/api/register', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ name, email, password, role, phone, birth_date, age, gender, qualification, company_name, contact_person, website, company_location })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.error || 'Registration failed');
+                    alert('Registered: ' + data.email);
+                    window.location.href = '../Home page/index.html';
+                } catch (err) {
+                    alert(err.message);
+                }
+            });
+        })();
+        </script>
+</body>
+</html>
