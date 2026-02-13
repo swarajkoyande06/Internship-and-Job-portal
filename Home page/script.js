@@ -256,3 +256,35 @@ cards.forEach(card => {
 });
 
 
+document.addEventListener('DOMContentLoaded', () => {
+    const switcher = document.getElementById('themeSwitcher');
+    const themeLink = document.getElementById('theme-style');
+
+    // 1. Get the saved theme index from browser memory
+    const savedIndex = localStorage.getItem('globalThemeIndex') || 0;
+
+    // 2. Apply the theme to the current page
+    if (themeLink) {
+        // If we are on a subpage (Internships/Jobs), we need the "../" path
+        // We detect this by checking if the current URL contains those folders
+        const isSubPage = window.location.pathname.includes('/internships/') || 
+                         window.location.pathname.includes('/jobs/');
+        
+        const pathPrefix = isSubPage ? "../Home page/" : "";
+        
+        // Define our theme files
+        const themes = ["style.css", "style2.css"];
+        themeLink.setAttribute('href', pathPrefix + themes[savedIndex]);
+    }
+
+    // 3. Setup the Switcher (Only if it exists on this page)
+    if (switcher) {
+        switcher.selectedIndex = savedIndex;
+        switcher.addEventListener('change', function() {
+            localStorage.setItem('globalThemeIndex', this.selectedIndex);
+            // Refresh the current page to apply changes
+            location.reload(); 
+        });
+    }
+});
+
