@@ -206,3 +206,29 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
+
+const sections = document.querySelectorAll(".job-cards");
+
+const sectionObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+        if (entry.isIntersecting) {
+
+            const cards = entry.target.querySelectorAll(".job-card");
+
+            cards.forEach((card, index) => {
+                setTimeout(() => {
+                    card.classList.add("show");
+                }, index * 120);
+            });
+
+            sectionObserver.unobserve(entry.target);
+        }
+    });
+}, {
+    threshold: 0.4
+});
+
+sections.forEach(section => {
+    sectionObserver.observe(section);
+});
+
