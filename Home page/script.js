@@ -131,5 +131,78 @@ document.addEventListener('DOMContentLoaded', function () {
       setTimeout(() => (logo.style.filter = ''), 900 + Math.random() * 900);
     }, 4500 + Math.random() * 3000);
   }
+
+  // Scroll Animation Observer
+  const observerOptions = {
+    threshold: 0.1,
+    rootMargin: '0px 0px -100px 0px'
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        // Add scroll animation classes only for course cards
+        if (entry.target.classList.contains('course-card')) {
+          entry.target.classList.add('fade-scale');
+        }
+        if (entry.target.classList.contains('fresher-jobs') || entry.target.classList.contains('placement-courses')) {
+          entry.target.classList?.add('in-view');
+          entry.target.querySelector('h2')?.classList.add('in-view');
+        }
+
+        // Add visible class for animations
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, 50);
+
+        observer.unobserve(entry.target);
+      }
+    });
+  }, observerOptions);
+
+  // Observe all job cards without animation
+  document.querySelectorAll('.job-card').forEach((card, index) => {
+    observer.observe(card);
+  });
+
+  document.querySelectorAll('.course-card').forEach((card, index) => {
+    card.classList.add(`stagger-${(index % 4) + 1}`);
+    observer.observe(card);
+  });
+
+  // Observe section headings
+  document.querySelectorAll('.fresher-jobs h2, .placement-courses h2').forEach(heading => {
+    observer.observe(heading);
+    heading.classList.add('slide-left');
+  });
+
+  // Observe sections
+  document.querySelectorAll('.fresher-jobs, .placement-courses').forEach(section => {
+    observer.observe(section);
+    section.classList.add('section-gradient');
+  });
+
+  // Search card animation
+  const searchCard = document.querySelector('.search-card');
+  if (searchCard) {
+    observer.observe(searchCard);
+    searchCard.classList.add('fade-up');
+  }
+
+  // Add parallax effect on mouse move for enhanced visual
+  document.addEventListener('mousemove', (e) => {
+    const cards = document.querySelectorAll('.job-card, .course-card');
+    cards.forEach(card => {
+      const rect = card.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width;
+      const y = (e.clientY - rect.top) / rect.height;
+      
+      const rotateX = (y - 0.5) * 5;
+      const rotateY = (x - 0.5) * 5;
+      
+      card.style.setProperty('--rotateX', rotateX + 'deg');
+      card.style.setProperty('--rotateY', rotateY + 'deg');
+    });
+  });
 });
 

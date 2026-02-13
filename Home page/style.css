@@ -214,6 +214,126 @@ header{
     font-size: 0.85rem;
     color: #6b7280;
 }
+/* Gradient Animation Keyframes */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes glow {
+  0%, 100% { filter: drop-shadow(0 0 8px rgba(0, 212, 255, 0.3)); }
+  50% { filter: drop-shadow(0 0 20px rgba(184, 107, 255, 0.6)); }
+}
+/* Scroll Animation Classes */
+.fade-up {
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.fade-up.visible {
+  animation: fadeInUp 0.8s ease-out forwards;
+}
+
+.fade-scale {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.fade-scale.visible {
+  animation: fadeInScale 0.8s ease-out forwards;
+}
+
+.slide-left {
+  opacity: 0;
+  transform: translateX(-40px);
+}
+
+.slide-left.visible {
+  animation: slideInLeft 0.8s ease-out forwards;
+}
+
+.slide-right {
+  opacity: 0;
+  transform: translateX(40px);
+}
+
+.slide-right.visible {
+  animation: slideInRight 0.8s ease-out forwards;
+}
+
+.glow-effect {
+  animation: glow 3s ease-in-out infinite;
+}
+/* Section Headers */
+.fresher-jobs h2,
+.placement-courses h2 {
+  position: relative;
+  display: inline-block;
+}
+
+.fresher-jobs h2::after,
+.placement-courses h2::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 0;
+  width: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue), var(--neon-purple));
+  border-radius: 2px;
+  transition: width 0.6s ease;
+}
+
+.fresher-jobs h2.in-view::after,
+.placement-courses h2.in-view::after {
+  width: 100%;
+}
+
 
 .rating-badge{
     background: #ff6b35;
