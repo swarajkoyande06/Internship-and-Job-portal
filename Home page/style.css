@@ -122,8 +122,8 @@ header{
 .pill.active{background:linear-gradient(90deg,var(--neon-indigo),var(--neon-blue));color:#051023;border-color:rgba(106,92,255,0.12)}
 
 .job-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.job-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.6);transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(106,92,255,0.04)}
-.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 60px rgba(0,0,0,0.7)}
+.job-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(10, 158, 244, 0.01));padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.6);transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(106,92,255,0.04)}
+.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 60px rgba(4, 104, 244, 0.256)}
 .job-title{font-size:1.05rem;font-weight:700;color:rgba(230,238,255,0.95);margin-bottom:6px}
 .company-name{font-size:0.9rem;color:#ffffff;margin-bottom:10px}
 .job-location,.job-salary{font-size:0.9rem;color:rgba(255,255,255,0.85);margin-bottom:6px}
@@ -185,7 +185,7 @@ header{
 .course-card{
     padding: 20px;
     border-radius: 12px;
-    box-shadow: 0 4px 16px rgba(16, 24, 40, 0.08);
+    box-shadow: 0 4px 16px rgba(15, 16, 16, 0.991);
     transition: transform 200ms ease, box-shadow 200ms ease;
     cursor: pointer;
 }
@@ -356,7 +356,7 @@ header{
 .course-card h4{
     margin: 12px 0;
     font-size: 1rem;
-    color: #1a1a1a;
+    color: #090909;
     font-weight: 600;
 }
 
