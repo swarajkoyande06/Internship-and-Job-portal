@@ -225,7 +225,7 @@ const sectionObserver = new IntersectionObserver((entries) => {
         }
     });
 }, {
-    threshold: 0.4
+    threshold: 0.6
 });
 
 sections.forEach(section => {

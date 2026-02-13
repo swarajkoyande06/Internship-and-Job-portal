@@ -392,3 +392,7 @@ h1 {
         margin-bottom: 18px;
     }
 }
+input:focus {
+    outline: none;
+    box-shadow: 0 0 10px #00f0ff;
+}
