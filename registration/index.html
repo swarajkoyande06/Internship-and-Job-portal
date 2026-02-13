@@ -126,49 +126,5 @@
     </div>
 
         <script src="script.js"></script>
-        <script>
-        // Simplified registration form submit
-                (function(){
-            const form = document.getElementById('registrationForm');
-            form.addEventListener('submit', async function(e){
-                e.preventDefault();
-                
-                const email = document.getElementById('userEmail').value.trim();
-                const password = document.getElementById('password').value;
-                const passwordRepeat = document.getElementById('passwordRepeat').value;
-                const companyFields = document.getElementById('company-fields');
-                const role = (companyFields.style.display !== 'none') ? 'company' : 'student';
-
-                if (!email || !password) { 
-                    alert('Please provide email and password'); 
-                    return; 
-                }
-                if (password !== passwordRepeat) { 
-                    alert('Passwords do not match'); 
-                    return; 
-                }
-
-                // Store company data if registering as company
-                if (role === 'company') {
-                    const companyData = {
-                        email: email,
-                        companyName: document.getElementById('companyName').value || '',
-                        contactPerson: document.getElementById('companyContact').value || '',
-                        website: document.getElementById('companyWebsite').value || '',
-                        location: document.getElementById('companyLocation').value || '',
-                        password: password
-                    };
-                    localStorage.setItem('companyProfile', JSON.stringify(companyData));
-                }
-
-                // Redirect based on user role
-                if (role === 'company') {
-                    window.location.href = '../company 1/index.html';
-                } else {
-                    window.location.href = '../Home page/index.html';
-                }
-            });
-        })();
-        </script>
 </body>
 </html>
