@@ -123,7 +123,7 @@ header{
 
 .job-cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .job-card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(10, 158, 244, 0.01));padding:18px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,0.6);transition:transform .18s ease,box-shadow .18s ease;border:1px solid rgba(106,92,255,0.04)}
-.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 60px rgba(4, 104, 244, 0.256)}
+.job-card:hover{transform:translateY(-6px);box-shadow:0 16px 60px rgba(5, 5, 5, 0.256)}
 .job-title{font-size:1.05rem;font-weight:700;color:rgba(230,238,255,0.95);margin-bottom:6px}
 .company-name{font-size:0.9rem;color:#ffffff;margin-bottom:10px}
 .job-location,.job-salary{font-size:0.9rem;color:rgba(255,255,255,0.85);margin-bottom:6px}
@@ -424,4 +424,15 @@ header{
 .job-card.show {
     opacity: 1;
     transform: rotateY(0deg) translateY(0);
+}
+.job-card {
+    transition: 
+        transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.25s ease;
+}
+
+/* When user touches / clicks */
+.job-card.lift {
+    transform: translateY(-10px) scale(1.05);
+    box-shadow: 0 20px 40px rgba(0, 3, 9, 0.612);
 }

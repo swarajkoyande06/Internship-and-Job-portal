@@ -231,4 +231,28 @@ const sectionObserver = new IntersectionObserver((entries) => {
 sections.forEach(section => {
     sectionObserver.observe(section);
 });
+const cards = document.querySelectorAll(".job-card");
+
+cards.forEach(card => {
+
+    // Desktop hover
+    card.addEventListener("mouseenter", () => {
+        card.classList.add("lift");
+    });
+
+    card.addEventListener("mouseleave", () => {
+        card.classList.remove("lift");
+    });
+
+    // Mobile touch
+    card.addEventListener("touchstart", () => {
+        card.classList.add("lift");
+    });
+
+    card.addEventListener("touchend", () => {
+        card.classList.remove("lift");
+    });
+
+});
+
 
