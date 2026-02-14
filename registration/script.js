@@ -143,3 +143,7 @@ async function handleRegistration(e) {
         alert('Registration failed: ' + error.message);
     }
 }
+
+
+
+

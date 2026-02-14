@@ -396,3 +396,33 @@ input:focus {
     outline: none;
     box-shadow: 0 0 10px #00f0ff;
 }
+
+.form-wrapper {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    padding: 30px;
+}
+
+.input-box input:focus,
+.input-box select:focus {
+    outline: none;
+    border-bottom: 2px solid #22d3ee;
+    box-shadow: 0 5px 15px rgba(34,211,238,0.3);
+    transform: scale(1.02);
+    transition: 0.3s ease;
+}
+.input-box input,
+.input-box select {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+    padding: 10px 5px;
+    color: white;
+    transition: 0.3s ease;
+}
+

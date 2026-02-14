@@ -31,9 +31,9 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
     min-height: 100vh;
-    padding: 20px;
+    padding: 0;
+    margin: 0;
 }
 
 body.neon:before {
@@ -46,25 +46,59 @@ body.neon:before {
     pointer-events: none;
 }
 
-/* Back Button */
+.container {
+    max-width: var(--max-w);
+    margin: 0 auto;
+    padding: 0 20px;
+    position: relative;
+    z-index: 2;
+}
+
+
+
+.logo {
+    font-weight: 700;
+    font-size: 1.25rem;
+    font-family: 'Orbitron', sans-serif;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    text-shadow: 0 0 18px rgba(106,92,255,0.22), 0 0 26px rgba(0,212,255,0.08);
+}
+
+.back-link {
+    color: var(--neon-blue);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    padding: 6px 12px;
+    border-radius: 6px;
+    transition: transform .18s ease, box-shadow .18s ease;
+}
+
+.back-link:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 30px rgba(0,212,255,0.06);
+}
+
 .back-btn {
-    position: fixed;
-    top: 20px;
-    left: 20px;
+    position: absolute;
+    top: 5px;
+    
     background: linear-gradient(90deg, rgba(62, 7, 146, 0.2), rgba(43, 3, 173, 0.2));
+    
     color: var(--neon-blue);
     padding: 8px 16px;
+    
     font-size: 0.85rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s ease;
     font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
     z-index: 10;
-    border: 1px solid rgba(0,212,255,0.1);
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
 }
 
 .back-btn:hover {
@@ -78,196 +112,287 @@ body.neon:before {
 }
 
 .back-logo {
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
     color: #ffffff;
     display: block;
 }
 
-/* Login Container */
-.login-container {
+/* Main Form Container */
+.main-container {
     display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
-    max-width: 450px;
-    position: relative;
-    z-index: 2;
-}
-
-/* Login Box */
-.login-box {
+    max-width: 1000px;
     background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
     border: 1px solid rgba(106,92,255,0.06);
     border-radius: 16px;
-    padding: 48px 40px;
+    overflow: hidden;
     box-shadow: 0 20px 60px rgba(0,0,0,0.4);
-    width: 100%;
     position: relative;
     z-index: 2;
+    margin: 20px auto;
+    min-height: 600px;
 }
 
-.login-box h1 {
-    font-family: 'Orbitron', sans-serif;
+/* Left Side Branding */
+.left-side {
+    flex: 1;
+    background: url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?auto=format&fit=crop&q=80&w=1000') no-repeat center center/cover;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 40px;
+    min-height: 600px;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, rgba(120, 40, 211, 0.85), rgba(6,6,119,0.85));
+}
+
+.left-content {
+    position: relative;
+    color: white;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+.left-content h2 {
     font-size: 2rem;
-    font-weight: 700;
+    margin-bottom: 12px;
+    font-family: 'Orbitron', sans-serif;
     background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    text-shadow: 0 0 18px rgba(0,212,255,0.12), 0 0 36px rgba(184,107,255,0.08);
-    margin-bottom: 8px;
-    text-align: center;
+    font-weight: 700;
 }
 
-.login-subtitle {
-    color: rgba(255,255,255,0.7);
+.left-content p {
     font-size: 0.95rem;
-    text-align: center;
-    margin-bottom: 32px;
+    opacity: 0.85;
+    line-height: 1.5;
 }
 
-.login-form {
+/* Right Side Form */
+.right-side {
+    flex: 1.2;
+    padding: 45px;
+    background: transparent;
+    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+}
+
+.right-side::-webkit-scrollbar {
+    width: 6px;
+}
+
+.right-side::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.right-side::-webkit-scrollbar-thumb {
+    background: rgba(106,92,255,0.3);
+    border-radius: 10px;
+}
+
+.right-side::-webkit-scrollbar-thumb:hover {
+    background: rgba(106,92,255,0.5);
+}
+
+h1 {
+    font-size: 2rem;
+    background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
     margin-bottom: 24px;
+    font-weight: 700;
+    font-family: 'Orbitron', sans-serif;
 }
 
-/* Input Box */
-.input-box {
+/* Toggle Button Styling */
+.role-toggle {
     display: flex;
-    flex-direction: column;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(106,92,255,0.12);
+    padding: 4px;
+    border-radius: 12px;
+    margin-bottom: 28px;
+    gap: 4px;
+}
+
+.role-toggle button {
+    flex: 1;
+    border: none;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.role-toggle button.active {
+    background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue));
+    color: #051023;
+    box-shadow: 0 6px 20px rgba(106,92,255,0.2);
+}
+
+.role-toggle button:hover:not(.active) {
+    color: rgba(255,255,255,0.8);
+}
+
+/* Input Styles */
+.input-box {
+    margin-bottom: 18px;
 }
 
 .input-box label {
-    color: rgba(255,255,255,0.9);
-    font-size: 0.9rem;
-    font-weight: 600;
-    margin-bottom: 8px;
     display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: rgba(230,238,255,0.7);
+    letter-spacing: 0.6px;
+    margin-bottom: 6px;
 }
 
-.input-box input {
-    padding: 12px 16px;
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 10px;
-    background: rgba(255,255,255,0.03);
-    color: #ffffff;
-    font-family: Poppins, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+.required {
+    color: #ff6b9d;
+    margin-left: 2px;
+}
+
+.input-box input,
+.input-box select {
+    width: 100%;
+    border: none;
+    border-bottom: 1.5px solid rgba(0,212,255,0.12);
+    padding: 10px 0;
     font-size: 0.95rem;
+    outline: none;
+    background: transparent;
+    color: #ffffff;
     transition: all 0.3s ease;
+}
+
+.input-box select option {
+    background: #1a0a3d;
+    color: #ffffff;
 }
 
 .input-box input::placeholder {
-    color: rgba(255,255,255,0.5);
+    color: rgba(255,255,255,0.45);
 }
 
-.input-box input:focus {
-    outline: none;
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(0,212,255,0.3);
-    box-shadow: 0 0 20px rgba(0,212,255,0.1);
+.input-box input:focus,
+.input-box select:focus {
+    border-bottom: 1.5px solid var(--neon-blue);
+    box-shadow: 0 4px 12px rgba(0,212,255,0.1);
 }
 
-/* Remember & Forgot */
-.remember-forgot {
+.input-box select {
+    cursor: pointer;
+}
+
+/* Layout Rows */
+.form-row {
+    display: flex;
+    gap: 20px;
+}
+
+.form-row .input-box {
+    flex: 1;
+}
+
+/* Footer and Button */
+.footer-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(106,92,255,0.06);
 }
 
-.remember-label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: rgba(255,255,255,0.8);
-    font-size: 0.9rem;
-    cursor: pointer;
-    user-select: none;
-}
-
-.remember-label input[type="checkbox"] {
-    width: 16px;
-    height: 16px;
-    cursor: pointer;
-    accent-color: var(--neon-blue);
-}
-
-.forgot-link {
-    color: var(--neon-blue);
-    text-decoration: none;
-    font-size: 0.9rem;
-    transition: all 0.3s ease;
-}
-
-.forgot-link:hover {
-    color: var(--neon-purple);
-    text-shadow: 0 0 10px rgba(0,212,255,0.3);
-}
-
-/* Login Button */
-.btn-login {
+.signup-btn {
     background: linear-gradient(90deg, var(--neon-purple), var(--neon-blue));
     color: #051023;
-    padding: 12px 16px;
     border: none;
+    padding: 12px 32px;
     border-radius: 10px;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
     box-shadow: 0 10px 40px rgba(106,92,255,0.16), 0 0 60px rgba(0,212,255,0.06);
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-}
-
-.btn-login:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 15px 50px rgba(106,92,255,0.25), 0 0 80px rgba(0,212,255,0.12);
-}
-
-.btn-login:active {
-    transform: translateY(-2px);
-}
-
-/* Sign Up Link */
-.signup-link {
-    text-align: center;
-    color: rgba(255,255,255,0.8);
-    font-size: 0.95rem;
-}
-
-.signup-link a {
-    color: var(--neon-blue);
-    text-decoration: none;
-    font-weight: 600;
     transition: all 0.3s ease;
 }
 
-.signup-link a:hover {
-    color: var(--neon-purple);
-    text-shadow: 0 0 10px rgba(0,212,255,0.3);
+.signup-btn:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 50px rgba(106,92,255,0.2), 0 0 80px rgba(0,212,255,0.08);
+}
+
+.signin-link {
+    text-decoration: none;
+    color: rgba(230,238,255,0.8);
+    font-weight: 500;
+    font-size: 0.9rem;
+    transition: color 0.3s ease;
+}
+
+.signin-link:hover {
+    color: var(--neon-blue);
 }
 
 /* Responsive */
-@media (max-width: 600px) {
-    .login-box {
-        padding: 32px 24px;
+@media (max-width: 900px) {
+    .main-container {
+        flex-direction: column;
     }
 
-    .login-box h1 {
-        font-size: 1.6rem;
+    .left-side {
+        min-height: 250px;
+        padding: 30px;
     }
 
-    .login-subtitle {
-        font-size: 0.85rem;
+    .left-content h2 {
+        font-size: 1.5rem;
     }
 
-    .back-btn {
-        top: 12px;
-        left: 12px;
-        padding: 6px 12px;
+    .left-content p {
+        font-size: 0.9rem;
     }
+
+    .right-side {
+        padding: 30px;
+    }
+
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 0;
+    }
+
+    .form-row .input-box {
+        margin-bottom: 18px;
+    }
+}
+input:focus {
+    outline: none;
+    box-shadow: 0 0 10px #00f0ff;
 }

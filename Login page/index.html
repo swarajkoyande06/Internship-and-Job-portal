@@ -5,75 +5,63 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login | Internship & Job Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="../registration/style.css">
 </head>
 <body class="neon">
-    <div class="login-container">
-        <button class="back-btn" onclick="window.location.href='../Home page/index.html';" aria-label="Back to home">
-            <svg class="back-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                <!-- Roof -->
-                <polygon points="10,45 50,15 90,45" fill="currentColor" />
-                <!-- House body -->
-                <rect x="20" y="45" width="60" height="35" rx="4" fill="currentColor" />
-                <!-- Chimney -->
-                <rect x="66" y="22" width="6" height="12" rx="1" fill="currentColor" />
-            </svg>
-        </button>
+    
 
-        <div class="login-box">
-            <h1>Welcome Back</h1>
-            <p class="login-subtitle">Login to your account to continue</p>
-            
-            <form class="login-form" id="loginForm">
-                <div class="input-box">
-                    <label for="uname">Email Address</label>
-                    <input type="email" placeholder="Enter your email" name="uname" id="uname" required>
+    <div class="main-container">
+        <div class="left-side">
+            <div class="overlay"></div>
+            <div class="left-content">
+                <button class="back-btn" onclick="window.location.href='../Home page/index.html';" aria-label="Back to home">
+                    <svg class="back-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <polygon points="10,45 50,15 90,45" fill="currentColor" />
+                        <rect x="20" y="45" width="60" height="35" rx="4" fill="currentColor" />
+                        <rect x="66" y="22" width="6" height="12" rx="1" fill="currentColor" />
+                    </svg>
+                </button>
+                <h2>Welcome Back!</h2>
+                <p>Find Internships and Jobs as per your Skills & Knowledge. Boost your Experience with us.</p>
+            </div>
+        </div>
+
+        <div class="right-side">
+            <div class="form-wrapper">
+                <h1>Log In</h1>
+
+                <div class="role-toggle">
+                    <button id="btnStudent" class="active" onclick="switchUser('student')">Student</button>
+                    <button id="btnCompany" onclick="switchUser('company')">Company</button>
                 </div>
 
-                <div class="input-box">
-                    <label for="psw">Password</label>
-                    <input type="password" placeholder="Enter your password" name="psw" id="psw" required>
-                </div>
+                <form id="loginForm">
+                    <div class="input-box">
+                        <label>Email Address <span class="required">*</span></label>
+                        <input type="email" placeholder="email@example.com" id="userEmail" required>
+                    </div>
 
-                <div class="remember-forgot">
-                    <label class="remember-label">
-                        <input type="checkbox" name="remember"> Remember me
-                    </label>
-                    <a href="#" class="forgot-link">Forgot password?</a>
-                </div>
+                    <div class="input-box">
+                        <label>Password <span class="required">*</span></label>
+                        <input type="password" id="password" placeholder="********" required>
+                    </div>
 
-                <button type="submit" class="btn-login">Login</button>
-            </form>
+                    <div class="forgot-pass-container">
+                        <a href="#" class="forgot-link">Forgot Password?</a>
+                    </div>
 
-            <script>
-            (function(){
-                const form = document.getElementById('loginForm');
-                form.addEventListener('submit', async function(e){
-                    e.preventDefault();
-                    const email = document.getElementById('uname').value.trim();
-                    const password = document.getElementById('psw').value;
-                    if (!email || !password) { alert('Enter email and password'); return; }
-                    try {
-                        const res = await fetch('http://localhost:3000/api/login', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ email, password })
-                        });
-                        const data = await res.json();
-                        if (!res.ok) throw new Error(data.error || 'Login failed');
-                        // on success, redirect to home page
-                        window.location.href = '../Home page/index.html';
-                    } catch (err) {
-                        alert(err.message);
-                    }
-                });
-            })();
-            </script>
-
-            <div class="signup-link">
-                Don't have an account? <a href="../registration/index.html">Sign Up</a>
+                    <div class="footer-row">
+                        <button type="submit" class="signup-btn">Log In</button>
+                        <div class="signup-redirect">
+                            <span>Don't have an account?</span>
+                            <a href="../registration/index.html" class="signin-link">Sign Up &rarr;</a>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
     </div>
+
+    <script src="script.js"></script>
 </body>
 </html>

@@ -1,0 +1,89 @@
+/**
+ * Switch between Student and Company login modes
+ */
+function switchUser(type) {
+    const sBtn = document.getElementById('btnStudent');
+    const cBtn = document.getElementById('btnCompany');
+
+    if (type === 'student') {
+        sBtn.classList.add('active');
+        cBtn.classList.remove('active');
+        // You can store the current role in a data attribute or global variable
+        document.getElementById('loginForm').dataset.role = 'student';
+    } else {
+        cBtn.classList.add('active');
+        sBtn.classList.remove('active');
+        document.getElementById('loginForm').dataset.role = 'company';
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const loginForm = document.getElementById('loginForm');
+    
+    // Set default role on load
+    if (loginForm) {
+        loginForm.dataset.role = 'student';
+        loginForm.addEventListener('submit', handleLogin);
+    }
+});
+
+/**
+ * Handle Login Form Submission
+ */
+async function handleLogin(e) {
+    e.preventDefault();
+
+    const email = document.getElementById('userEmail').value.trim();
+    const password = document.getElementById('password').value;
+    const role = e.target.dataset.role;
+
+    if (!email || !password) {
+        alert('Please provide both email and password');
+        return;
+    }
+
+    // Build login data
+    const loginData = {
+        email: email,
+        password: password,
+        role: role
+    };
+
+    try {
+        // Change the URL to your actual login endpoint
+        const response = await fetch('http://localhost:3000/api/login', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(loginData)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            alert('Login failed: ' + (data.error || 'Invalid credentials'));
+            return;
+        }
+
+        // 1. Success! Store the token or user data
+        alert('Login successful! Redirecting...');
+        localStorage.setItem('userToken', data.token); // Example if you use JWT
+        localStorage.setItem('userProfile', JSON.stringify(data.user));
+
+        // 2. Redirect based on role
+        if (role === 'company') {
+            window.location.href = '../company 1/index.html';
+        } else {
+            window.location.href = '../Home page/index.html';
+        }
+
+    } catch (error) {
+        console.error('Login error:', error);
+        alert('An error occurred during login. Please try again later.');
+    }
+}
+
+
+
+
