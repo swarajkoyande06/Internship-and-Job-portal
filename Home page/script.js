@@ -288,3 +288,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+const user = localStorage.getItem("user");
+
+if(user){
+    document.querySelector(".login-btn").style.display="none";
+    document.getElementById("userMenu").style.display="block";
+    document.getElementById("username").innerText = user;
+}
+function logout(){
+    localStorage.removeItem("user");
+    window.location.href="login.html";
+}
