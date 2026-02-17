@@ -85,7 +85,19 @@ async function handleLogin(e) {
             localStorage.setItem('companyProfile', JSON.stringify(companyProfile));
             window.location.href = '../company 1/index.html';
         } else {
-            window.location.href = '../Home page/index.html';
+            const u = data.user || {};
+            const studentProfile = {
+                name:          u.name          || '',
+                email:         email,
+                phone:         u.phone         || '',
+                birth_date:    u.birth_date     || '',
+                age:           u.age            || '',
+                gender:        u.gender         || '',
+                qualification: u.qualification  || '',
+                role:          'student'
+            };
+            localStorage.setItem('studentProfile', JSON.stringify(studentProfile));
+            window.location.href = '../student/index.html';
         }
 
     } catch (error) {
@@ -93,7 +105,3 @@ async function handleLogin(e) {
         alert('An error occurred during login. Please try again later.');
     }
 }
-
-
-
-

@@ -235,6 +235,30 @@
         .job-detail-section h4 { font-size: 0.72rem; font-weight: 700; color: rgba(255,255,255,0.3); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; }
         .job-detail-section p { font-size: 0.83rem; color: rgba(200,210,240,0.72); line-height: 1.7; }
 
+        /* ══ Confirm / Withdraw Modals ══ */
+        .confirm-modal-overlay { position: fixed; inset: 0; background: rgba(4,0,16,0.88); backdrop-filter: blur(8px); z-index: 200; display: none; align-items: center; justify-content: center; }
+        .confirm-modal-overlay.open { display: flex; }
+        .confirm-modal-box { background: linear-gradient(135deg, rgba(18,8,42,0.98), rgba(8,4,26,0.98)); border: 1px solid rgba(0,212,255,0.22); border-radius: 20px; width: 90%; max-width: 420px; overflow: hidden; box-shadow: 0 28px 70px rgba(0,0,0,0.7); animation: fadeInUp 0.25s ease-out forwards; }
+        .confirm-modal-box.danger { border-color: rgba(255,80,80,0.28); }
+        .confirm-modal-icon { font-size: 2.6rem; text-align: center; padding: 28px 24px 0; }
+        .confirm-modal-title { font-family: 'Orbitron', sans-serif; font-size: 0.95rem; font-weight: 700; color: #e6eef8; text-align: center; padding: 10px 24px 6px; }
+        .confirm-modal-msg { font-size: 0.82rem; color: rgba(200,210,240,0.6); text-align: center; padding: 0 24px 22px; line-height: 1.6; }
+        .confirm-job-name { color: var(--neon-blue); font-weight: 700; display: block; margin-top: 4px; }
+        .confirm-modal-box.danger .confirm-job-name { color: #ff6b6b; }
+        .confirm-modal-actions { display: flex; gap: 10px; padding: 0 20px 20px; }
+        .confirm-cancel-btn { flex: 1; padding: 11px; border-radius: 10px; background: transparent; border: 1px solid rgba(106,92,255,0.2); color: rgba(200,210,240,0.6); font-family: 'Poppins', sans-serif; font-weight: 600; font-size: 0.84rem; cursor: pointer; transition: all 0.2s; }
+        .confirm-cancel-btn:hover { border-color: rgba(106,92,255,0.4); color: #e6eef8; }
+        .confirm-ok-btn { flex: 1; padding: 11px; border-radius: 10px; border: none; background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue)); color: #030f1e; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.84rem; cursor: pointer; box-shadow: 0 6px 22px rgba(0,212,255,0.2); transition: all 0.2s; }
+        .confirm-ok-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,212,255,0.3); }
+        .confirm-ok-btn.danger { background: linear-gradient(90deg, #ff4d4d, #ff8c00); box-shadow: 0 6px 22px rgba(255,80,80,0.2); }
+        .confirm-ok-btn.danger:hover { box-shadow: 0 10px 28px rgba(255,80,80,0.35); }
+
+        /* Applied card on listing — two-row button */
+        .btn-applied-wrap { margin-top: 12px; display: flex; flex-direction: column; gap: 6px; }
+        .btn-applied-tag { background: rgba(0,255,140,0.09); border: 1px solid rgba(0,255,140,0.2); color: #00ff8c; font-family: 'Poppins', sans-serif; font-size: 0.76rem; font-weight: 700; padding: 7px 14px; border-radius: 8px; text-align: center; }
+        .btn-withdraw { background: transparent; border: 1px solid rgba(255,80,80,0.22); color: #ff6b6b; font-family: 'Poppins', sans-serif; font-size: 0.74rem; font-weight: 600; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s; width: 100%; }
+        .btn-withdraw:hover { background: rgba(255,80,80,0.08); border-color: rgba(255,80,80,0.4); }
+
         /* ══ Scrollbar ══ */
         ::-webkit-scrollbar { width: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
@@ -482,6 +506,39 @@
         <div class="modal-footer">
             <button class="btn-ghost" onclick="closeModal()">Close</button>
             <button class="btn-primary" id="modal-apply-btn" onclick="applyFromModal()">Apply Now</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ CONFIRM APPLY MODAL ══ -->
+<div id="confirmApplyModal" class="confirm-modal-overlay">
+    <div class="confirm-modal-box">
+        <div class="confirm-modal-icon">🚀</div>
+        <div class="confirm-modal-title">Confirm Application</div>
+        <div class="confirm-modal-msg">
+            Are you sure you want to apply for<br>
+            <span class="confirm-job-name" id="confirm-apply-name"></span>
+        </div>
+        <div class="confirm-modal-actions">
+            <button class="confirm-cancel-btn" onclick="closeConfirmApply()">Cancel</button>
+            <button class="confirm-ok-btn"     onclick="confirmApply()">Yes, Apply!</button>
+        </div>
+    </div>
+</div>
+
+<!-- ══ CONFIRM WITHDRAW MODAL ══ -->
+<div id="confirmWithdrawModal" class="confirm-modal-overlay">
+    <div class="confirm-modal-box danger">
+        <div class="confirm-modal-icon">⚠️</div>
+        <div class="confirm-modal-title">Withdraw Application</div>
+        <div class="confirm-modal-msg">
+            Are you sure you want to withdraw your application for<br>
+            <span class="confirm-job-name" id="confirm-withdraw-name"></span>
+            <span style="display:block;margin-top:8px;font-size:0.75rem;color:rgba(255,150,150,0.6);">This action cannot be undone.</span>
+        </div>
+        <div class="confirm-modal-actions">
+            <button class="confirm-cancel-btn"    onclick="closeConfirmWithdraw()">Keep It</button>
+            <button class="confirm-ok-btn danger" onclick="confirmWithdraw()">Withdraw</button>
         </div>
     </div>
 </div>
@@ -739,25 +796,107 @@ function saveApplications(apps) {
 
 function isApplied(id) { return getApplications().some(a => a.id === id); }
 
-function applyToJob(id) {
+// ══════════════════════════════════════════
+//  CONFIRM APPLY MODAL
+// ══════════════════════════════════════════
+let pendingApplyId = null;
+
+function openConfirmApply(id) {
     const job = [...JOBS_DATA, ...INTERNSHIPS_DATA].find(j => j.id === id);
     if (!job) return;
-    if (isApplied(id)) { alert('You have already applied to this!'); return; }
+    if (isApplied(id)) { return; }
+    pendingApplyId = id;
+    $('confirm-apply-name').textContent = `"${job.title}" at ${job.company}`;
+    $('confirmApplyModal').classList.add('open');
+}
+
+function closeConfirmApply() {
+    $('confirmApplyModal').classList.remove('open');
+    pendingApplyId = null;
+}
+
+function confirmApply() {
+    if (!pendingApplyId) return;
+    const id = pendingApplyId;
+    closeConfirmApply();
+    const job = [...JOBS_DATA, ...INTERNSHIPS_DATA].find(j => j.id === id);
+    if (!job) return;
     const apps = getApplications();
     apps.unshift({ id, title: job.title, company: job.company, type: job.type, date: new Date().toLocaleDateString(), status: 'Applied' });
     saveApplications(apps);
     updateStats();
     renderApplications();
     renderRecentApps();
-    // Re-render current browse section to update button
     if ($('jobs').classList.contains('active')) renderJobs();
     if ($('internships').classList.contains('active')) renderInternships();
-    alert(`✅ Applied to "${job.title}" at ${job.company}!`);
-    closeModal();
+    // Also update modal button if it's open
+    const applyBtn = $('modal-apply-btn');
+    if (applyBtn) { applyBtn.textContent = '✅ Already Applied'; applyBtn.disabled = true; }
+    showToast(`✅ Applied to "${job.title}"!`);
+}
+
+// ══════════════════════════════════════════
+//  CONFIRM WITHDRAW MODAL
+// ══════════════════════════════════════════
+let pendingWithdrawId = null;
+
+function openConfirmWithdraw(id) {
+    const app = getApplications().find(a => a.id === id);
+    if (!app) return;
+    pendingWithdrawId = id;
+    $('confirm-withdraw-name').textContent = `"${app.title}" at ${app.company}`;
+    $('confirmWithdrawModal').classList.add('open');
+}
+
+function closeConfirmWithdraw() {
+    $('confirmWithdrawModal').classList.remove('open');
+    pendingWithdrawId = null;
+}
+
+function confirmWithdraw() {
+    if (!pendingWithdrawId) return;
+    const id = pendingWithdrawId;
+    closeConfirmWithdraw();
+    const apps = getApplications().filter(a => a.id !== id);
+    saveApplications(apps);
+    updateStats();
+    renderApplications();
+    renderRecentApps();
+    if ($('jobs').classList.contains('active')) renderJobs();
+    if ($('internships').classList.contains('active')) renderInternships();
+    showToast('🗑️ Application withdrawn.');
+}
+
+// ══════════════════════════════════════════
+//  TOAST NOTIFICATION
+// ══════════════════════════════════════════
+function showToast(msg) {
+    let t = document.getElementById('neon-toast');
+    if (!t) {
+        t = document.createElement('div');
+        t.id = 'neon-toast';
+        t.style.cssText = `
+            position:fixed; bottom:28px; left:50%; transform:translateX(-50%) translateY(20px);
+            background:linear-gradient(135deg,rgba(18,8,42,0.97),rgba(8,4,26,0.97));
+            border:1px solid rgba(0,212,255,0.25); border-radius:12px;
+            padding:12px 24px; font-family:'Poppins',sans-serif; font-size:0.85rem;
+            color:#e6eef8; font-weight:600; z-index:999;
+            box-shadow:0 10px 40px rgba(0,0,0,0.5), 0 0 0 1px rgba(106,92,255,0.1);
+            opacity:0; transition:all 0.3s ease; pointer-events:none;`;
+        document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.opacity = '1';
+    t.style.transform = 'translateX(-50%) translateY(0)';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => {
+        t.style.opacity = '0';
+        t.style.transform = 'translateX(-50%) translateY(20px)';
+    }, 2800);
 }
 
 let currentModalJobId = null;
-function applyFromModal() { if (currentModalJobId) applyToJob(currentModalJobId); }
+function applyFromModal() { if (currentModalJobId) openConfirmApply(currentModalJobId); }
 
 function updateStats() {
     const apps = getApplications();
@@ -778,9 +917,10 @@ function renderApplications() {
     if (!apps.length) { empty.style.display = 'block'; list.style.display = 'none'; return; }
     empty.style.display = 'none'; list.style.display = 'block';
     const statusColors = { Applied:'applied', Shortlisted:'shortlisted', Interview:'interview', Hired:'hired', Rejected:'rejected' };
+    const canWithdraw  = s => s === 'Applied' || s === 'Shortlisted';
     list.innerHTML = apps.map(a => `
         <div class="app-card">
-            <div>
+            <div style="flex:1;">
                 <div class="app-title">${a.title}</div>
                 <div class="app-company">${a.company}</div>
                 <div class="app-date">Applied: ${a.date}</div>
@@ -791,9 +931,10 @@ function renderApplications() {
                     </div>
                 </div>
             </div>
-            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;">
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin-left:14px;">
                 <span class="badge ${statusColors[a.status] || 'applied'}">${a.status}</span>
                 <span class="badge ${a.type === 'Job' ? 'job' : 'internship'}">${a.type}</span>
+                ${canWithdraw(a.status) ? `<button class="btn-withdraw" onclick="openConfirmWithdraw('${a.id}')">Withdraw</button>` : ''}
             </div>
         </div>`).join('');
 }
@@ -869,7 +1010,10 @@ function renderListingCard(item) {
         </div>
         <div class="listing-skills">${item.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
         ${applied
-            ? `<div class="btn-applied">✅ Applied</div>`
+            ? `<div class="btn-applied-wrap">
+                   <div class="btn-applied-tag">✅ Applied</div>
+                   <button class="btn-withdraw" onclick="openConfirmWithdraw('${item.id}')">↩ Withdraw Application</button>
+               </div>`
             : `<button class="btn-outline" onclick="openJobModal('${item.id}')">View &amp; Apply →</button>`
         }
     </div>`;
@@ -913,8 +1057,15 @@ function openJobModal(id) {
         <div class="job-detail-section"><h4>About the Role</h4><p>${item.desc}</p></div>
         <div class="job-detail-section"><h4>Skills Required</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${item.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div></div>`;
     const applyBtn = $('modal-apply-btn');
-    if (isApplied(id)) { applyBtn.textContent = '✅ Already Applied'; applyBtn.disabled = true; }
-    else { applyBtn.textContent = 'Apply Now'; applyBtn.disabled = false; }
+    if (isApplied(id)) {
+        applyBtn.textContent = '✅ Already Applied';
+        applyBtn.disabled = true;
+        applyBtn.style.opacity = '0.5';
+    } else {
+        applyBtn.textContent = 'Apply Now →';
+        applyBtn.disabled = false;
+        applyBtn.style.opacity = '1';
+    }
     $('jobModal').classList.add('open');
 }
 function closeModal() { $('jobModal').classList.remove('open'); }

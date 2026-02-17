@@ -147,14 +147,21 @@ async function handleRegistration(e) {
             localStorage.setItem('companyProfile', JSON.stringify(companyProfile));
             window.location.href = '../company 1/index.html';
         } else {
-            window.location.href = '../Home page/index.html';
+            const studentProfile = {
+                name:          document.getElementById('fullName').value           || '',
+                email:         email,
+                phone:         document.getElementById('stdPhone').value          || '',
+                birth_date:    document.getElementById('stdBirthDate').value      || '',
+                age:           document.getElementById('stdAge').value            || '',
+                gender:        document.getElementById('genderSelect').value      || '',
+                qualification: document.getElementById('qualificationInput').value || '',
+                role:          'student'
+            };
+            localStorage.setItem('studentProfile', JSON.stringify(studentProfile));
+            window.location.href = '../student/index.html';
         }
     } catch (error) {
         console.error('Registration error:', error);
         alert('Registration failed: ' + error.message);
     }
 }
-
-
-
-
