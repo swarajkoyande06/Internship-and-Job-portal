@@ -719,4 +719,22 @@ header{
 .user-menu:hover .dropdown{
     display:block;
 }
+/* Tablet and Mobile (Screens smaller than 768px) */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column; /* Stack items vertically */
+  }
+}
+.job-card::before,
+.job-card::after{
+pointer-events:none;
+}
+.job-card{
+position:relative;
+z-index:1;
+}
+.job-card a{
+position:relative;
+z-index:5;
+}
 

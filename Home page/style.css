@@ -473,3 +473,9 @@ header{
 .user-menu:hover .dropdown{
     display:block;
 }
+/* Tablet and Mobile (Screens smaller than 768px) */
+@media (max-width: 768px) {
+  .container {
+    flex-direction: column; /* Stack items vertically */
+  }
+}
