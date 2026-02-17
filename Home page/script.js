@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const pathPrefix = isSubPage ? "../Home page/" : "";
         
         // Define our theme files
-        const themes = ["style.css", "style2.css"];
+        const themes = ["style.css", "style2.css", "style3.css", "style4.css"];
         themeLink.setAttribute('href', pathPrefix + themes[savedIndex]);
     }
 

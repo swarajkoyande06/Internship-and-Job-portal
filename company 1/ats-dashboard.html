@@ -3,252 +3,968 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Application Tracking System | Company Dashboard</title>
+    <title>Company Dashboard | Internship &amp; Job Portal</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="ats-style.css">
+    <style>
+        /* ══════════════════════════════════════════════════
+           CSS VARIABLES — overridden per theme
+        ══════════════════════════════════════════════════ */
+        :root {
+            --neon-blue:   #00d4ff;
+            --neon-purple: #b86bff;
+            --neon-indigo: #6a5cff;
+            --bg-base:     #240454;
+        }
+
+        /* ── THEME 0 : Dark Purple (same as style.css) ── */
+        body.theme-0 {
+            background:
+                radial-gradient(1200px 600px at 10% 10%, rgba(106,92,255,0.06), transparent),
+                radial-gradient(900px 500px at 90% 90%, rgba(0,212,255,0.04), transparent),
+                #240454;
+            background-attachment: fixed;
+        }
+        body.theme-0::before {
+            background: conic-gradient(from 120deg at 10% 10%, rgba(184,107,255,0.06), rgba(0,212,255,0.04), transparent 40%);
+            filter: blur(60px) saturate(120%);
+        }
+
+        /* ── THEME 1 : Animated Multi-Gradient (same as style2.css) ── */
+        body.theme-1 {
+            background: linear-gradient(135deg,
+                #1c1c4a 0%, #541292 15%, #18468a 30%,
+                #2d0a58 45%, #0d0a1a 60%, #1a0033 75%,
+                #0d1a2e 90%, #0a0a1a 100%);
+            background-attachment: fixed;
+        }
+        body.theme-1::before {
+            background:
+                radial-gradient(ellipse 1000px 600px at 20% 30%, rgba(192,19,255,0.20), transparent 50%),
+                radial-gradient(ellipse 800px 500px at 80% 70%, rgba(0,255,255,0.15), transparent 50%),
+                radial-gradient(ellipse 900px 550px at 50% 50%, rgba(255,0,128,0.12), transparent 60%),
+                radial-gradient(ellipse 700px 400px at 30% 80%, rgba(0,100,255,0.10), transparent 60%);
+            filter: blur(80px) saturate(150%);
+            mix-blend-mode: screen;
+        }
+
+        /* ── THEME 2 : Neon Green / Cyber ── */
+        body.theme-2 {
+            --neon-blue:   #00ffb3;
+            --neon-purple: #39ff14;
+            --neon-indigo: #00e5ff;
+            background: linear-gradient(135deg,
+                #001a0e 0%, #002d1a 20%, #001a26 40%,
+                #000d1a 60%, #001a0e 80%, #000a10 100%);
+            background-attachment: fixed;
+        }
+        body.theme-2::before {
+            background:
+                radial-gradient(ellipse 900px 500px at 20% 30%, rgba(0,255,179,0.18), transparent 55%),
+                radial-gradient(ellipse 700px 400px at 80% 70%, rgba(57,255,20,0.12), transparent 55%),
+                radial-gradient(ellipse 800px 450px at 50% 80%, rgba(0,229,255,0.10), transparent 60%);
+            filter: blur(70px) saturate(160%);
+            mix-blend-mode: screen;
+        }
+
+        /* ── THEME 3 : Sunset Orange / Red ── */
+        body.theme-3 {
+            --neon-blue:   #ff6b35;
+            --neon-purple: #ff1a6e;
+            --neon-indigo: #ff9500;
+            background: linear-gradient(135deg,
+                #1a0a00 0%, #2d0a00 20%, #1a0011 40%,
+                #0d0005 60%, #1a0800 80%, #0a0000 100%);
+            background-attachment: fixed;
+        }
+        body.theme-3::before {
+            background:
+                radial-gradient(ellipse 900px 500px at 20% 30%, rgba(255,107,53,0.22), transparent 55%),
+                radial-gradient(ellipse 700px 400px at 80% 70%, rgba(255,26,110,0.16), transparent 55%),
+                radial-gradient(ellipse 800px 450px at 50% 10%, rgba(255,149,0,0.14), transparent 60%);
+            filter: blur(70px) saturate(150%);
+            mix-blend-mode: screen;
+        }
+
+        /* ═══════════════════════════════════════════
+           BASE STYLES
+        ═══════════════════════════════════════════ */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; }
+
+        body {
+            color: #e6eef8;
+            font-family: 'Poppins', system-ui, sans-serif;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            display: flex;
+            height: 100vh;
+        }
+
+        body::before {
+            content: "";
+            position: fixed; inset: 0; z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ── LAYOUT ── */
+        #layout { display: flex; width: 100%; height: 100vh; overflow: hidden; position: relative; z-index: 1; }
+
+        /* ── SIDEBAR ── */
+        aside {
+            width: 265px; flex-shrink: 0;
+            background: rgba(8,4,24,0.78);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid rgba(106,92,255,0.15);
+            display: flex; flex-direction: column; z-index: 10;
+            transition: background 0.4s;
+        }
+
+        .sidebar-brand {
+            padding: 22px 22px 18px;
+            border-bottom: 1px solid rgba(106,92,255,0.12);
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .brand-icon {
+            width: 40px; height: 40px;
+            background: linear-gradient(135deg, var(--neon-indigo), var(--neon-blue));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.82rem; color: #fff;
+            flex-shrink: 0;
+            box-shadow: 0 0 16px rgba(0,212,255,0.22);
+            transition: background 0.4s, box-shadow 0.4s;
+        }
+
+        .brand-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.88rem; font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            display: block; line-height: 1.2;
+            transition: background 0.4s;
+        }
+        .brand-sub { font-size: 0.68rem; color: rgba(255,255,255,0.3); letter-spacing: 2px; text-transform: uppercase; }
+
+        .sidebar-nav { flex: 1; padding: 18px 12px; overflow-y: auto; }
+
+        .nav-label { font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.22); letter-spacing: 2px; text-transform: uppercase; padding: 0 10px; margin: 14px 0 6px; }
+
+        .nav-btn {
+            width: 100%; display: flex; align-items: center; gap: 11px;
+            padding: 11px 13px; border-radius: 10px; border: none;
+            background: transparent; color: rgba(200,210,240,0.55);
+            font-family: 'Poppins', sans-serif; font-size: 0.86rem; font-weight: 500;
+            cursor: pointer; transition: all 0.2s; text-align: left;
+        }
+        .nav-btn svg { width: 17px; height: 17px; flex-shrink: 0; }
+        .nav-btn:hover { background: rgba(106,92,255,0.1); color: #fff; }
+        .nav-btn.active {
+            background: linear-gradient(90deg, rgba(106,92,255,0.22), rgba(0,212,255,0.1));
+            color: var(--neon-blue);
+            border: 1px solid rgba(0,212,255,0.14);
+            box-shadow: 0 0 18px rgba(0,212,255,0.07), inset 0 1px rgba(255,255,255,0.04);
+        }
+        .nav-badge { margin-left: auto; background: rgba(255,80,80,0.8); color: #fff; font-size: 0.58rem; padding: 2px 6px; border-radius: 10px; font-weight: 700; }
+        .nav-btn.logout { color: rgba(255,100,100,0.65); margin-top: 6px; }
+        .nav-btn.logout:hover { background: rgba(255,50,50,0.08); color: #ff6b6b; }
+
+        .sidebar-footer { padding: 14px 22px; border-top: 1px solid rgba(106,92,255,0.1); font-size: 0.68rem; color: rgba(255,255,255,0.18); text-align: center; }
+
+        /* ── TOP HEADER ── */
+        .top-header {
+            height: 68px;
+            background: rgba(8,4,24,0.65); backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(106,92,255,0.12);
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 0 28px; flex-shrink: 0; z-index: 5;
+        }
+        .page-heading h1 {
+            font-family: 'Orbitron', sans-serif; font-size: 1.05rem; font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            transition: background 0.4s;
+        }
+        .page-heading p { font-size: 0.72rem; color: rgba(255,255,255,0.3); margin-top: 2px; }
+
+        .header-right { display: flex; align-items: center; gap: 14px; }
+
+        /* ── THEME SWITCHER (same look as home page) ── */
+        #themeSwitcher {
+            background-color: rgba(10,5,30,0.8);
+            color: #fff;
+            border: 2px solid var(--neon-blue);
+            border-radius: 6px;
+            padding: 5px 28px 5px 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.75rem;
+            cursor: pointer;
+            outline: none;
+            transition: all 0.3s ease;
+            appearance: none; -webkit-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" width="292.4" height="292.4"><path fill="%2300d4ff" d="M287 69.4a17.6 17.6 0 00-13-5.4H18.4c-5 0-9.3 1.8-12.9 5.4A17.6 17.6 0 000 82.2c0 5 1.8 9.3 5.4 12.9l128 127.9c3.6 3.6 7.8 5.4 12.8 5.4s9.2-1.8 12.8-5.4L287 95c3.5-3.5 5.4-7.8 5.4-12.8 0-5-1.9-9.2-5.5-12.8z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right .5em top 50%;
+            background-size: .6em auto;
+        }
+        #themeSwitcher:hover { box-shadow: 0 0 12px var(--neon-blue); border-color: var(--neon-purple); }
+        #themeSwitcher option { background: #0d0426; color: white; }
+
+        .notif-btn {
+            background: transparent; border: 1px solid rgba(0,212,255,0.12); color: rgba(200,210,240,0.55);
+            width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; position: relative; transition: all 0.2s;
+        }
+        .notif-btn:hover { border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px rgba(0,212,255,0.15); }
+        .notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: #ff4d4d; border-radius: 50%; border: 1.5px solid #0a0a1a; }
+
+        .user-chip {
+            display: flex; align-items: center; gap: 9px;
+            padding: 5px 12px 5px 5px;
+            background: rgba(106,92,255,0.1); border: 1px solid rgba(0,212,255,0.1); border-radius: 30px;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .user-chip:hover { border-color: rgba(0,212,255,0.28); box-shadow: 0 0 12px rgba(0,212,255,0.08); }
+
+        .avatar {
+            width: 30px; height: 30px; border-radius: 50%;
+            background: linear-gradient(135deg, var(--neon-indigo), var(--neon-blue));
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.68rem; color: #fff;
+            box-shadow: 0 0 8px rgba(0,212,255,0.25);
+            transition: background 0.4s;
+        }
+        .user-info .contact-name { font-size: 0.8rem; font-weight: 600; color: #e6eef8; }
+        .user-info .company-tag  { font-size: 0.66rem; color: var(--neon-blue); transition: color 0.4s; }
+
+        /* ── PAGE CONTENT ── */
+        .page-content { flex: 1; overflow-y: auto; padding: 28px; }
+
+        .section { display: none; }
+        .section.active { display: block; animation: fadeInUp 0.38s ease-out forwards; }
+
+        @keyframes fadeInUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+        /* ── STAT CARDS ── */
+        .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-bottom: 24px; }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(106,92,255,0.08), rgba(0,212,255,0.04));
+            border: 1px solid rgba(106,92,255,0.12); border-radius: 14px; padding: 20px;
+            display: flex; align-items: center; gap: 14px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(106,92,255,0.14), 0 0 0 1px rgba(0,212,255,0.08); }
+
+        .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.4s; }
+        .stat-icon svg { width: 22px; height: 22px; }
+        .stat-icon.blue   { background: rgba(0,212,255,0.1);   color: var(--neon-blue);   }
+        .stat-icon.purple { background: rgba(184,107,255,0.1); color: var(--neon-purple); }
+        .stat-icon.green  { background: rgba(0,255,140,0.1);   color: #00ff8c; }
+        .stat-icon.orange { background: rgba(255,150,0,0.1);   color: #ff9600; }
+
+        .stat-label { font-size: 0.68rem; color: rgba(255,255,255,0.38); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+        .stat-value { font-size: 1.9rem; font-weight: 900; color: #fff; line-height: 1; margin-top: 3px; }
+
+        /* ── WELCOME BANNER ── */
+        .welcome-banner {
+            background: linear-gradient(135deg, rgba(106,92,255,0.18), rgba(0,212,255,0.09), rgba(184,107,255,0.14));
+            border: 1px solid rgba(0,212,255,0.18); border-radius: 16px; padding: 26px 30px; margin-bottom: 24px;
+            transition: background 0.4s, border-color 0.4s;
+        }
+        .welcome-banner h2 {
+            font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 5px;
+            transition: background 0.4s;
+        }
+        .welcome-banner p { font-size: 0.82rem; color: rgba(200,210,240,0.65); }
+
+        /* ── GLASS CARD ── */
+        .glass-card { background: linear-gradient(135deg, rgba(18,8,38,0.72), rgba(12,4,28,0.52)); border: 1px solid rgba(106,92,255,0.11); border-radius: 16px; overflow: hidden; margin-bottom: 22px; transition: background 0.4s; }
+        .card-header { padding: 18px 22px; border-bottom: 1px solid rgba(106,92,255,0.09); display: flex; align-items: center; justify-content: space-between; }
+        .card-title { font-size: 0.9rem; font-weight: 700; color: #e6eef8; display: flex; align-items: center; gap: 10px; }
+        .card-title::before { content: ''; width: 3px; height: 17px; background: linear-gradient(180deg, var(--neon-blue), var(--neon-purple)); border-radius: 2px; transition: background 0.4s; }
+
+        /* ── TABLE ── */
+        .neon-table { width: 100%; border-collapse: collapse; }
+        .neon-table th { padding: 11px 18px; font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 1.5px; text-align: left; }
+        .neon-table td { padding: 13px 18px; font-size: 0.83rem; color: rgba(200,210,240,0.82); border-bottom: 1px solid rgba(106,92,255,0.05); }
+        .neon-table tbody tr:hover { background: rgba(106,92,255,0.05); }
+        .neon-table tbody tr:last-child td { border-bottom: none; }
+
+        /* ── BADGES ── */
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; }
+        .badge.approved { background: rgba(0,255,140,0.09); color: #00ff8c; border: 1px solid rgba(0,255,140,0.18); }
+        .badge.rejected { background: rgba(255,80,80,0.09); color: #ff6b6b; border: 1px solid rgba(255,80,80,0.18); }
+        .badge.active   { background: rgba(0,212,255,0.09); color: var(--neon-blue); border: 1px solid rgba(0,212,255,0.18); transition: color 0.4s, border-color 0.4s; }
+        .badge.new      { background: rgba(184,107,255,0.09); color: var(--neon-purple); border: 1px solid rgba(184,107,255,0.18); transition: color 0.4s; }
+        .badge.sent     { background: rgba(0,212,255,0.07); color: var(--neon-blue); border: 1px solid rgba(0,212,255,0.14); }
+
+        /* ── EMPTY STATE ── */
+        .empty-state { padding: 44px; text-align: center; color: rgba(255,255,255,0.22); font-size: 0.85rem; font-style: italic; }
+
+        /* ── APPLICANT CARDS ── */
+        .applicant-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+
+        .applicant-card {
+            background: linear-gradient(135deg, rgba(18,8,38,0.82), rgba(12,4,28,0.62));
+            border: 1px solid rgba(106,92,255,0.11); border-radius: 16px; overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            position: relative;
+        }
+        .applicant-card:hover { transform: translateY(-5px); box-shadow: 0 14px 44px rgba(106,92,255,0.18), 0 0 0 1px rgba(0,212,255,0.08); }
+
+        .card-accent        { height: 3px; background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue));   transition: background 0.4s; }
+        .card-accent.alt    { background: linear-gradient(90deg, var(--neon-purple), var(--neon-indigo)); }
+
+        .applicant-body { padding: 18px; }
+        .applicant-top  { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+        .applicant-info { display: flex; align-items: center; gap: 11px; }
+
+        .app-avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: linear-gradient(135deg, rgba(106,92,255,0.28), rgba(0,212,255,0.18));
+            border: 1px solid rgba(0,212,255,0.18);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 900; font-size: 0.82rem; color: var(--neon-blue);
+            transition: color 0.4s, border-color 0.4s;
+        }
+
+        .app-name { font-size: 0.92rem; font-weight: 700; color: #e6eef8; }
+        .app-role { font-size: 0.68rem; color: rgba(255,255,255,0.32); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+        .skill-tag {
+            display: inline-block;
+            background: rgba(106,92,255,0.1); border: 1px solid rgba(106,92,255,0.14);
+            color: rgba(200,210,240,0.75); padding: 2px 8px; border-radius: 4px;
+            font-size: 0.68rem; margin: 2px 2px 2px 0;
+        }
+
+        /* ── BUTTONS ── */
+        .btn-neon {
+            width: 100%; padding: 9px; border-radius: 10px;
+            border: 1px solid rgba(0,212,255,0.14); background: transparent;
+            color: rgba(200,210,240,0.65); font-family: 'Poppins', sans-serif; font-size: 0.8rem; font-weight: 600;
+            cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 11px;
+        }
+        .btn-neon:hover { border-color: var(--neon-blue); color: var(--neon-blue); box-shadow: 0 0 10px rgba(0,212,255,0.09); }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue));
+            border: none; color: #030f1e; font-family: 'Poppins', sans-serif; font-weight: 700;
+            padding: 10px 22px; border-radius: 10px; cursor: pointer;
+            transition: all 0.2s; box-shadow: 0 6px 22px rgba(0,212,255,0.18);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(0,212,255,0.28); }
+
+        .btn-ghost {
+            background: transparent; border: 1px solid rgba(106,92,255,0.18);
+            color: rgba(200,210,240,0.55); font-family: 'Poppins', sans-serif; font-weight: 600;
+            padding: 10px 18px; border-radius: 10px; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-ghost:hover { border-color: rgba(106,92,255,0.38); color: #e6eef8; }
+
+        .btn-approve {
+            flex: 1; padding: 9px; border-radius: 8px; border: none;
+            background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue));
+            color: #030f1e; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.78rem;
+            cursor: pointer; box-shadow: 0 4px 14px rgba(0,212,255,0.18); transition: all 0.2s;
+        }
+        .btn-approve:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(0,212,255,0.3); }
+
+        .btn-reject {
+            flex: 1; padding: 9px; border-radius: 8px;
+            background: transparent; border: 1px solid rgba(255,80,80,0.22);
+            color: #ff6b6b; font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.78rem;
+            cursor: pointer; transition: all 0.2s;
+        }
+        .btn-reject:hover { background: rgba(255,80,80,0.07); border-color: rgba(255,80,80,0.38); }
+
+        /* ── AI BOX ── */
+        .ai-box { background: rgba(0,0,0,0.22); border: 1px solid rgba(106,92,255,0.11); border-radius: 12px; padding: 13px; }
+
+        .btn-analyze {
+            width: 100%; padding: 11px; border-radius: 10px; border: 1px solid rgba(0,212,255,0.14);
+            background: linear-gradient(90deg, rgba(18,8,48,0.9), rgba(8,4,24,0.9));
+            color: var(--neon-blue); font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 0.8rem;
+            cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+            transition: all 0.2s; box-shadow: 0 0 14px rgba(0,212,255,0.07), inset 0 1px rgba(255,255,255,0.04);
+        }
+        .btn-analyze:hover { border-color: var(--neon-blue); box-shadow: 0 0 22px rgba(0,212,255,0.18); }
+
+        .score-section { margin-top: 13px; }
+        .score-row { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 7px; }
+        .score-label { font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 1.5px; }
+        .score-value { font-size: 1.7rem; font-weight: 900; color: #fff; line-height: 1; }
+
+        .score-bar-track { height: 5px; background: rgba(255,255,255,0.05); border-radius: 3px; overflow: hidden; margin-bottom: 13px; }
+        .score-bar-fill { height: 100%; width: 0%; border-radius: 3px; transition: width 1.1s cubic-bezier(0.22,1,0.36,1); }
+        .score-bar-fill.high { background: linear-gradient(90deg, var(--neon-indigo), var(--neon-blue)); box-shadow: 0 0 8px rgba(0,212,255,0.35); transition: background 0.4s, width 1.1s cubic-bezier(0.22,1,0.36,1); }
+        .score-bar-fill.low  { background: linear-gradient(90deg, #ff4d4d, #ff8c00); box-shadow: 0 0 8px rgba(255,80,80,0.35); }
+
+        .action-row { display: flex; gap: 9px; }
+
+        .status-result { margin-top: 11px; padding: 11px; border-radius: 10px; text-align: center; font-size: 0.82rem; font-weight: 700; display: none; }
+        .status-result.approved { background: rgba(0,255,140,0.07); border: 1px solid rgba(0,255,140,0.18); color: #00ff8c; }
+        .status-result.rejected { background: rgba(255,80,80,0.07); border: 1px solid rgba(255,80,80,0.18); color: #ff6b6b; }
+
+        /* ── FORMS ── */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+        .form-group { margin-bottom: 18px; }
+        .form-label { display: block; font-size: 0.74rem; font-weight: 700; color: rgba(200,210,240,0.55); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 7px; }
+        .form-input, .form-select, .form-textarea {
+            width: 100%; background: rgba(255,255,255,0.03); border: 1px solid rgba(106,92,255,0.14); border-radius: 10px;
+            padding: 12px 15px; color: #e6eef8; font-family: 'Poppins', sans-serif; font-size: 0.85rem; outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input::placeholder, .form-textarea::placeholder { color: rgba(255,255,255,0.18); }
+        .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: rgba(0,212,255,0.32); box-shadow: 0 0 0 3px rgba(0,212,255,0.06), 0 0 14px rgba(0,212,255,0.05); }
+        .form-select option { background: #1a0033; color: #e6eef8; }
+        .form-textarea { resize: vertical; line-height: 1.6; }
+        .form-hint { font-size: 0.7rem; color: var(--neon-blue); margin-top: 5px; transition: color 0.4s; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .salary-row { display: flex; align-items: center; gap: 9px; }
+        .salary-row span { color: rgba(255,255,255,0.28); font-weight: 700; }
+        .form-footer { display: flex; justify-content: flex-end; gap: 11px; padding-top: 22px; border-top: 1px solid rgba(106,92,255,0.09); margin-top: 22px; }
+
+        /* ── LISTING CARDS ── */
+        .listing-card {
+            background: linear-gradient(135deg, rgba(106,92,255,0.06), rgba(0,212,255,0.03));
+            border: 1px solid rgba(106,92,255,0.1); border-radius: 12px; padding: 16px 18px;
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 11px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .listing-card:hover { border-color: rgba(0,212,255,0.18); box-shadow: 0 0 14px rgba(0,212,255,0.05); }
+        .listing-title { font-weight: 700; color: #e6eef8; font-size: 0.92rem; }
+        .listing-meta { font-size: 0.72rem; color: rgba(200,210,240,0.38); margin-top: 3px; }
+        .del-btn { background: transparent; border: none; color: rgba(255,80,80,0.35); cursor: pointer; font-size: 0.95rem; padding: 4px 8px; border-radius: 6px; transition: all 0.2s; }
+        .del-btn:hover { color: #ff6b6b; background: rgba(255,80,80,0.07); }
+
+        /* ── PROFILE ── */
+        .profile-banner { height: 130px; background: linear-gradient(135deg, rgba(106,92,255,0.2), rgba(0,212,255,0.1), rgba(184,107,255,0.14)); border-radius: 16px 16px 0 0; position: relative; transition: background 0.4s; }
+        .profile-logo { width: 86px; height: 86px; background: rgba(8,4,24,0.95); border: 2px solid rgba(0,212,255,0.22); border-radius: 15px; position: absolute; bottom: -40px; left: 26px; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 22px rgba(0,0,0,0.5); transition: border-color 0.4s; }
+        .profile-logo-inner { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; font-weight: 900; background: linear-gradient(135deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; transition: background 0.4s; }
+        .profile-body { padding: 56px 26px 26px; }
+        .profile-body h2 { font-family: 'Orbitron', sans-serif; font-size: 1.05rem; margin-bottom: 24px; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; transition: background 0.4s; }
+
+        /* ── RESUME MODAL ── */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(4,0,16,0.88); backdrop-filter: blur(8px); z-index: 100; display: none; align-items: center; justify-content: center; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: linear-gradient(135deg, rgba(18,8,42,0.98), rgba(8,4,26,0.98)); border: 1px solid rgba(0,212,255,0.18); border-radius: 20px; width: 90%; max-width: 620px; max-height: 84vh; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 28px 70px rgba(0,0,0,0.7), 0 0 0 1px rgba(106,92,255,0.09); transition: border-color 0.4s; }
+        .modal-head { padding: 16px 22px; border-bottom: 1px solid rgba(106,92,255,0.11); display: flex; justify-content: space-between; align-items: center; }
+        .modal-head h3 { font-size: 0.92rem; font-weight: 700; color: #e6eef8; }
+        .modal-close { background: transparent; border: none; color: rgba(255,255,255,0.32); font-size: 1.5rem; cursor: pointer; line-height: 1; }
+        .modal-close:hover { color: #fff; }
+        .modal-body { flex: 1; overflow-y: auto; padding: 26px; }
+        .modal-footer { padding: 13px 22px; border-top: 1px solid rgba(106,92,255,0.09); display: flex; justify-content: flex-end; }
+        .resume-name { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; font-weight: 700; background: linear-gradient(90deg, var(--neon-blue), var(--neon-purple)); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 4px; }
+        .resume-role { font-size: 0.78rem; color: rgba(200,210,240,0.45); margin-bottom: 14px; }
+        .resume-section-title { font-size: 0.62rem; font-weight: 700; color: rgba(255,255,255,0.28); text-transform: uppercase; letter-spacing: 2px; margin: 18px 0 7px; }
+        .resume-text { font-size: 0.83rem; color: rgba(200,210,240,0.72); line-height: 1.7; }
+
+        /* ── SPINNER ── */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .spinner { animation: spin 0.8s linear infinite; }
+
+        /* ── SCROLLBAR ── */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(106,92,255,0.22); border-radius: 2px; }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) { .stats-grid { grid-template-columns: repeat(2,1fr); } .applicant-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width: 768px)  { aside { display: none; } .form-grid { grid-template-columns: 1fr; } .applicant-grid { grid-template-columns: 1fr; } }
+    </style>
 </head>
-<body class="neon">
-    <div class="ats-container">
-        <!-- Sidebar -->
-        <aside class="sidebar">
-            <div class="sidebar-header">
-                <div class="logo-ats">
-                    <span class="logo-icon">⚡</span>
-                    <div>
-                        <div class="logo-text-main">INTERNSKILL</div>
-                        <div class="logo-text-sub">COMPANY PORTAL</div>
-                    </div>
-                </div>
+<body class="theme-0">
+
+<div id="layout">
+
+    <!-- ═══════════ SIDEBAR ═══════════ -->
+    <aside>
+        <div class="sidebar-brand">
+            <div class="brand-icon" id="sidebar-initials">?</div>
+            <div>
+                <span class="brand-name" id="sidebar-name">Loading…</span>
+                <span class="brand-sub">Recruiter Portal</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-label">Main</div>
+            <button class="nav-btn active" onclick="nav('dashboard',this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                Dashboard
+            </button>
+            <button class="nav-btn" onclick="nav('applicants',this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+                Applicants (ATS) <span class="nav-badge">2</span>
+            </button>
+            <div class="nav-label">Recruitment</div>
+            <button class="nav-btn" onclick="nav('jobs',this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                Post a Job
+            </button>
+            <button class="nav-btn" onclick="nav('mails',this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                Mail History
+            </button>
+            <button class="nav-btn" onclick="nav('profile',this)">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                Company Profile
+            </button>
+            <button class="nav-btn logout" onclick="doLogout()">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                Log Out
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">&copy; 2026 JobPortal &bull; v2.5.0</div>
+    </aside>
+
+    <!-- ═══════════ MAIN ═══════════ -->
+    <main style="flex:1; display:flex; flex-direction:column; overflow:hidden;">
+
+        <!-- Header -->
+        <div class="top-header">
+            <div class="page-heading">
+                <h1 id="page-title">Dashboard</h1>
+                <p  id="page-sub">Manage your hiring pipeline efficiently</p>
             </div>
 
-            <nav class="sidebar-nav">
-                <div class="nav-section">
-                    <div class="nav-label">MAIN MENU</div>
-                    <a href="#" class="nav-item active" onclick="switchTab('dashboard', event)">
-                        <span class="nav-icon">📊</span>
-                        <span>Dashboard</span>
-                    </a>
-                    <a href="../Home page/index.html" class="nav-item">
-                        <span class="nav-icon">🏠</span>
-                        <span>HOME PAGE</span>
-                    </a>
-                </div>
+            <div class="header-right">
 
-                <div class="nav-section">
-                    <div class="nav-label">RECRUITMENT</div>
-                    <a href="#" class="nav-item" onclick="switchTab('applicants', event)">
-                        <span class="nav-icon">👥</span>
-                        <span>Applicants (ATS)</span>
-                        <span class="badge">5</span>
-                    </a>
-                    <a href="#" class="nav-item" onclick="switchTab('jobs', event)">
-                        <span class="nav-icon">📝</span>
-                        <span>Posted Jobs</span>
-                    </a>
-                    <a href="#" class="nav-item" onclick="switchTab('profile', event)">
-                        <span class="nav-icon">🏢</span>
-                        <span>Company Profile</span>
-                    </a>
-                </div>
-            </nav>
+                <!-- ★ THEME SWITCHER ★ -->
+                <select id="themeSwitcher" title="Change Theme">
+                    <option value="0">🌌 Theme: Dark Purple</option>
+                    <option value="1">🌈 Theme: Vivid Glow</option>
+                    <option value="2">💚 Theme: Cyber Green</option>
+                    <option value="3">🔥 Theme: Sunset Red</option>
+                </select>
 
-            <div class="sidebar-footer">
-                <p>© 2026 TechNova Inc.</p>
-                <p>v2.5.0 (Enterprise)</p>
-            </div>
-        </aside>
+                <button class="notif-btn">
+                    <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    <span class="notif-dot"></span>
+                </button>
 
-        <!-- Main Content -->
-        <main class="main-content">
-            <!-- Header -->
-            <header class="ats-header">
-                <div class="header-left">
-                    <h1 id="page-title">Dashboard Overview</h1>
-                    <p class="header-subtitle">Manage your hiring pipeline efficiently</p>
-                </div>
-                <div class="header-right">
-                    <div class="user-profile">
-                        <div class="user-avatar">AS</div>
-                        <div class="user-info">
-                            <div class="user-name">Ashish Sarkate</div>
-                            <div class="user-role">HR MANAGER</div>
-                        </div>
+                <div class="user-chip">
+                    <div class="avatar" id="hdr-avatar">?</div>
+                    <div class="user-info">
+                        <div class="contact-name" id="hdr-contact">—</div>
+                        <div class="company-tag"  id="hdr-company">Company</div>
                     </div>
-                </div>
-            </header>
-
-            <!-- Content Area -->
-            <div class="content-area">
-                <!-- Dashboard Tab -->
-                <section id="dashboard-tab" class="tab-content active">
-                    <div class="stats-grid">
-                        <div class="stat-card">
-                            <div class="stat-icon">📨</div>
-                            <div class="stat-info">
-                                <div class="stat-value">5</div>
-                                <div class="stat-label">New Applications</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">👤</div>
-                            <div class="stat-info">
-                                <div class="stat-value">12</div>
-                                <div class="stat-label">Total Applicants</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">✓</div>
-                            <div class="stat-info">
-                                <div class="stat-value">3</div>
-                                <div class="stat-label">Shortlisted</div>
-                            </div>
-                        </div>
-                        <div class="stat-card">
-                            <div class="stat-icon">📋</div>
-                            <div class="stat-info">
-                                <div class="stat-value">2</div>
-                                <div class="stat-label">Active Jobs</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="recent-activity">
-                        <h2>Recent Activity</h2>
-                        <div class="activity-list">
-                            <div class="activity-item">
-                                <span class="activity-icon">➕</span>
-                                <div class="activity-text">
-                                    <div class="activity-title">New Application</div>
-                                    <div class="activity-desc">Swaraj Koyande applied for Java Backend position</div>
-                                    <div class="activity-time">2 hours ago</div>
-                                </div>
-                            </div>
-                            <div class="activity-item">
-                                <span class="activity-icon">➕</span>
-                                <div class="activity-text">
-                                    <div class="activity-title">New Application</div>
-                                    <div class="activity-desc">Karan Bhoir applied for UX Designer position</div>
-                                    <div class="activity-time">4 hours ago</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Applicants Tab -->
-                <section id="applicants-tab" class="tab-content">
-                    <div class="applicants-header">
-                        <input type="text" id="searchBox" class="search-box" placeholder="Search by name, email, or skills...">
-                        <select id="statusFilter" class="filter-select">
-                            <option value="">All Status</option>
-                            <option value="new">New</option>
-                            <option value="review">Under Review</option>
-                            <option value="shortlisted">Shortlisted</option>
-                            <option value="rejected">Rejected</option>
-                        </select>
-                    </div>
-
-                    <div class="applicants-grid" id="applicantsGrid">
-                        <!-- Applications will be loaded here -->
-                    </div>
-                </section>
-
-                <!-- Jobs Tab -->
-                <section id="jobs-tab" class="tab-content">
-                    <div class="jobs-container">
-                        <h2>Posted Job Openings</h2>
-                        <div class="jobs-list" id="jobsList">
-                            <!-- Jobs will be loaded here -->
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Company Profile Tab -->
-                <section id="profile-tab" class="tab-content">
-                    <div class="profile-container">
-                        <h2>Company Profile</h2>
-                        <form class="profile-form" id="profileForm">
-                            <div class="form-group">
-                                <label>Company Name</label>
-                                <input type="text" id="profileCompanyName" value="TechNova Solutions" readonly>
-                            </div>
-                            <div class="form-group">
-                                <label>Contact Person</label>
-                                <input type="text" id="profileContactPerson" value="Ashish Sarkate" placeholder="Enter name">
-                            </div>
-                            <div class="form-group">
-                                <label>Email</label>
-                                <input type="email" id="profileEmail" value="hr@technova.com" readonly>
-                            </div>
-                            <div class="form-group">
-                                <label>Location</label>
-                                <input type="text" id="profileLocation" value="Mumbai, India" placeholder="Enter location">
-                            </div>
-                            <div class="form-group">
-                                <label>Website</label>
-                                <input type="url" id="profileWebsite" value="https://technova.com" placeholder="Enter website">
-                            </div>
-                            <button type="submit" class="btn-submit">Save Changes</button>
-                        </form>
-                    </div>
-                </section>
-            </div>
-        </main>
-    </div>
-
-    <!-- Application Detail Modal -->
-    <div id="applicationModal" class="modal">
-        <div class="modal-content">
-            <button class="modal-close" onclick="closeModal()">&times;</button>
-            <div class="modal-header">
-                <h2>Application Details</h2>
-            </div>
-            <div class="modal-body">
-                <div class="applicant-detail-header">
-                    <div class="detail-avatar" id="detailAvatar">SK</div>
-                    <div class="detail-header-info">
-                        <h3 id="detailName">Swaraj Koyande</h3>
-                        <p id="detailPosition">Java Backend</p>
-                    </div>
-                </div>
-
-                <div class="detail-grid">
-                    <div class="detail-item">
-                        <label>Email</label>
-                        <p id="detailEmail">swaraj@example.com</p>
-                    </div>
-                    <div class="detail-item">
-                        <label>Phone</label>
-                        <p id="detailPhone">9876543210</p>
-                    </div>
-                    <div class="detail-item">
-                        <label>Qualification</label>
-                        <p id="detailQualification">B.Tech Computer Science</p>
-                    </div>
-                    <div class="detail-item">
-                        <label>Skills</label>
-                        <p id="detailSkills">Java, Spring Boot, AWS</p>
-                    </div>
-                </div>
-
-                <div class="detail-section">
-                    <label>Application Status</label>
-                    <select id="statusSelect" class="status-select">
-                        <option value="new">New</option>
-                        <option value="review">Under Review</option>
-                        <option value="shortlisted">Shortlisted</option>
-                        <option value="rejected">Rejected</option>
-                    </select>
-                </div>
-
-                <div class="modal-actions">
-                    <button class="btn-secondary" onclick="closeModal()">Close</button>
-                    <button class="btn-primary" onclick="updateStatus()">Save Changes</button>
                 </div>
             </div>
         </div>
-    </div>
 
-    <script src="ats-script.js"></script>
+        <!-- Page content -->
+        <div class="page-content">
+
+            <!-- ── DASHBOARD ── -->
+            <div id="dashboard" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card"><div class="stat-icon blue"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg></div><div><div class="stat-label">Total Applicants</div><div class="stat-value">0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon purple"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg></div><div><div class="stat-label">Pending Review</div><div class="stat-value">0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon green"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg></div><div><div class="stat-label">Hired</div><div class="stat-value">0</div></div></div>
+                    <div class="stat-card"><div class="stat-icon orange"><svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></div><div><div class="stat-label">Active Jobs</div><div id="activeJobsStat" class="stat-value">0</div></div></div>
+                </div>
+
+                <div class="welcome-banner">
+                    <h2 id="welcome-heading">Welcome back! 👋</h2>
+                    <p  id="welcome-sub">Your dashboard is ready.</p>
+                </div>
+
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title">Recent Recruitment Activity</span></div>
+                    <div id="activity-empty" class="empty-state">No activity yet. Post a job and start reviewing applicants!</div>
+                    <div id="activity-table" style="display:none; overflow-x:auto;">
+                        <table class="neon-table">
+                            <thead><tr><th>Candidate</th><th>Status</th><th>Time</th></tr></thead>
+                            <tbody id="activity-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── APPLICANTS ── -->
+            <div id="applicants" class="section">
+                <div class="applicant-grid" id="applicants-grid"></div>
+                <div id="no-applicants" class="empty-state" style="display:none;">No applicants yet.</div>
+            </div>
+
+            <!-- ── POST JOB ── -->
+            <div id="jobs" class="section">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title">Create Job Opening</span></div>
+                    <div style="padding:26px;">
+                        <div class="form-grid">
+                            <div>
+                                <div class="form-group"><label class="form-label">Job Title</label><input id="jobTitle" type="text" class="form-input" placeholder="e.g. Senior Full Stack Engineer"></div>
+                                <div class="form-row-2">
+                                    <div class="form-group"><label class="form-label">Type</label><select id="jobType" class="form-select"><option>Full Time</option><option>Internship</option><option>Contract</option></select></div>
+                                    <div class="form-group"><label class="form-label">Location</label><input id="jobLocation" type="text" class="form-input" placeholder="Remote / City"></div>
+                                </div>
+                                <div class="form-group"><label class="form-label">Salary Range</label><div class="salary-row"><input id="salMin" type="text" class="form-input" placeholder="Min"><span>–</span><input id="salMax" type="text" class="form-input" placeholder="Max"></div></div>
+                            </div>
+                            <div>
+                                <div class="form-group"><label class="form-label">Required Skills (AI Tags)</label><input id="jobSkills" type="text" class="form-input" placeholder="React, Java, AWS…"><div class="form-hint">✨ Tags are used by ATS to auto-score resumes.</div></div>
+                                <div class="form-group"><label class="form-label">Job Description</label><textarea id="jobDesc" class="form-textarea" rows="5" placeholder="Describe the role…"></textarea></div>
+                            </div>
+                        </div>
+                        <div class="form-footer"><button class="btn-ghost">Save Draft</button><button class="btn-primary" onclick="postJob()">🚀 Publish Job</button></div>
+                    </div>
+                </div>
+                <div style="margin-top:6px;">
+                    <div class="card-title" style="padding:0 0 14px; font-size:0.9rem;">Active Listings</div>
+                    <div id="postedJobsList"></div>
+                    <div id="noJobsMessage" class="empty-state">No jobs posted yet.</div>
+                </div>
+            </div>
+
+            <!-- ── MAIL HISTORY ── -->
+            <div id="mails" class="section">
+                <div class="glass-card">
+                    <div class="card-header"><span class="card-title">Communication Log</span><button class="btn-ghost" style="font-size:0.74rem;padding:6px 13px;">Export</button></div>
+                    <div style="overflow-x:auto;">
+                        <table class="neon-table">
+                            <thead><tr><th>Status</th><th>Recipient</th><th>Subject</th><th>Sent</th></tr></thead>
+                            <tbody id="mailBody"></tbody>
+                        </table>
+                        <div id="mailEmpty" class="empty-state">No emails sent yet.</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── PROFILE ── -->
+            <div id="profile" class="section">
+                <div class="glass-card">
+                    <div class="profile-banner"><div class="profile-logo"><span class="profile-logo-inner" id="prof-initials">?</span></div></div>
+                    <div class="profile-body">
+                        <h2>Company Settings</h2>
+                        <div class="form-grid">
+                            <div>
+                                <div class="form-group"><label class="form-label">Company Name</label><input id="prof-company" type="text" class="form-input"></div>
+                                <div class="form-group"><label class="form-label">HR / Contact Person</label><input id="prof-contact" type="text" class="form-input"></div>
+                                <div class="form-group"><label class="form-label">Email</label><input id="prof-email" type="email" class="form-input" readonly style="opacity:0.55;"></div>
+                                <div class="form-group"><label class="form-label">Website</label><input id="prof-website" type="text" class="form-input"></div>
+                            </div>
+                            <div>
+                                <div class="form-group"><label class="form-label">Location / HQ</label><input id="prof-location" type="text" class="form-input"></div>
+                                <div class="form-group"><label class="form-label">About Us</label><textarea id="prof-about" class="form-textarea" rows="7" placeholder="Tell job seekers about your company…"></textarea></div>
+                            </div>
+                        </div>
+                        <div class="form-footer"><button class="btn-primary" onclick="saveProfile()">Save Changes</button></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end page-content -->
+    </main>
+</div>
+
+<!-- ═══════════ RESUME MODAL ═══════════ -->
+<div id="resumeModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-head"><h3>Resume Preview</h3><button class="modal-close" onclick="closeModal()">&times;</button></div>
+        <div class="modal-body" id="resumeContent"></div>
+        <div class="modal-footer"><button class="btn-ghost" onclick="closeModal()">Close</button></div>
+    </div>
+</div>
+
+<!-- ═══════════ SCRIPT ═══════════ -->
+<script>
+// ── Helpers ──────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function initials(str) {
+    if (!str) return '?';
+    return str.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0,2);
+}
+
+// ══════════════════════════════════════════════════
+//  THEME SWITCHER  (same localStorage key as home page)
+// ══════════════════════════════════════════════════
+const THEME_KEY = 'globalThemeIndex';
+const THEMES    = ['theme-0','theme-1','theme-2','theme-3'];
+
+function applyTheme(idx) {
+    document.body.className = THEMES[idx] || 'theme-0';
+}
+
+function initTheme() {
+    const saved = parseInt(localStorage.getItem(THEME_KEY) || '0');
+    applyTheme(saved);
+    $('themeSwitcher').value = saved;
+
+    $('themeSwitcher').addEventListener('change', function () {
+        const idx = parseInt(this.value);
+        localStorage.setItem(THEME_KEY, idx);
+        applyTheme(idx);
+    });
+}
+
+// ══════════════════════════════════════════════════
+//  COMPANY PROFILE
+// ══════════════════════════════════════════════════
+const PROFILE_KEY = 'companyProfile';
+
+function loadProfile() {
+    try { return JSON.parse(localStorage.getItem(PROFILE_KEY)) || {}; }
+    catch { return {}; }
+}
+
+function applyProfile(p) {
+    const name    = p.company_name    || 'My Company';
+    const contact = p.contact_person  || p.email || name;
+    const email   = p.email           || '';
+    const website = p.website         || '';
+    const loc     = p.company_location|| '';
+
+    $('sidebar-initials').textContent  = initials(name);
+    $('sidebar-name').textContent      = name;
+    $('hdr-avatar').textContent        = initials(contact);
+    $('hdr-contact').textContent       = contact;
+    $('hdr-company').textContent       = name;
+    $('prof-initials').textContent     = initials(name);
+    $('welcome-heading').textContent   = `Welcome back, ${name}! 👋`;
+    $('welcome-sub').textContent       = `${name}'s portal is live. Post jobs or review applicants.`;
+    document.title                     = `${name} | Dashboard`;
+    $('prof-company').value            = name;
+    $('prof-contact').value            = contact;
+    $('prof-email').value              = email;
+    $('prof-website').value            = website;
+    $('prof-location').value           = loc;
+}
+
+function saveProfile() {
+    const updated = {
+        company_name:     $('prof-company').value.trim(),
+        contact_person:   $('prof-contact').value.trim(),
+        email:            $('prof-email').value.trim(),
+        website:          $('prof-website').value.trim(),
+        company_location: $('prof-location').value.trim(),
+        role: 'company'
+    };
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));
+    applyProfile(updated);
+    alert('Profile saved!');
+}
+
+// ── Navigation ────────────────────────────────────
+const NAV_META = {
+    dashboard:  ['Dashboard',        'Manage your hiring pipeline efficiently'],
+    applicants: ['Applicants (ATS)', 'Review and score incoming applications'],
+    jobs:       ['Post a Job',       'Create and manage your open roles'],
+    mails:      ['Mail History',     'Audit trail of automated emails'],
+    profile:    ['Company Profile',  'Update your public company information']
+};
+
+function nav(id, btn) {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    $(id).classList.add('active');
+    const [t, s] = NAV_META[id] || ['',''];
+    $('page-title').textContent = t;
+    $('page-sub').textContent   = s;
+}
+
+function doLogout() {
+    if (!confirm('Log out?')) return;
+    localStorage.removeItem('userToken');
+    localStorage.removeItem('userProfile');
+    window.location.href = '../Login page/index.html';
+}
+
+// ── Jobs ──────────────────────────────────────────
+let jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+
+function renderJobs() {
+    const list  = $('postedJobsList');
+    const noMsg = $('noJobsMessage');
+    list.innerHTML = '';
+    if (!jobs.length) { noMsg.style.display = 'block'; return; }
+    noMsg.style.display = 'none';
+    jobs.forEach((j, i) => {
+        list.innerHTML += `
+        <div class="listing-card">
+            <div>
+                <div class="listing-title">${j.title}</div>
+                <div class="listing-meta">${j.type} &bull; ${j.location || 'TBD'} &bull; Skills: ${j.skills.join(', ')}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span class="badge active">Active</span>
+                <button class="del-btn" onclick="deleteJob(${i})">✕</button>
+            </div>
+        </div>`;
+    });
+    $('activeJobsStat').textContent = jobs.length;
+}
+
+function postJob() {
+    const title  = $('jobTitle').value.trim();
+    const skills = $('jobSkills').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (!title || !skills.length) { alert('Please fill in Job Title and at least one Skill.'); return; }
+    jobs.push({ title, skills, type: $('jobType').value, location: $('jobLocation').value.trim(), salMin: $('salMin').value, salMax: $('salMax').value, desc: $('jobDesc').value });
+    localStorage.setItem('jobs', JSON.stringify(jobs));
+    renderJobs();
+    ['jobTitle','jobSkills','jobLocation','salMin','salMax','jobDesc'].forEach(id => $(id).value = '');
+    alert('Job posted!');
+}
+
+function deleteJob(i) {
+    if (!confirm('Remove this listing?')) return;
+    jobs.splice(i, 1);
+    localStorage.setItem('jobs', JSON.stringify(jobs));
+    renderJobs();
+}
+
+// ── Mail Log ──────────────────────────────────────
+let mailLog = [];
+
+function renderMails() {
+    const body  = $('mailBody');
+    const empty = $('mailEmpty');
+    body.innerHTML = '';
+    if (!mailLog.length) { empty.style.display = 'block'; return; }
+    empty.style.display = 'none';
+    mailLog.forEach(m => {
+        body.innerHTML += `
+        <tr>
+            <td><span class="badge sent">✦ Sent</span></td>
+            <td style="font-weight:600;color:#e6eef8;">${m.to}</td>
+            <td>${m.subject}</td>
+            <td style="font-size:0.72rem;color:rgba(200,210,240,0.38);">${m.date}</td>
+        </tr>`;
+    });
+}
+
+function addMail(to, status) {
+    mailLog.unshift({
+        to,
+        subject: status === 'Approved' ? 'Congratulations! Interview Next Steps' : 'Update on Your Application',
+        date: new Date().toLocaleString()
+    });
+    renderMails();
+    addActivity(to, status);
+}
+
+// ── Activity ──────────────────────────────────────
+let activityLog = [];
+
+function addActivity(candidate, status) {
+    activityLog.unshift({ candidate, status });
+    renderActivity();
+}
+
+function renderActivity() {
+    const tbody = $('activity-tbody');
+    const empty = $('activity-empty');
+    const table = $('activity-table');
+    if (!activityLog.length) { empty.style.display = 'block'; table.style.display = 'none'; return; }
+    empty.style.display = 'none'; table.style.display = 'block';
+    tbody.innerHTML = activityLog.slice(0,5).map(a => `
+        <tr>
+            <td style="font-weight:600;color:#e6eef8;">${a.candidate}</td>
+            <td><span class="badge ${a.status==='Approved'?'approved':'rejected'}">${a.status==='Approved'?'✓':'✕'} ${a.status}</span></td>
+            <td>Just now</td>
+        </tr>`).join('');
+}
+
+// ── Applicants ────────────────────────────────────
+const APPLICANTS = [
+    { name: 'Swaraj Koyande', skills: ['Java','Spring Boot','AWS','MySQL'], role: 'Java Backend', score: 94 },
+    { name: 'Karan Bhoir',    skills: ['Figma','Photoshop','CSS'],          role: 'UX Designer',  score: 35 }
+];
+
+function renderApplicants() {
+    const grid = $('applicants-grid');
+    if (!APPLICANTS.length) { $('no-applicants').style.display = 'block'; return; }
+    grid.innerHTML = APPLICANTS.map((app, i) => {
+        const idx = i + 1;
+        return `
+        <div id="app-${idx}" class="applicant-card">
+            <div class="card-accent ${i%2===1?'alt':''}"></div>
+            <div class="applicant-body">
+                <div class="applicant-top">
+                    <div class="applicant-info">
+                        <div class="app-avatar">${initials(app.name)}</div>
+                        <div><div class="app-name">${app.name}</div><div class="app-role">${app.role}</div></div>
+                    </div>
+                    <span class="badge new">New</span>
+                </div>
+                <div style="margin-bottom:13px;">${app.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+                <button class="btn-neon" onclick="viewResume(${i})">📄 Review Resume</button>
+                <div class="ai-box">
+                    <button id="analyze-btn-${idx}" class="btn-analyze" onclick="analyze(${idx})">⚡ Run AI Analysis</button>
+                    <div id="res-${idx}" class="score-section" style="display:none;">
+                        <div class="score-row">
+                            <span class="score-label">AI Match Score</span>
+                            <span id="score-text-${idx}" class="score-value">0%</span>
+                        </div>
+                        <div class="score-bar-track"><div id="fill-${idx}" class="score-bar-fill ${app.score>=50?'high':'low'}"></div></div>
+                        <div class="action-row">
+                            <button class="btn-reject"  onclick="decide(${idx},'Rejected','${app.name}')">Reject</button>
+                            <button class="btn-approve" onclick="decide(${idx},'Approved','${app.name}')">Approve</button>
+                        </div>
+                    </div>
+                    <div id="status-${idx}" class="status-result"></div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+}
+
+function analyze(idx) {
+    const btn = $(`analyze-btn-${idx}`);
+    const target = APPLICANTS[idx-1].score;
+    btn.innerHTML = `<svg class="spinner" width="17" height="17" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Analysing…`;
+    setTimeout(() => {
+        btn.style.display = 'none';
+        $(`res-${idx}`).style.display = 'block';
+        $(`score-text-${idx}`).textContent = target + '%';
+        setTimeout(() => { $(`fill-${idx}`).style.width = target + '%'; }, 50);
+    }, 1500);
+}
+
+function decide(idx, status, name) {
+    $(`res-${idx}`).style.display = 'none';
+    const sd = $(`status-${idx}`);
+    sd.style.display = 'block';
+    sd.className = `status-result ${status === 'Approved' ? 'approved' : 'rejected'}`;
+    sd.textContent = status === 'Approved' ? '✅ Candidate Approved' : '❌ Candidate Rejected';
+    addMail(name, status);
+    alert(`✉️ Automated email sent to ${name} — ${status}.`);
+}
+
+// ── Resume Modal ──────────────────────────────────
+function viewResume(i) {
+    const app = APPLICANTS[i];
+    $('resumeContent').innerHTML = `
+        <div style="text-align:center;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(106,92,255,0.14);">
+            <div class="resume-name">${app.name}</div>
+            <div class="resume-role">${app.role} · Engineering Student · 📍 Mumbai, India</div>
+        </div>
+        <div class="resume-section-title">Summary</div>
+        <div class="resume-text">Passionate developer seeking opportunities. Skilled in ${app.skills.join(', ')}.</div>
+        <div class="resume-section-title">Technical Stack</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px;">${app.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+        <div class="resume-section-title">Education</div>
+        <div class="resume-text" style="font-weight:600;color:#e6eef8;">Bachelor of Engineering (Computer Science)</div>
+        <div class="resume-text" style="margin-top:2px;">Mumbai University &bull; 2024 – 2028</div>`;
+    $('resumeModal').classList.add('open');
+}
+function closeModal() { $('resumeModal').classList.remove('open'); }
+
+// ── INIT ──────────────────────────────────────────
+(function init() {
+    initTheme();
+    applyProfile(loadProfile());
+    renderJobs();
+    renderMails();
+    renderActivity();
+    renderApplicants();
+})();
+</script>
 </body>
 </html>

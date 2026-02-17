@@ -71,8 +71,18 @@ async function handleLogin(e) {
         localStorage.setItem('userToken', data.token); // Example if you use JWT
         localStorage.setItem('userProfile', JSON.stringify(data.user));
 
-        // 2. Redirect based on role
+        // 2. If company, persist a companyProfile so the dashboard can personalise
         if (role === 'company') {
+            const u = data.user || {};
+            const companyProfile = {
+                company_name:     u.company_name     || u.name || 'My Company',
+                contact_person:   u.contact_person   || u.name || '',
+                website:          u.website          || '',
+                company_location: u.company_location || '',
+                email:            email,
+                role:             'company'
+            };
+            localStorage.setItem('companyProfile', JSON.stringify(companyProfile));
             window.location.href = '../company 1/index.html';
         } else {
             window.location.href = '../Home page/index.html';

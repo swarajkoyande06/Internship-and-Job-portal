@@ -132,8 +132,19 @@ async function handleRegistration(e) {
         
         // Store user data and redirect based on role
         localStorage.setItem('userProfile', JSON.stringify(data));
-        
+
+        // For company, also store the company-specific profile info
+        // so the dashboard can personalise it immediately
         if (role === 'company') {
+            const companyProfile = {
+                company_name:     document.getElementById('companyName').value    || 'My Company',
+                contact_person:   document.getElementById('companyContact').value || '',
+                website:          document.getElementById('companyWebsite').value || '',
+                company_location: document.getElementById('companyLocation').value|| '',
+                email:            email,
+                role:             'company'
+            };
+            localStorage.setItem('companyProfile', JSON.stringify(companyProfile));
             window.location.href = '../company 1/index.html';
         } else {
             window.location.href = '../Home page/index.html';
