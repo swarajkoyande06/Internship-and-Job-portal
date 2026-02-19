@@ -957,25 +957,43 @@ function progressPct(status) { return { Applied:20, Shortlisted:50, Interview:75
 function progressColor(status) { return status === 'Hired' ? 'green' : status === 'Rejected' ? 'orange' : ''; }
 
 // ══════════════════════════════════════════
-//  LISTINGS DATA
+//  LISTINGS DATA (Dynamic from globalJobs)
 // ══════════════════════════════════════════
-const JOBS_DATA = [
-    { id:'j1', title:'Frontend Developer', company:'TechNova Enterprise', location:'Mumbai', salary:'₹8–12 LPA', type:'Job', category:'Engineering', skills:['React','JavaScript','CSS'], desc:'Build responsive user interfaces for our SaaS platform. Work with a dynamic team of engineers.', remote:false },
-    { id:'j2', title:'UI/UX Designer', company:'Designify Studio', location:'Remote', salary:'₹6–9 LPA', type:'Job', category:'Design', skills:['Figma','Adobe XD','Prototyping'], desc:'Create stunning user experiences for web and mobile products. Collaborate with product and dev teams.', remote:true },
-    { id:'j3', title:'Backend Engineer (Java)', company:'FinTech Corp', location:'Pune', salary:'₹10–15 LPA', type:'Job', category:'Engineering', skills:['Java','Spring Boot','MySQL'], desc:'Develop and maintain backend services and REST APIs for financial applications.', remote:false },
-    { id:'j4', title:'Business Development Associate', company:'Scaler', location:'Bangalore', salary:'₹10 LPA', type:'Job', category:'MBA', skills:['Sales','CRM','Communication'], desc:'Drive business growth by building partnerships and acquiring new clients.', remote:false },
-    { id:'j5', title:'Data Analyst', company:'Analytics Hub', location:'Remote', salary:'₹7–11 LPA', type:'Job', category:'Engineering', skills:['Python','SQL','Tableau'], desc:'Analyze large datasets to derive business insights and prepare visual dashboards.', remote:true },
-    { id:'j6', title:'Cloud DevOps Engineer', company:'CloudBase', location:'Hyderabad', salary:'₹12–18 LPA', type:'Job', category:'Engineering', skills:['AWS','Docker','Kubernetes'], desc:'Manage cloud infrastructure, CI/CD pipelines and ensure platform reliability.', remote:false },
-];
+function getGlobalJobs() {
+    try { return JSON.parse(localStorage.getItem('globalJobs') || '[]'); }
+    catch { return []; }
+}
 
-const INTERNSHIPS_DATA = [
-    { id:'i1', title:'Frontend Development Intern', company:'TechNova Enterprise', location:'Remote', salary:'₹15,000/month', type:'Internship', category:'Tech', skills:['HTML','CSS','React'], desc:'Work on real client-facing web projects under senior developers. 3-month program.', remote:true },
-    { id:'i2', title:'Marketing Intern', company:'BrandBoost Agency', location:'Mumbai', salary:'₹10,000/month', type:'Internship', category:'Marketing', skills:['Social Media','Content','Analytics'], desc:'Run digital marketing campaigns, manage social handles and analyse performance metrics.', remote:false },
-    { id:'i3', title:'UI/UX Design Intern', company:'PixelCraft', location:'Remote', salary:'₹12,000/month', type:'Internship', category:'Design', skills:['Figma','Wireframing','User Research'], desc:'Design user flows, wireframes and prototypes for mobile apps. Remote-friendly team.', remote:true },
-    { id:'i4', title:'Python Developer Intern', company:'DataMinds', location:'Bangalore', salary:'₹20,000/month', type:'Internship', category:'Tech', skills:['Python','Flask','Data Science'], desc:'Contribute to ML pipelines and data processing tools. Mentorship from senior data scientists.', remote:false },
-    { id:'i5', title:'Content Writing Intern', company:'ContentHub', location:'Remote', salary:'₹8,000/month', type:'Internship', category:'Marketing', skills:['Writing','SEO','Research'], desc:'Write blog posts, web copy and social media content for B2B tech brands.', remote:true },
-    { id:'i6', title:'Graphic Design Intern', company:'CreativeNest', location:'Delhi', salary:'₹10,000/month', type:'Internship', category:'Design', skills:['Photoshop','Illustrator','Canva'], desc:'Create marketing collaterals, social posts and brand assets for diverse clients.', remote:false },
-];
+// Transform company job format to match student dashboard format
+function transformJob(j) {
+    const isInternship = j.type === 'Internship';
+    const salary = j.salMin && j.salMax 
+        ? `₹${j.salMin}–${j.salMax}${isInternship ? '/month' : ' LPA'}`
+        : j.salMin 
+        ? `₹${j.salMin}+${isInternship ? '/month' : ' LPA'}`
+        : 'Competitive';
+    
+    return {
+        id: j.id,
+        title: j.title,
+        company: j.company_name || 'Company',
+        location: j.location || 'Remote',
+        salary: salary,
+        type: isInternship ? 'Internship' : 'Job',
+        category: isInternship ? 'Tech' : 'Engineering',
+        skills: j.skills || [],
+        desc: j.desc || 'No description available.',
+        remote: (j.location || '').toLowerCase().includes('remote')
+    };
+}
+
+const JOBS_DATA = getGlobalJobs()
+    .filter(j => j.type !== 'Internship')
+    .map(transformJob);
+
+const INTERNSHIPS_DATA = getGlobalJobs()
+    .filter(j => j.type === 'Internship')
+    .map(transformJob);
 
 let jobFilter = 'All';
 let internFilter = 'All';
@@ -1091,10 +1109,19 @@ function nav(id, btn) {
     $('page-title').textContent = t;
     $('page-sub').textContent   = s;
     // Refresh dynamic sections
-    if (id === 'jobs')         renderJobs();
-    if (id === 'internships')  renderInternships();
+    if (id === 'jobs')         { reloadJobsData(); renderJobs(); }
+    if (id === 'internships')  { reloadJobsData(); renderInternships(); }
     if (id === 'applications') renderApplications();
     if (id === 'resume')       { const r = localStorage.getItem('studentResume'); if (r) showResumePreview(JSON.parse(r)); }
+}
+
+function reloadJobsData() {
+    // Reload jobs and internships from globalJobs
+    const globalJobs = getGlobalJobs();
+    JOBS_DATA.length = 0;
+    JOBS_DATA.push(...globalJobs.filter(j => j.type !== 'Internship').map(transformJob));
+    INTERNSHIPS_DATA.length = 0;
+    INTERNSHIPS_DATA.push(...globalJobs.filter(j => j.type === 'Internship').map(transformJob));
 }
 
 function doLogout() {

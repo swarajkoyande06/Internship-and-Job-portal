@@ -777,15 +777,30 @@ function doLogout() {
 }
 
 // ── Jobs ──────────────────────────────────────────
-let jobs = JSON.parse(localStorage.getItem('jobs') || '[]');
+function getGlobalJobs() {
+    try { return JSON.parse(localStorage.getItem('globalJobs') || '[]'); }
+    catch { return []; }
+}
+
+function saveGlobalJobs(jobs) {
+    localStorage.setItem('globalJobs', JSON.stringify(jobs));
+}
+
+function getMyJobs() {
+    const profile = loadProfile();
+    const myCompany = profile.company_name || profile.email || 'Unknown';
+    const allJobs = getGlobalJobs();
+    return allJobs.filter(j => j.company_name === myCompany || j.company_email === profile.email);
+}
 
 function renderJobs() {
+    const myJobs = getMyJobs();
     const list  = $('postedJobsList');
     const noMsg = $('noJobsMessage');
     list.innerHTML = '';
-    if (!jobs.length) { noMsg.style.display = 'block'; return; }
+    if (!myJobs.length) { noMsg.style.display = 'block'; return; }
     noMsg.style.display = 'none';
-    jobs.forEach((j, i) => {
+    myJobs.forEach(j => {
         list.innerHTML += `
         <div class="listing-card">
             <div>
@@ -794,28 +809,50 @@ function renderJobs() {
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
                 <span class="badge active">Active</span>
-                <button class="del-btn" onclick="deleteJob(${i})">✕</button>
+                <button class="del-btn" onclick="deleteJob('${j.id}')">✕</button>
             </div>
         </div>`;
     });
-    $('activeJobsStat').textContent = jobs.length;
+    $('activeJobsStat').textContent = myJobs.length;
 }
 
 function postJob() {
     const title  = $('jobTitle').value.trim();
     const skills = $('jobSkills').value.split(',').map(s => s.trim()).filter(Boolean);
     if (!title || !skills.length) { alert('Please fill in Job Title and at least one Skill.'); return; }
-    jobs.push({ title, skills, type: $('jobType').value, location: $('jobLocation').value.trim(), salMin: $('salMin').value, salMax: $('salMax').value, desc: $('jobDesc').value });
-    localStorage.setItem('jobs', JSON.stringify(jobs));
+    
+    const profile = loadProfile();
+    const company_name = profile.company_name || 'Company';
+    const company_email = profile.email || '';
+    
+    const newJob = { 
+        id: 'job_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+        title, 
+        skills, 
+        type: $('jobType').value, 
+        location: $('jobLocation').value.trim(), 
+        salMin: $('salMin').value, 
+        salMax: $('salMax').value, 
+        desc: $('jobDesc').value,
+        company_name: company_name,
+        company_email: company_email,
+        posted_date: new Date().toLocaleDateString()
+    };
+    
+    const allJobs = getGlobalJobs();
+    allJobs.push(newJob);
+    saveGlobalJobs(allJobs);
+    
     renderJobs();
     ['jobTitle','jobSkills','jobLocation','salMin','salMax','jobDesc'].forEach(id => $(id).value = '');
-    alert('Job posted!');
+    alert('Job posted successfully and is now live on the home page!');
 }
 
-function deleteJob(i) {
-    if (!confirm('Remove this listing?')) return;
-    jobs.splice(i, 1);
-    localStorage.setItem('jobs', JSON.stringify(jobs));
+function deleteJob(jobId) {
+    if (!confirm('Remove this listing? It will be deleted from the home page.')) return;
+    const allJobs = getGlobalJobs();
+    const filtered = allJobs.filter(j => j.id !== jobId);
+    saveGlobalJobs(filtered);
     renderJobs();
 }
 

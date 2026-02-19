@@ -342,3 +342,151 @@ document.getElementById("logoutBtn").onclick=()=>{
 localStorage.removeItem("user");
 window.location="../Login page/login.html";
 }
+
+// ═══════════════════════════════════════════
+//  DYNAMIC JOB & INTERNSHIP LOADING
+// ═══════════════════════════════════════════
+function loadJobsFromLocalStorage() {
+    try {
+        const jobs = JSON.parse(localStorage.getItem('globalJobs') || '[]');
+        return jobs;
+    } catch(e) {
+        console.error('Error loading jobs:', e);
+        return [];
+    }
+}
+
+function renderDynamicJobs() {
+    const allJobs = loadJobsFromLocalStorage();
+    const jobs = allJobs.filter(j => j.type === 'Full Time' || !j.type || j.type === 'Contract');
+    const internships = allJobs.filter(j => j.type === 'Internship');
+    
+    const jobsContainer = document.getElementById('jobCardsContainer');
+    const internsContainer = document.getElementById('internshipsContainer');
+    
+    if (!jobsContainer || !internsContainer) return;
+    
+    // Render jobs
+    if (jobs.length === 0) {
+        jobsContainer.innerHTML = '<div class="empty-jobs-message"><span>📭</span>No jobs posted yet. Check back soon!</div>';
+    } else {
+        jobsContainer.innerHTML = jobs.map((job, index) => {
+            const salaryText = job.salMin && job.salMax 
+                ? `💰 ₹${job.salMin} - ₹${job.salMax} /year`
+                : job.salMin 
+                ? `💰 ₹${job.salMin}+ /year`
+                : '💰 Competitive salary';
+            
+            return `
+            <div class="job-card" data-category="All" data-job-index="${index}">
+                <div class="hiring-badge">📈 Actively hiring</div>
+                <div class="job-title">${job.title || 'Untitled Job'}</div>
+                <div class="company-name">${job.company_name || 'Company'}</div>
+                <div class="job-location">📍 ${job.location || 'Location TBD'}</div>
+                <div class="job-salary">${salaryText}</div>
+                <div class="job-footer">
+                    <span class="job-label">Job</span>
+                    <a href="javascript:void(0)" class="view-details" onclick="openJobModal(${index}, 'job')">View details →</a>
+                </div>
+            </div>`;
+        }).join('');
+    }
+    
+    // Render internships
+    if (internships.length === 0) {
+        internsContainer.innerHTML = '<div class="empty-jobs-message"><span>📭</span>No internships posted yet. Check back soon!</div>';
+    } else {
+        internsContainer.innerHTML = internships.map((job, index) => {
+            const salaryText = job.salMin && job.salMax 
+                ? `💰 ₹${job.salMin} - ₹${job.salMax} /month`
+                : job.salMin 
+                ? `💰 Stipend: ₹${job.salMin} /month`
+                : '💰 Stipend available';
+            
+            return `
+            <div class="job-card" data-category="All" data-job-index="${index}">
+                <div class="hiring-badge">📈 Actively hiring</div>
+                <div class="job-title">${job.title || 'Untitled Internship'}</div>
+                <div class="company-name">${job.company_name || 'Company'}</div>
+                <div class="job-location">📍 ${job.location || 'Location TBD'}</div>
+                <div class="job-salary">${salaryText}</div>
+                <div class="job-footer">
+                    <span class="job-label">Internship</span>
+                    <a href="javascript:void(0)" class="view-details" onclick="openJobModal(${index}, 'internship')">View details →</a>
+                </div>
+            </div>`;
+        }).join('');
+    }
+}
+
+// ═══════════════════════════════════════════
+//  JOB DETAIL MODAL
+// ═══════════════════════════════════════════
+let currentJobData = null;
+
+function openJobModal(index, type) {
+    const allJobs = loadJobsFromLocalStorage();
+    const jobs = type === 'job' 
+        ? allJobs.filter(j => j.type === 'Full Time' || !j.type || j.type === 'Contract')
+        : allJobs.filter(j => j.type === 'Internship');
+    
+    const job = jobs[index];
+    if (!job) return;
+    
+    currentJobData = job;
+    
+    // Populate modal
+    document.getElementById('modalJobTitle').textContent = job.title || 'Untitled';
+    document.getElementById('modalCompany').textContent = job.company_name || 'Company';
+    document.getElementById('modalType').textContent = job.type || 'Full Time';
+    document.getElementById('modalLocation').textContent = '📍 ' + (job.location || 'Location TBD');
+    
+    const salaryText = job.salMin && job.salMax 
+        ? `₹${job.salMin} - ₹${job.salMax}` + (type === 'internship' ? '/month' : '/year')
+        : job.salMin 
+        ? `₹${job.salMin}+` + (type === 'internship' ? '/month' : '/year')
+        : 'Competitive';
+    document.getElementById('modalSalary').textContent = '💰 ' + salaryText;
+    
+    document.getElementById('modalPosted').textContent = '📅 ' + (job.posted_date || 'Recently');
+    document.getElementById('modalDescription').textContent = job.desc || 'No description provided.';
+    
+    // Skills
+    const skillsContainer = document.getElementById('modalSkills');
+    if (job.skills && job.skills.length > 0) {
+        skillsContainer.innerHTML = job.skills.map(s => `<span class="skill-tag">${s}</span>`).join('');
+    } else {
+        skillsContainer.innerHTML = '<span style="color:rgba(200,210,240,0.4);font-size:0.85rem;font-style:italic;">No specific skills listed</span>';
+    }
+    
+    // Show modal
+    document.getElementById('jobDetailModal').classList.add('open');
+}
+
+function closeJobModal() {
+    document.getElementById('jobDetailModal').classList.remove('open');
+    currentJobData = null;
+}
+
+function applyFromModal() {
+    if (!currentJobData) return;
+    
+    // Check if user is logged in
+    const userProfile = localStorage.getItem('studentProfile');
+    const userToken = localStorage.getItem('userToken');
+    
+    if (!userProfile && !userToken) {
+        alert('Please login as a student to apply for jobs!');
+        window.location.href = '../Login page/index.html';
+        return;
+    }
+    
+    // Redirect to student dashboard
+    alert('Redirecting to your dashboard to complete the application...');
+    window.location.href = '../student/index.html';
+}
+
+// Load jobs when page loads
+document.addEventListener('DOMContentLoaded', function() {
+    renderDynamicJobs();
+});
