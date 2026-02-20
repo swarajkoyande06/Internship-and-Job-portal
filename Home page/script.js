@@ -348,27 +348,52 @@ window.location="../Login page/login.html";
 // ═══════════════════════════════════════════
 function loadJobsFromLocalStorage() {
     try {
-        const jobs = JSON.parse(localStorage.getItem('globalJobs') || '[]');
+        const raw = localStorage.getItem('globalJobs');
+        console.log('📦 Raw globalJobs from localStorage:', raw);
+        
+        if (!raw) {
+            console.log('⚠️ No globalJobs found in localStorage');
+            return [];
+        }
+        
+        const jobs = JSON.parse(raw);
+        console.log('✅ Parsed', jobs.length, 'jobs from localStorage');
         return jobs;
     } catch(e) {
-        console.error('Error loading jobs:', e);
+        console.error('❌ Error loading jobs:', e);
         return [];
     }
 }
 
 function renderDynamicJobs() {
     const allJobs = loadJobsFromLocalStorage();
-    const jobs = allJobs.filter(j => j.type === 'Full Time' || !j.type || j.type === 'Contract');
+    console.log('🔍 Total jobs in globalJobs:', allJobs.length);
+    console.log('📋 Jobs data:', allJobs);
+    
+    const jobs = allJobs.filter(j => j.type !== 'Internship');
     const internships = allJobs.filter(j => j.type === 'Internship');
+    
+    console.log('💼 Jobs (non-internship):', jobs.length);
+    console.log('🎓 Internships:', internships.length);
     
     const jobsContainer = document.getElementById('jobCardsContainer');
     const internsContainer = document.getElementById('internshipsContainer');
     
-    if (!jobsContainer || !internsContainer) return;
+    if (!jobsContainer) {
+        console.error('❌ jobCardsContainer not found!');
+        return;
+    }
+    if (!internsContainer) {
+        console.error('❌ internshipsContainer not found!');
+        return;
+    }
+    
+    console.log('✅ Containers found, rendering...');
     
     // Render jobs
     if (jobs.length === 0) {
         jobsContainer.innerHTML = '<div class="empty-jobs-message"><span>📭</span>No jobs posted yet. Check back soon!</div>';
+        console.log('ℹ️ No jobs to display - showing empty state');
     } else {
         jobsContainer.innerHTML = jobs.map((job, index) => {
             const salaryText = job.salMin && job.salMax 
@@ -390,11 +415,13 @@ function renderDynamicJobs() {
                 </div>
             </div>`;
         }).join('');
+        console.log('✅ Rendered', jobs.length, 'job cards');
     }
     
     // Render internships
     if (internships.length === 0) {
         internsContainer.innerHTML = '<div class="empty-jobs-message"><span>📭</span>No internships posted yet. Check back soon!</div>';
+        console.log('ℹ️ No internships to display - showing empty state');
     } else {
         internsContainer.innerHTML = internships.map((job, index) => {
             const salaryText = job.salMin && job.salMax 
@@ -416,7 +443,10 @@ function renderDynamicJobs() {
                 </div>
             </div>`;
         }).join('');
+        console.log('✅ Rendered', internships.length, 'internship cards');
     }
+    
+    console.log('🎉 renderDynamicJobs completed successfully');
 }
 
 // ═══════════════════════════════════════════
@@ -488,5 +518,18 @@ function applyFromModal() {
 
 // Load jobs when page loads
 document.addEventListener('DOMContentLoaded', function() {
+    console.log('🚀 DOMContentLoaded fired - initializing dynamic jobs...');
     renderDynamicJobs();
 });
+
+// Expose function globally for manual testing
+window.renderDynamicJobs = renderDynamicJobs;
+window.testGlobalJobs = function() {
+    console.log('=== TESTING GLOBAL JOBS ===');
+    const jobs = loadJobsFromLocalStorage();
+    console.log('Total jobs:', jobs.length);
+    console.table(jobs);
+    renderDynamicJobs();
+};
+
+console.log('✅ Home page script loaded - dynamic jobs ready');

@@ -715,6 +715,15 @@ function handleResumeUpload(input) {
     if (!file) return;
     const resumeData = { name: file.name, size: (file.size / 1024).toFixed(0) + ' KB', type: file.type, date: new Date().toLocaleDateString() };
     localStorage.setItem('studentResume', JSON.stringify(resumeData));
+    
+    // FEATURE 2: Save actual resume file as base64 for company to download
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        localStorage.setItem('studentResumeFile', e.target.result);
+        console.log('✅ Resume file saved for company viewing');
+    };
+    reader.readAsDataURL(file);
+    
     showResumePreview(resumeData);
     const p = loadStudentProfile();
     updateCompleteness(p);
@@ -821,9 +830,47 @@ function confirmApply() {
     closeConfirmApply();
     const job = [...JOBS_DATA, ...INTERNSHIPS_DATA].find(j => j.id === id);
     if (!job) return;
+    
+    // Get student profile and resume
+    const studentProfile = loadStudentProfile();
+    const resumeData = localStorage.getItem('studentResume');
+    const resumeFile = localStorage.getItem('studentResumeFile'); // FEATURE 2: Get actual file
+    
+    // Create full application object
+    const fullApplication = {
+        application_id: 'app_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
+        job_id: id,
+        job_title: job.title,
+        company: job.company,
+        job_type: job.type,
+        applied_date: new Date().toISOString(),
+        status: 'Applied',
+        // Student details
+        student_name: studentProfile.name || 'Unknown',
+        student_email: studentProfile.email || '',
+        student_phone: studentProfile.phone || '',
+        student_qualification: studentProfile.qualification || '',
+        student_skills: studentProfile.skills || [],
+        student_city: studentProfile.city || '',
+        student_age: studentProfile.age || '',
+        student_gender: studentProfile.gender || '',
+        student_linkedin: studentProfile.linkedin || '',
+        student_github: studentProfile.github || '',
+        student_about: studentProfile.about || '',
+        student_pic: studentProfile.pic || '',
+        // Resume
+        resume: resumeData ? JSON.parse(resumeData) : null,
+        resumeFileBase64: resumeFile || null  // FEATURE 2: Include actual file
+    };
+    
+    // Save to global applications (for companies to see)
+    saveToGlobalApplications(fullApplication);
+    
+    // Save to student's personal applications
     const apps = getApplications();
     apps.unshift({ id, title: job.title, company: job.company, type: job.type, date: new Date().toLocaleDateString(), status: 'Applied' });
     saveApplications(apps);
+    
     updateStats();
     renderApplications();
     renderRecentApps();
@@ -833,6 +880,17 @@ function confirmApply() {
     const applyBtn = $('modal-apply-btn');
     if (applyBtn) { applyBtn.textContent = '✅ Already Applied'; applyBtn.disabled = true; }
     showToast(`✅ Applied to "${job.title}"!`);
+}
+
+function saveToGlobalApplications(application) {
+    try {
+        const allApps = JSON.parse(localStorage.getItem('globalApplications') || '[]');
+        allApps.unshift(application);
+        localStorage.setItem('globalApplications', JSON.stringify(allApps));
+        console.log('✅ Application saved to globalApplications:', application);
+    } catch(e) {
+        console.error('❌ Error saving to globalApplications:', e);
+    }
 }
 
 // ══════════════════════════════════════════
@@ -857,8 +915,24 @@ function confirmWithdraw() {
     if (!pendingWithdrawId) return;
     const id = pendingWithdrawId;
     closeConfirmWithdraw();
+    
+    // Remove from student's applications
     const apps = getApplications().filter(a => a.id !== id);
     saveApplications(apps);
+    
+    // FEATURE 3: Remove from global applications so company no longer sees it
+    try {
+        const allApps = JSON.parse(localStorage.getItem('globalApplications') || '[]');
+        const studentEmail = loadStudentProfile().email;
+        const filtered = allApps.filter(app => !(app.job_id === id && app.student_email === studentEmail));
+        localStorage.setItem('globalApplications', JSON.stringify(filtered));
+        console.log('✅ Application removed from company view');
+        // TODO: Database integration
+        // await fetch(`/api/applications/${applicationId}`, {method: 'DELETE'});
+    } catch(e) {
+        console.error('❌ Error removing from globalApplications:', e);
+    }
+    
     updateStats();
     renderApplications();
     renderRecentApps();

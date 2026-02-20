@@ -1,4 +1,4 @@
--- Run this in MySQL Workbench to create database and users table
+
 CREATE DATABASE IF NOT EXISTS internship_portal;
 USE internship_portal;
 

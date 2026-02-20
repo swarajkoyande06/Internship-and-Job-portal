@@ -332,3 +332,45 @@ function loadCompanyProfile() {
 
 // Load profile on page load
 window.addEventListener('DOMContentLoaded', loadCompanyProfile);
+// 1. When company posts job
+function postJob() {
+    // ... job creation ...
+    saveGlobalJobs(allJobs);  // ← Auto-saves to DB
+}
+
+// 2. When company updates application status
+function decide(appIndex, status, name) {
+    // ... status update ...
+    localStorage.setItem('globalApplications', JSON.stringify(allApps));  // ← Auto-saves
+}
+
+// 3. When company updates profile
+function saveProfile() {
+    // ... profile update ...
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(updated));  // ← Auto-saves
+}
+// BEFORE (localStorage):
+localStorage.setItem('globalJobs', JSON.stringify(jobs));
+
+// AFTER (Database):
+async function saveJobsToDatabase(jobs) {
+    try {
+        const response = await fetch('/api/company/jobs', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('userToken')}`
+            },
+            body: JSON.stringify(jobs)
+        });
+        
+        if (!response.ok) throw new Error('Save failed');
+        return await response.json();
+    } catch(error) {
+        console.error('Database save error:', error);
+        alert('Failed to save to database');
+    }
+}
+
+// Use it:
+await saveJobsToDatabase(jobs);

@@ -909,40 +909,79 @@ function renderActivity() {
 }
 
 // ── Applicants ────────────────────────────────────
-const APPLICANTS = [
-    { name: 'Swaraj Koyande', skills: ['Java','Spring Boot','AWS','MySQL'], role: 'Java Backend', score: 94 },
-    { name: 'Karan Bhoir',    skills: ['Figma','Photoshop','CSS'],          role: 'UX Designer',  score: 35 }
-];
+// ── Applicants ────────────────────────────────────
+function getGlobalApplications() {
+    try { return JSON.parse(localStorage.getItem('globalApplications') || '[]'); }
+    catch { return []; }
+}
+
+function getMyApplications() {
+    const profile = loadProfile();
+    const myCompany = profile.company_name || profile.email || 'Unknown';
+    const allApps = getGlobalApplications();
+    // Filter to show only applications for THIS company's jobs
+    return allApps.filter(app => app.company === myCompany);
+}
 
 function renderApplicants() {
+    const myApps = getMyApplications();
     const grid = $('applicants-grid');
-    if (!APPLICANTS.length) { $('no-applicants').style.display = 'block'; return; }
-    grid.innerHTML = APPLICANTS.map((app, i) => {
+    const noApps = $('no-applicants');
+    
+    if (!myApps.length) {
+        grid.style.display = 'none';
+        noApps.style.display = 'block';
+        // Update nav badge
+        const badge = document.querySelector('[data-nav="applicants"] .nav-badge');
+        if (badge) badge.textContent = '0';
+        return;
+    }
+    
+    grid.style.display = 'grid';
+    noApps.style.display = 'none';
+    
+    // Update nav badge
+    const badge = document.querySelector('[data-nav="applicants"] .nav-badge');
+    if (badge) badge.textContent = myApps.length;
+    
+    grid.innerHTML = myApps.map((app, i) => {
         const idx = i + 1;
+        const skills = app.student_skills || [];
+        const name = app.student_name || 'Anonymous';
+        const role = app.student_qualification || 'Student';
+        const avatarSrc = app.student_pic || '';
+        const initials = name.trim().split(/\s+/).map(w => w[0]).join('').toUpperCase().slice(0,2) || '?';
+        
         return `
         <div id="app-${idx}" class="applicant-card">
             <div class="card-accent ${i%2===1?'alt':''}"></div>
             <div class="applicant-body">
                 <div class="applicant-top">
                     <div class="applicant-info">
-                        <div class="app-avatar">${initials(app.name)}</div>
-                        <div><div class="app-name">${app.name}</div><div class="app-role">${app.role}</div></div>
+                        <div class="app-avatar" style="${avatarSrc ? `background-image:url(${avatarSrc});background-size:cover;background-position:center;` : ''}">${avatarSrc ? '' : initials}</div>
+                        <div>
+                            <div class="app-name">${name}</div>
+                            <div class="app-role">${role}</div>
+                        </div>
                     </div>
                     <span class="badge new">New</span>
                 </div>
-                <div style="margin-bottom:13px;">${app.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
-                <button class="btn-neon" onclick="viewResume(${i})">📄 Review Resume</button>
+                <div style="margin-bottom:8px;font-size:0.78rem;color:rgba(200,210,240,0.6);">
+                    Applied for: <strong style="color:#e6eef8;">${app.job_title}</strong>
+                </div>
+                <div style="margin-bottom:13px;">${skills.map(s=>`<span class="skill-tag">${s}</span>`).join('') || '<span style="font-size:0.75rem;color:rgba(200,210,240,0.3);">No skills listed</span>'}</div>
+                <button class="btn-neon" onclick="viewResume(${i})">📄 View Full Application</button>
                 <div class="ai-box">
-                    <button id="analyze-btn-${idx}" class="btn-analyze" onclick="analyze(${idx})">⚡ Run AI Analysis</button>
+                    <button id="analyze-btn-${idx}" class="btn-analyze" onclick="analyze(${idx}, ${i})">⚡ Run AI Analysis</button>
                     <div id="res-${idx}" class="score-section" style="display:none;">
                         <div class="score-row">
                             <span class="score-label">AI Match Score</span>
                             <span id="score-text-${idx}" class="score-value">0%</span>
                         </div>
-                        <div class="score-bar-track"><div id="fill-${idx}" class="score-bar-fill ${app.score>=50?'high':'low'}"></div></div>
+                        <div class="score-bar-track"><div id="fill-${idx}" class="score-bar-fill high"></div></div>
                         <div class="action-row">
-                            <button class="btn-reject"  onclick="decide(${idx},'Rejected','${app.name}')">Reject</button>
-                            <button class="btn-approve" onclick="decide(${idx},'Approved','${app.name}')">Approve</button>
+                            <button class="btn-reject"  onclick="decide(${i},'Rejected','${name}')">Reject</button>
+                            <button class="btn-approve" onclick="decide(${i},'Approved','${name}')">Approve</button>
                         </div>
                     </div>
                     <div id="status-${idx}" class="status-result"></div>
@@ -952,19 +991,51 @@ function renderApplicants() {
     }).join('');
 }
 
-function analyze(idx) {
+function analyze(idx, appIndex) {
+    const myApps = getMyApplications();
+    const app = myApps[appIndex];
     const btn = $(`analyze-btn-${idx}`);
-    const target = APPLICANTS[idx-1].score;
+    
+    // Calculate match score based on skills overlap
+    const jobId = app.job_id;
+    const allJobs = getGlobalJobs();
+    const job = allJobs.find(j => j.id === jobId);
+    
+    let score = 50; // Default score
+    if (job && job.skills && app.student_skills) {
+        const jobSkills = job.skills.map(s => s.toLowerCase());
+        const studentSkills = app.student_skills.map(s => s.toLowerCase());
+        const matches = studentSkills.filter(s => jobSkills.some(js => js.includes(s) || s.includes(js)));
+        const matchPercent = (matches.length / Math.max(jobSkills.length, 1)) * 100;
+        score = Math.min(Math.max(matchPercent, 30), 95); // Between 30-95%
+    }
+    
     btn.innerHTML = `<svg class="spinner" width="17" height="17" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg> Analysing…`;
+    
     setTimeout(() => {
         btn.style.display = 'none';
         $(`res-${idx}`).style.display = 'block';
-        $(`score-text-${idx}`).textContent = target + '%';
-        setTimeout(() => { $(`fill-${idx}`).style.width = target + '%'; }, 50);
+        $(`score-text-${idx}`).textContent = Math.round(score) + '%';
+        setTimeout(() => { 
+            $(`fill-${idx}`).style.width = Math.round(score) + '%';
+            $(`fill-${idx}`).className = score >= 50 ? 'score-bar-fill high' : 'score-bar-fill low';
+        }, 50);
     }, 1500);
 }
 
-function decide(idx, status, name) {
+function decide(appIndex, status, name) {
+    const myApps = getMyApplications();
+    const app = myApps[appIndex];
+    const idx = appIndex + 1;
+    
+    // Update application status in globalApplications
+    const allApps = getGlobalApplications();
+    const globalIndex = allApps.findIndex(a => a.application_id === app.application_id);
+    if (globalIndex !== -1) {
+        allApps[globalIndex].status = status;
+        localStorage.setItem('globalApplications', JSON.stringify(allApps));
+    }
+    
     $(`res-${idx}`).style.display = 'none';
     const sd = $(`status-${idx}`);
     sd.style.display = 'block';
@@ -976,19 +1047,59 @@ function decide(idx, status, name) {
 
 // ── Resume Modal ──────────────────────────────────
 function viewResume(i) {
-    const app = APPLICANTS[i];
+    const myApps = getMyApplications();
+    const app = myApps[i];
+    
     $('resumeContent').innerHTML = `
         <div style="text-align:center;margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid rgba(106,92,255,0.14);">
-            <div class="resume-name">${app.name}</div>
-            <div class="resume-role">${app.role} · Engineering Student · 📍 Mumbai, India</div>
+            ${app.student_pic ? `<img src="${app.student_pic}" style="width:80px;height:80px;border-radius:50%;object-fit:cover;margin-bottom:10px;border:2px solid rgba(0,212,255,0.3);">` : `<div style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--neon-indigo),var(--neon-blue));display:flex;align-items:center;justify-content:center;font-size:1.8rem;font-weight:900;color:#fff;margin:0 auto 10px;">${initials(app.student_name || 'A')}</div>`}
+            <div class="resume-name">${app.student_name || 'Anonymous'}</div>
+            <div class="resume-role">${app.student_qualification || 'Student'}</div>
         </div>
-        <div class="resume-section-title">Summary</div>
-        <div class="resume-text">Passionate developer seeking opportunities. Skilled in ${app.skills.join(', ')}.</div>
-        <div class="resume-section-title">Technical Stack</div>
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px;">${app.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
-        <div class="resume-section-title">Education</div>
-        <div class="resume-text" style="font-weight:600;color:#e6eef8;">Bachelor of Engineering (Computer Science)</div>
-        <div class="resume-text" style="margin-top:2px;">Mumbai University &bull; 2024 – 2028</div>`;
+        
+        <div class="resume-section-title">Applied For</div>
+        <div class="resume-text" style="font-weight:700;color:var(--neon-blue);">${app.job_title} (${app.job_type})</div>
+        <div class="resume-text" style="font-size:0.72rem;margin-top:2px;">Applied: ${new Date(app.applied_date).toLocaleDateString()} at ${new Date(app.applied_date).toLocaleTimeString()}</div>
+        
+        <div class="resume-section-title">Contact Information</div>
+        <div class="resume-text">
+            📧 Email: ${app.student_email || 'Not provided'}<br>
+            📱 Phone: ${app.student_phone || 'Not provided'}<br>
+            📍 Location: ${app.student_city || 'Not provided'}
+        </div>
+        
+        ${app.student_linkedin || app.student_github ? `
+        <div class="resume-section-title">Online Profiles</div>
+        <div class="resume-text">
+            ${app.student_linkedin ? `🔗 LinkedIn: <a href="${app.student_linkedin}" target="_blank" style="color:var(--neon-blue);text-decoration:none;">${app.student_linkedin}</a><br>` : ''}
+            ${app.student_github ? `💻 GitHub: <a href="${app.student_github}" target="_blank" style="color:var(--neon-blue);text-decoration:none;">${app.student_github}</a>` : ''}
+        </div>` : ''}
+        
+        ${app.student_about ? `
+        <div class="resume-section-title">About</div>
+        <div class="resume-text">${app.student_about}</div>` : ''}
+        
+        <div class="resume-section-title">Skills</div>
+        <div class="resume-text">
+            ${(app.student_skills || []).length > 0 
+                ? (app.student_skills || []).map(s => `<span class="skill-tag" style="margin:2px;">${s}</span>`).join('') 
+                : 'No skills listed'}
+        </div>
+        
+        ${app.student_age || app.student_gender ? `
+        <div class="resume-section-title">Personal Details</div>
+        <div class="resume-text">
+            ${app.student_age ? `Age: ${app.student_age}<br>` : ''}
+            ${app.student_gender ? `Gender: ${app.student_gender}` : ''}
+        </div>` : ''}
+        
+        ${app.resume ? `
+        <div class="resume-section-title">Resume File</div>
+        <div class="resume-text">
+            📄 ${app.resume.name || 'Resume'} (${app.resume.size || 'Unknown size'})<br>
+            <span style="font-size:0.72rem;color:rgba(200,210,240,0.4);">Uploaded: ${app.resume.date || 'Recently'}</span>
+        </div>` : '<div class="resume-section-title">Resume File</div><div class="resume-text" style="color:rgba(255,100,100,0.6);">⚠️ No resume uploaded</div>'}
+    `;
     $('resumeModal').classList.add('open');
 }
 function closeModal() { $('resumeModal').classList.remove('open'); }
