@@ -591,6 +591,7 @@
             <div id="applicants" class="section">
                 <div class="applicant-grid" id="applicants-grid"></div>
                 <div id="no-applicants" class="empty-state" style="display:none;">No applicants yet.</div>
+                
             </div>
 
             <!-- ── POST JOB ── -->
@@ -985,6 +986,9 @@ function renderApplicants() {
                         </div>
                     </div>
                     <div id="status-${idx}" class="status-result"></div>
+                    <button id="delete-btn-${idx}" class="btn-delete" onclick="deleteApplicant(${i})" style="display:none;margin-top:12px;width:100%;padding:10px;background:rgba(255,80,80,0.15);border:1px solid rgba(255,80,80,0.3);color:#ff6b6b;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:600;">
+    🗑️ Remove Application
+</button>
                 </div>
             </div>
         </div>`;
@@ -1041,10 +1045,29 @@ function decide(appIndex, status, name) {
     sd.style.display = 'block';
     sd.className = `status-result ${status === 'Approved' ? 'approved' : 'rejected'}`;
     sd.textContent = status === 'Approved' ? '✅ Candidate Approved' : '❌ Candidate Rejected';
+    
+    // Show delete button
+    const deleteBtn = $(`delete-btn-${idx}`);
+    if (deleteBtn) deleteBtn.style.display = 'block';
+    
     addMail(name, status);
     alert(`✉️ Automated email sent to ${name} — ${status}.`);
 }
-
+function deleteApplicant(appIndex) {
+    if (!confirm('Permanently remove this application? This cannot be undone.')) return;
+    
+    const myApps = getMyApplications();
+    const app = myApps[appIndex];
+    
+    // Remove from globalApplications
+    const allApps = getGlobalApplications();
+    const filtered = allApps.filter(a => a.application_id !== app.application_id);
+    localStorage.setItem('globalApplications', JSON.stringify(filtered));
+    
+    // Re-render applicants list
+    renderApplicants();
+    alert('✅ Application removed successfully');
+}
 // ── Resume Modal ──────────────────────────────────
 function viewResume(i) {
     const myApps = getMyApplications();

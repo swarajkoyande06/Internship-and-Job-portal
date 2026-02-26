@@ -713,14 +713,38 @@ function showPic(src) {
 function handleResumeUpload(input) {
     const file = input.files[0];
     if (!file) return;
-    const resumeData = { name: file.name, size: (file.size / 1024).toFixed(0) + ' KB', type: file.type, date: new Date().toLocaleDateString() };
+    
+    // Check file size
+    if (file.size > 5 * 1024 * 1024) {
+        alert('Resume file is too large. Maximum size is 5MB.');
+        return;
+    }
+    
+    // Check file type
+    const allowedTypes = ['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+    if (!allowedTypes.includes(file.type)) {
+        alert('Please upload PDF or DOC files only.');
+        return;
+    }
+    
+    const resumeData = {
+        name: file.name,
+        size: (file.size / 1024).toFixed(0) + ' KB',
+        type: file.type,
+        date: new Date().toLocaleDateString()
+    };
     localStorage.setItem('studentResume', JSON.stringify(resumeData));
     
-    // FEATURE 2: Save actual resume file as base64 for company to download
+    // NEW: Save file as base64
     const reader = new FileReader();
     reader.onload = function(e) {
-        localStorage.setItem('studentResumeFile', e.target.result);
-        console.log('✅ Resume file saved for company viewing');
+        const base64Data = e.target.result;
+        localStorage.setItem('studentResumeFile', base64Data);
+        console.log('✅ Resume file saved');
+        showToast('✅ Resume uploaded successfully');
+    };
+    reader.onerror = function() {
+        alert('❌ Error reading file. Please try again.');
     };
     reader.readAsDataURL(file);
     
@@ -728,7 +752,6 @@ function handleResumeUpload(input) {
     const p = loadStudentProfile();
     updateCompleteness(p);
 }
-
 function showResumePreview(data) {
     $('resume-zone').classList.add('has-file');
     $('resume-zone-title').textContent = 'Resume uploaded!';
@@ -1060,14 +1083,15 @@ function transformJob(j) {
         remote: (j.location || '').toLowerCase().includes('remote')
     };
 }
-
 const JOBS_DATA = getGlobalJobs()
     .filter(j => j.type !== 'Internship')
-    .map(transformJob);
+    .map(transformJob)
+    .reverse();  // NEW: Add this
 
 const INTERNSHIPS_DATA = getGlobalJobs()
     .filter(j => j.type === 'Internship')
-    .map(transformJob);
+    .map(transformJob)
+    .reverse();
 
 let jobFilter = 'All';
 let internFilter = 'All';
@@ -1193,9 +1217,8 @@ function reloadJobsData() {
     // Reload jobs and internships from globalJobs
     const globalJobs = getGlobalJobs();
     JOBS_DATA.length = 0;
-    JOBS_DATA.push(...globalJobs.filter(j => j.type !== 'Internship').map(transformJob));
-    INTERNSHIPS_DATA.length = 0;
-    INTERNSHIPS_DATA.push(...globalJobs.filter(j => j.type === 'Internship').map(transformJob));
+    JOBS_DATA.push(...globalJobs.filter(j => j.type !== 'Internship').map(transformJob).reverse());
+    INTERNSHIPS_DATA.push(...globalJobs.filter(j => j.type === 'Internship').map(transformJob).reverse());
 }
 
 function doLogout() {

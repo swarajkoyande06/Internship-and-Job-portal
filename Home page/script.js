@@ -370,8 +370,8 @@ function renderDynamicJobs() {
     console.log('🔍 Total jobs in globalJobs:', allJobs.length);
     console.log('📋 Jobs data:', allJobs);
     
-    const jobs = allJobs.filter(j => j.type !== 'Internship');
-    const internships = allJobs.filter(j => j.type === 'Internship');
+    const jobs = allJobs.filter(j => j.type !== 'Internship').reverse();
+    const internships = allJobs.filter(j => j.type === 'Internship').reverse();
     
     console.log('💼 Jobs (non-internship):', jobs.length);
     console.log('🎓 Internships:', internships.length);
