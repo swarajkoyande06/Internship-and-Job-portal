@@ -563,6 +563,38 @@
                 opacity: 1;
             }
         }
+        .verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    background: rgba(29, 161, 242, 0.1);
+    border: 1px solid rgba(29, 161, 242, 0.3);
+    border-radius: 12px;
+    color: #1DA1F2;
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.verified-checkmark {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background: #1DA1F2;
+    border-radius: 50%;
+    position: relative;
+}
+
+.verified-checkmark::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+}
     </style>
 </head>
 <body>
@@ -1449,6 +1481,65 @@
             loadDashboard();
             console.log('🛡️ Admin Panel Loaded');
         });
+        // Add to admin.js section
+function toggleVerification(companyEmail) {
+    // Load company profile
+    const companies = getAllUsers().filter(u => u.role === 'company');
+    const company = companies.find(c => c.email === companyEmail);
+    
+    if (!company) return;
+    
+    // Toggle verification
+    company.verified = !company.verified;
+    company.verifiedDate = company.verified ? Date.now() : null;
+    
+    // Save to localStorage
+    // Update company profile key
+    
+    // Show toast
+    showToast(company.verified ? '✅ Company verified!' : 'Verification removed');
+    
+    // Refresh view
+    loadCompanies();
+}
+// Add after page loads
+function initCharts() {
+    // Application Trends Chart
+    const appTrends = new Chart(document.getElementById('appTrendsChart'), {
+        type: 'line',
+        data: {
+            labels: getLast30Days(),
+            datasets: [{
+                label: 'Applications',
+                data: getApplicationsByDay(),
+                borderColor: '#00d4ff',
+                backgroundColor: 'rgba(0, 212, 255, 0.1)',
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: { display: true },
+                tooltip: { enabled: true }
+            }
+        }
+    });
+    
+    // Status Distribution Pie Chart
+    const statusChart = new Chart(document.getElementById('statusChart'), {
+        type: 'pie',
+        data: {
+            labels: ['Applied', 'Approved', 'Rejected'],
+            datasets: [{
+                data: getStatusCounts(),
+                backgroundColor: ['#00d4ff', '#00ff8c', '#ff6b6b']
+            }]
+        }
+    });
+    
+    // More charts...
+}
     </script>
 </body>
 </html>

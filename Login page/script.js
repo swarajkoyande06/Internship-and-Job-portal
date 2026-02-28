@@ -67,7 +67,12 @@ async function handleLogin(e) {
         }
 
         // 1. Success! Store the token or user data
-        alert('Login successful! Redirecting...');
+        const pendingJob = localStorage.getItem('pendingApplication');
+        if (pendingJob) {
+            alert('Login successful! Redirecting you to apply for the job...');
+        } else {
+            alert('Login successful! Redirecting...');
+        }
         localStorage.setItem('userToken', data.token); // Example if you use JWT
         localStorage.setItem('userProfile', JSON.stringify(data.user));
 
