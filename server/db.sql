@@ -1,4 +1,3 @@
-
 CREATE DATABASE IF NOT EXISTS internship_portal;
 USE internship_portal;
 
@@ -16,5 +15,7 @@ CREATE TABLE IF NOT EXISTS users (
   contact_person VARCHAR(255),
   website VARCHAR(255),
   company_location VARCHAR(255),
+  is_verified TINYINT(1) DEFAULT 0,
+  verified_at TIMESTAMP NULL DEFAULT NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

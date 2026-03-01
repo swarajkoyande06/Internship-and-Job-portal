@@ -1,7 +1,23 @@
 const job = JSON.parse(localStorage.getItem("selectedJob"));
 
 document.getElementById("jobTitle").innerText = job.title;
-document.getElementById("companyName").innerText = job.company;
+
+// Show company name with verified badge if applicable
+const companyNameEl = document.getElementById("companyName");
+companyNameEl.innerText = job.company;
+
+// Check if company is verified and show badge
+const verifiedCompanies = JSON.parse(localStorage.getItem('verifiedCompanies') || '[]');
+const allUsers = JSON.parse(localStorage.getItem('users') || '[]');
+// Find company user by company_name matching job.company
+const companyUser = allUsers.find(u => u.role === 'company' && (u.company_name === job.company || u.name === job.company));
+if (companyUser && verifiedCompanies.includes(companyUser.email)) {
+    const badge = document.createElement('span');
+    badge.title = 'Verified Company';
+    badge.style.cssText = 'display:inline-flex;align-items:center;justify-content:center;background:#1DA1F2;color:#fff;border-radius:50%;width:22px;height:22px;font-size:13px;font-weight:bold;margin-left:8px;vertical-align:middle;';
+    badge.textContent = '✓';
+    companyNameEl.parentNode.insertBefore(badge, companyNameEl.nextSibling);
+}
 document.getElementById("jobType").innerText = job.type;
 document.getElementById("location").innerText = job.location;
 document.getElementById("salary").innerText = job.salary;

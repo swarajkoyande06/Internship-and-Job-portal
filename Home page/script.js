@@ -193,39 +193,77 @@ sections.forEach(section => {
 //  Reads from localStorage('globalJobs') — 
 //  written by the Company dashboard when a job is posted.
 // ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+//  VERIFIED BADGE SYSTEM
+// ═══════════════════════════════════════════
+const VERIFY_API = 'http://localhost:3000/api/verified-companies';
+let _verifiedEmails = null;
 
-function loadJobsFromStorage() {
+async function fetchVerifiedEmails() {
+    if (_verifiedEmails) return _verifiedEmails;
     try {
-        return JSON.parse(localStorage.getItem('globalJobs') || '[]');
+        const res  = await fetch(VERIFY_API);
+        const data = await res.json();
+        _verifiedEmails = (data.verified || []).map(c => c.email);
     } catch(e) {
-        return [];
+        _verifiedEmails = [];
     }
+    return _verifiedEmails;
 }
 
-function renderDynamicJobs() {
-    const allJobs = loadJobsFromStorage();
+function verifiedBadge() {
+    return `<span title="Verified Company" style="
+        display:inline-flex;align-items:center;justify-content:center;
+        background:#1DA1F2;color:#fff;border-radius:50%;
+        width:18px;height:18px;font-size:11px;font-weight:900;
+        margin-left:5px;vertical-align:middle;
+        box-shadow:0 0 8px rgba(29,161,242,0.5);">✓</span>`;
+}
+
+
+// ═══════════════════════════════════════════
+//  DYNAMIC JOB & INTERNSHIP LOADING
+// ═══════════════════════════════════════════
+function loadJobsFromStorage() {
+    try { return JSON.parse(localStorage.getItem('globalJobs') || '[]'); }
+    catch(e) { return []; }
+}
+
+async function renderDynamicJobs() {
+    const allJobs  = loadJobsFromStorage();
+    const verified = await fetchVerifiedEmails();
 
     const jobs        = allJobs.filter(j => j.type !== 'Internship').reverse();
     const internships = allJobs.filter(j => j.type === 'Internship').reverse();
 
     const jobsContainer   = document.getElementById('jobCardsContainer');
     const internsContainer = document.getElementById('internshipsContainer');
-
     if (!jobsContainer || !internsContainer) return;
 
+    function buildBadge(job) {
+        // Match by email stored in job, or by company_name against verified list
+        const isV = verified.some(email => {
+            return (job.company_email && job.company_email === email);
+        });
+        return isV ? verifiedBadge() : '';
+    }
+
     // ── Jobs ──
-    if (jobs.length === 0) {
+    if (!jobs.length) {
         jobsContainer.innerHTML = '<p style="color:rgba(200,210,240,0.35);padding:40px 0;text-align:center;">No jobs posted yet. Check back soon!</p>';
     } else {
         jobsContainer.innerHTML = jobs.map((job, i) => {
             const salary = (job.salMin && job.salMax)
                 ? `💰 ₹ ${job.salMin} - ${job.salMax} /year`
                 : job.salMin ? `💰 ₹ ${job.salMin}+ /year` : '💰 Competitive salary';
+            const badge = buildBadge(job);
             return `
             <div class="job-card" data-category="All ${job.type || ''}">
                 <div class="hiring-badge">📈 Actively hiring</div>
                 <div class="job-title">${job.title || 'Untitled Job'}</div>
-                <div class="company-name">${job.company_name || ''}</div>
+                <div class="company-name" style="display:flex;align-items:center;">
+                    ${job.company_name || ''}${badge}
+                </div>
                 <div class="job-location">📍 ${job.location || 'Location TBD'}</div>
                 <div class="job-salary">${salary}</div>
                 <div class="job-footer">
@@ -237,18 +275,21 @@ function renderDynamicJobs() {
     }
 
     // ── Internships ──
-    if (internships.length === 0) {
+    if (!internships.length) {
         internsContainer.innerHTML = '<p style="color:rgba(200,210,240,0.35);padding:40px 0;text-align:center;">No internships posted yet. Check back soon!</p>';
     } else {
         internsContainer.innerHTML = internships.map((job, i) => {
             const salary = (job.salMin && job.salMax)
                 ? `💰 ₹ ${job.salMin} - ${job.salMax} /month`
                 : job.salMin ? `💰 Stipend: ₹ ${job.salMin} /month` : '💰 Stipend available';
+            const badge = buildBadge(job);
             return `
             <div class="job-card" data-category="All">
                 <div class="hiring-badge">📈 Actively hiring</div>
                 <div class="job-title">${job.title || 'Untitled Internship'}</div>
-                <div class="company-name">${job.company_name || ''}</div>
+                <div class="company-name" style="display:flex;align-items:center;">
+                    ${job.company_name || ''}${badge}
+                </div>
                 <div class="job-location">📍 ${job.location || 'Location TBD'}</div>
                 <div class="job-salary">${salary}</div>
                 <div class="job-footer">
@@ -259,7 +300,6 @@ function renderDynamicJobs() {
         }).join('');
     }
 
-    // Re-bind filter pills after DOM update
     bindFilterPills();
 }
 
@@ -279,10 +319,10 @@ function bindFilterPills() {
     });
 }
 
-// ── Job Detail Modal ──
+// ── Job Detail Modal (with verified badge) ──
 let _currentJob = null;
 
-function openJobModal(index, type) {
+async function openJobModal(index, type) {
     const allJobs = loadJobsFromStorage();
     const list = (type === 'job')
         ? allJobs.filter(j => j.type !== 'Internship').reverse()
@@ -291,8 +331,25 @@ function openJobModal(index, type) {
     if (!job) return;
     _currentJob = job;
 
+    const verified = await fetchVerifiedEmails();
+    const isVerified = job.company_email && verified.includes(job.company_email);
+    const badge = isVerified ? `<span title="Verified Company" style="
+        display:inline-flex;align-items:center;justify-content:center;
+        background:#1DA1F2;color:#fff;border-radius:50%;
+        width:20px;height:20px;font-size:12px;font-weight:900;
+        margin-left:7px;vertical-align:middle;
+        box-shadow:0 0 10px rgba(29,161,242,0.6);">✓</span>` : '';
+
     document.getElementById('modalJobTitle').textContent  = job.title || 'Untitled';
-    document.getElementById('modalCompany').textContent   = job.company_name || 'Company';
+
+    // Company name with badge
+    const companyEl = document.getElementById('modalCompany');
+    companyEl.innerHTML = '';
+    companyEl.style.display = 'flex';
+    companyEl.style.alignItems = 'center';
+    companyEl.appendChild(document.createTextNode(job.company_name || 'Company'));
+    if (isVerified) companyEl.insertAdjacentHTML('beforeend', badge);
+
     document.getElementById('modalType').textContent      = job.type || 'Full Time';
     document.getElementById('modalLocation').textContent  = '📍 ' + (job.location || 'Location TBD');
     const sal = (job.salMin && job.salMax)
@@ -305,7 +362,7 @@ function openJobModal(index, type) {
     const skillsEl = document.getElementById('modalSkills');
     skillsEl.innerHTML = (job.skills && job.skills.length)
         ? job.skills.map(s => `<span class="skill-tag">${s}</span>`).join('')
-        : '<span style="color:rgba(200,210,240,0.4);font-size:0.85rem;font-style:italic;">No specific skills listed</span>';
+        : '<span style="color:rgba(200,210,240,0.4);font-size:0.85rem;">No specific skills listed</span>';
 
     document.getElementById('jobDetailModal').classList.add('open');
 }
@@ -328,14 +385,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const themeLink = document.getElementById('theme-style');
     const themes    = ['style.css', 'style2.css', 'style3.css', 'style4.css'];
     const savedIndex = parseInt(localStorage.getItem('globalThemeIndex') || '0');
-
     if (themeLink) {
-        const isSubPage = window.location.pathname.includes('/internships/') ||
-                          window.location.pathname.includes('/jobs/');
+        const isSubPage = window.location.pathname.includes('/internships/') || window.location.pathname.includes('/jobs/');
         const prefix = isSubPage ? '../Home page/' : '';
         themeLink.setAttribute('href', prefix + themes[savedIndex]);
     }
-
     if (switcher) {
         switcher.selectedIndex = savedIndex;
         switcher.addEventListener('change', function () {
@@ -347,3 +401,4 @@ document.addEventListener('DOMContentLoaded', () => {
 
 // Run on load
 document.addEventListener('DOMContentLoaded', renderDynamicJobs);
+

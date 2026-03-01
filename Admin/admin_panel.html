@@ -628,6 +628,11 @@
                 Companies
                 <span class="nav-badge" id="companies-count">0</span>
             </button>
+            <button class="nav-btn" onclick="showSection('verified')">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                Verified Companies
+                <span class="nav-badge" id="verified-count" style="background:linear-gradient(135deg,#1DA1F2,#0d8bd9);">0</span>
+            </button>
             
             <div class="nav-section">Content Management</div>
             <button class="nav-btn" onclick="showSection('jobs')">
@@ -820,7 +825,7 @@
                 <div class="header">
                     <div>
                         <h2>Companies</h2>
-                        <p style="color:rgba(200,210,240,0.5);margin-top:4px;">Manage company accounts</p>
+                        <p style="color:rgba(200,210,240,0.5);margin-top:4px;">Manage company accounts &amp; verification badges</p>
                     </div>
                 </div>
                 
@@ -837,11 +842,38 @@
                                     <th>Contact Person</th>
                                     <th>Email</th>
                                     <th>Location</th>
+                                    <th>Verified</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="companies-table">
                             </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Verified Companies Section -->
+            <div id="verified" class="section">
+                <div class="header">
+                    <div>
+                        <h2>✅ Verified Companies</h2>
+                        <p style="color:rgba(200,210,240,0.5);margin-top:4px;">Companies with official verification badge (stored in MySQL)</p>
+                    </div>
+                </div>
+                <div class="glass-card">
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Company Name</th>
+                                    <th>Email</th>
+                                    <th>Location</th>
+                                    <th>Verified On</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="verified-table"></tbody>
                         </table>
                     </div>
                 </div>
@@ -977,569 +1009,394 @@
         </div>
     </div>
 
+    <div id="verify-toast" style="display:none;position:fixed;bottom:32px;right:32px;background:rgba(20,10,45,0.97);border:1px solid #1DA1F2;color:#1DA1F2;padding:14px 24px;border-radius:12px;font-size:0.9rem;font-weight:600;z-index:9999;box-shadow:0 0 20px rgba(29,161,242,0.3);"></div>
+
     <script>
-        // Helper function
+        const API = 'http://localhost:3000';
         function $(id) { return document.getElementById(id); }
-        
-        // Show section
+
+        // ── SHOW / HIDE SECTIONS ─────────────────────────────────
         function showSection(sectionId) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
             $(sectionId).classList.add('active');
-            event.target.closest('.nav-btn').classList.add('active');
-            
-            // Load data for the section
+            if (event && event.target) event.target.closest('.nav-btn').classList.add('active');
+
             switch(sectionId) {
-                case 'dashboard':
-                    loadDashboard();
-                    break;
-                case 'users':
-                    loadUsers();
-                    break;
-                case 'students':
-                    loadStudents();
-                    break;
-                case 'companies':
-                    loadCompanies();
-                    break;
-                case 'jobs':
-                    loadJobs();
-                    break;
-                case 'applications':
-                    loadApplications();
-                    break;
+                case 'dashboard':    loadDashboard();   break;
+                case 'users':        loadUsers();       break;
+                case 'students':     loadStudents();    break;
+                case 'companies':    loadCompanies();   break;
+                case 'verified':     loadVerified();    break;
+                case 'jobs':         loadJobs();        break;
+                case 'applications': loadApplications();break;
             }
         }
-        
-        // Load Dashboard
-        function loadDashboard() {
-            const users = getAllUsers();
-            const jobs = getGlobalJobs();
-            const applications = getGlobalApplications();
-            
-            const students = users.filter(u => u.role === 'student');
+
+        // ── TOAST ────────────────────────────────────────────────
+        function showToast(msg, color) {
+            const t = $('verify-toast');
+            t.textContent = msg;
+            t.style.borderColor = color || '#1DA1F2';
+            t.style.color       = color || '#1DA1F2';
+            t.style.display = 'block';
+            setTimeout(() => t.style.display = 'none', 3000);
+        }
+
+        // ── API HELPERS ──────────────────────────────────────────
+        async function apiGet(path) {
+            const r = await fetch(API + path);
+            return r.json();
+        }
+        async function apiPost(path, body) {
+            const r = await fetch(API + path, {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify(body)
+            });
+            return r.json();
+        }
+        async function apiDelete(path) {
+            const r = await fetch(API + path, { method: 'DELETE' });
+            return r.json();
+        }
+
+        // Cached users from last API call
+        let _users = [];
+
+        async function fetchAllUsers() {
+            try {
+                const data = await apiGet('/api/admin/users');
+                _users = data.users || [];
+            } catch(e) {
+                console.error('Could not fetch users from server:', e);
+                _users = [];
+            }
+            return _users;
+        }
+
+        // Jobs & applications still from localStorage (unchanged)
+        function getGlobalJobs()         { try { return JSON.parse(localStorage.getItem('globalJobs') || '[]'); } catch(e) { return []; } }
+        function getGlobalApplications() { try { return JSON.parse(localStorage.getItem('globalApplications') || '[]'); } catch(e) { return []; } }
+
+        // ── DASHBOARD ────────────────────────────────────────────
+        async function loadDashboard() {
+            const users  = await fetchAllUsers();
+            const jobs   = getGlobalJobs();
+            const apps   = getGlobalApplications();
+
+            const students  = users.filter(u => u.role === 'student');
             const companies = users.filter(u => u.role === 'company');
-            const approved = applications.filter(a => a.status === 'Approved');
-            
-            $('total-users').textContent = users.length;
-            $('total-students').textContent = students.length;
-            $('total-companies').textContent = companies.length;
-            $('total-jobs').textContent = jobs.length;
-            $('total-applications').textContent = applications.length;
+            const verified  = users.filter(u => u.role === 'company' && u.is_verified);
+            const approved  = apps.filter(a => a.status === 'Approved');
+
+            $('total-users').textContent        = users.length;
+            $('total-students').textContent     = students.length;
+            $('total-companies').textContent    = companies.length;
+            $('total-jobs').textContent         = jobs.length;
+            $('total-applications').textContent = apps.length;
             $('approved-applications').textContent = approved.length;
-            
-            // Update badges
-            $('users-count').textContent = users.length;
-            $('students-count').textContent = students.length;
-            $('companies-count').textContent = companies.length;
-            $('jobs-count').textContent = jobs.length;
-            $('applications-count').textContent = applications.length;
+
+            $('users-count').textContent       = users.length;
+            $('students-count').textContent    = students.length;
+            $('companies-count').textContent   = companies.length;
+            $('jobs-count').textContent        = jobs.length;
+            $('applications-count').textContent= apps.length;
+            $('verified-count').textContent    = verified.length;
         }
-        
-        // Get all users (from database simulation)
-        function getAllUsers() {
-            try {
-                // In real app, this would be from database
-                // For now, we'll create mock users based on localStorage data
-                const users = [];
-                
-                // Get from companyProfile and studentProfile keys
-                for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key.includes('Profile') || key === 'userProfile') {
-                        try {
-                            const data = JSON.parse(localStorage.getItem(key));
-                            if (data && data.email) {
-                                users.push(data);
-                            }
-                        } catch(e) {}
-                    }
-                }
-                
-                return users;
-            } catch(e) {
-                return [];
-            }
-        }
-        
-        // Get global jobs
-        function getGlobalJobs() {
-            try {
-                return JSON.parse(localStorage.getItem('globalJobs') || '[]');
-            } catch(e) {
-                return [];
-            }
-        }
-        
-        // Get global applications
-        function getGlobalApplications() {
-            try {
-                return JSON.parse(localStorage.getItem('globalApplications') || '[]');
-            } catch(e) {
-                return [];
-            }
-        }
-        
-        // Load Users
-        function loadUsers() {
-            const users = getAllUsers();
+
+        // ── USERS ────────────────────────────────────────────────
+        async function loadUsers() {
+            const users = await fetchAllUsers();
             const tbody = $('users-table');
-            
             if (!users.length) {
                 tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">👤</div><p>No users found</p></td></tr>';
                 return;
             }
-            
             tbody.innerHTML = users.map(user => `
                 <tr>
                     <td>${user.name || user.company_name || 'N/A'}</td>
-                    <td>${user.email || 'N/A'}</td>
-                    <td><span class="badge ${user.role}">${user.role || 'student'}</span></td>
-                    <td>${user.created_at || 'Recently'}</td>
+                    <td>${user.email}</td>
+                    <td><span class="badge ${user.role}">${user.role}</span></td>
+                    <td>${user.created_at ? new Date(user.created_at).toLocaleDateString() : 'Recently'}</td>
                     <td>
-                        <button class="action-btn btn-view" onclick='viewUser(${JSON.stringify(user).replace(/'/g, "&apos;")})'>View</button>
+                        <button class="action-btn btn-view" onclick='viewUser(${JSON.stringify(user).replace(/'/g,"&apos;")})'>View</button>
                         <button class="action-btn btn-delete" onclick='deleteUser("${user.email}")'>Delete</button>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`).join('');
         }
-        
-        // Load Students
-        function loadStudents() {
-            const users = getAllUsers();
+
+        // ── STUDENTS ─────────────────────────────────────────────
+        async function loadStudents() {
+            const users    = await fetchAllUsers();
             const students = users.filter(u => u.role === 'student' || !u.role);
-            const tbody = $('students-table');
-            
+            const tbody    = $('students-table');
             if (!students.length) {
                 tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">🎓</div><p>No students found</p></td></tr>';
                 return;
             }
-            
-            tbody.innerHTML = students.map(student => `
+            tbody.innerHTML = students.map(s => `
                 <tr>
-                    <td>${student.name || 'N/A'}</td>
-                    <td>${student.email || 'N/A'}</td>
-                    <td>${student.phone || 'N/A'}</td>
-                    <td>${student.qualification || 'N/A'}</td>
+                    <td>${s.name || 'N/A'}</td>
+                    <td>${s.email}</td>
+                    <td>${s.qualification || 'N/A'}</td>
+                    <td>${s.created_at ? new Date(s.created_at).toLocaleDateString() : 'Recently'}</td>
                     <td>
-                        <button class="action-btn btn-view" onclick='viewUser(${JSON.stringify(student).replace(/'/g, "&apos;")})'>View</button>
-                        <button class="action-btn btn-delete" onclick='deleteUser("${student.email}")'>Delete</button>
+                        <button class="action-btn btn-view" onclick='viewUser(${JSON.stringify(s).replace(/'/g,"&apos;")})'>View</button>
+                        <button class="action-btn btn-delete" onclick='deleteUser("${s.email}")'>Delete</button>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`).join('');
         }
-        
-        // Load Companies
-        function loadCompanies() {
-            const users = getAllUsers();
+
+        // ── COMPANIES (with verify / unverify button) ─────────────
+        async function loadCompanies() {
+            const users     = await fetchAllUsers();
             const companies = users.filter(u => u.role === 'company');
-            const tbody = $('companies-table');
-            
+            const tbody     = $('companies-table');
             if (!companies.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">🏢</div><p>No companies found</p></td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">🏢</div><p>No companies found</p></td></tr>';
                 return;
             }
-            
-            tbody.innerHTML = companies.map(company => `
+            tbody.innerHTML = companies.map(c => {
+                const isV = !!c.is_verified;
+                const badge = isV
+                    ? `<span title="Verified" style="display:inline-flex;align-items:center;justify-content:center;background:#1DA1F2;color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:bold;margin-left:6px;vertical-align:middle;">✓</span>`
+                    : '';
+                const verifyBtn = isV
+                    ? `<button class="action-btn" style="background:linear-gradient(135deg,#ff4d6d,#c9184a);color:#fff;border:none;" onclick="unverifyCompany('${c.email}','${(c.company_name||'').replace(/'/g,"\\'")}')">✕ Unverify</button>`
+                    : `<button class="action-btn" style="background:linear-gradient(135deg,#1DA1F2,#0d8bd9);color:#fff;border:none;" onclick="verifyCompany('${c.email}','${(c.company_name||'').replace(/'/g,"\\'")}')">✓ Verify</button>`;
+                return `
                 <tr>
-                    <td>${company.company_name || 'N/A'}</td>
-                    <td>${company.contact_person || 'N/A'}</td>
-                    <td>${company.email || 'N/A'}</td>
-                    <td>${company.company_location || 'N/A'}</td>
-                    <td>
-                        <button class="action-btn btn-view" onclick='viewUser(${JSON.stringify(company).replace(/'/g, "&apos;")})'>View</button>
-                        <button class="action-btn btn-delete" onclick='deleteUser("${company.email}")'>Delete</button>
+                    <td>${c.company_name || 'N/A'}${badge}</td>
+                    <td>${c.contact_person || 'N/A'}</td>
+                    <td>${c.email}</td>
+                    <td>${c.company_location || 'N/A'}</td>
+                    <td>${isV ? '<span style="color:#1DA1F2;font-weight:600;">✅ Verified</span>' : '<span style="color:rgba(200,210,240,0.4);">—</span>'}</td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap;">
+                        <button class="action-btn btn-view" onclick='viewUser(${JSON.stringify(c).replace(/'/g,"&apos;")})'>View</button>
+                        ${verifyBtn}
+                        <button class="action-btn btn-delete" onclick='deleteUser("${c.email}")'>Delete</button>
                     </td>
-                </tr>
-            `).join('');
+                </tr>`;
+            }).join('');
         }
-        
-        // Load Jobs
+
+        // ── VERIFIED COMPANIES LIST ───────────────────────────────
+        async function loadVerified() {
+            const users    = await fetchAllUsers();
+            const verified = users.filter(u => u.role === 'company' && u.is_verified);
+            const tbody    = $('verified-table');
+            $('verified-count').textContent = verified.length;
+            if (!verified.length) {
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state"><div class="empty-state-icon">✅</div><p>No verified companies yet. Go to Companies and click Verify.</p></td></tr>';
+                return;
+            }
+            tbody.innerHTML = verified.map(c => `
+                <tr>
+                    <td>
+                        ${c.company_name || 'N/A'}
+                        <span title="Verified" style="display:inline-flex;align-items:center;justify-content:center;background:#1DA1F2;color:#fff;border-radius:50%;width:20px;height:20px;font-size:12px;font-weight:bold;margin-left:6px;vertical-align:middle;">✓</span>
+                    </td>
+                    <td>${c.email}</td>
+                    <td>${c.company_location || 'N/A'}</td>
+                    <td>${c.verified_at ? new Date(c.verified_at).toLocaleString() : 'N/A'}</td>
+                    <td>
+                        <button class="action-btn" style="background:linear-gradient(135deg,#ff4d6d,#c9184a);color:#fff;border:none;"
+                            onclick="unverifyCompany('${c.email}','${(c.company_name||'').replace(/'/g,"\\'")}')">
+                            ✕ Revoke Badge
+                        </button>
+                    </td>
+                </tr>`).join('');
+        }
+
+        // ── VERIFY / UNVERIFY API CALLS ──────────────────────────
+        async function verifyCompany(email, name) {
+            try {
+                const res = await apiPost('/api/admin/verify-company', { email });
+                if (res.success) {
+                    showToast(`✅ ${name || email} verified!`, '#1DA1F2');
+                } else {
+                    showToast('Error: ' + (res.error || 'Unknown'), '#ff4d6d');
+                }
+            } catch(e) {
+                showToast('Server error – is the server running?', '#ff4d6d');
+            }
+            loadCompanies();
+            loadDashboard();
+        }
+
+        async function unverifyCompany(email, name) {
+            try {
+                const res = await apiPost('/api/admin/unverify-company', { email });
+                if (res.success) {
+                    showToast(`❌ Verification removed from ${name || email}`, '#ff4d6d');
+                } else {
+                    showToast('Error: ' + (res.error || 'Unknown'), '#ff4d6d');
+                }
+            } catch(e) {
+                showToast('Server error – is the server running?', '#ff4d6d');
+            }
+            loadCompanies();
+            loadVerified();
+            loadDashboard();
+        }
+
+        // ── JOBS ─────────────────────────────────────────────────
         function loadJobs() {
-            const jobs = getGlobalJobs();
+            const jobs  = getGlobalJobs();
             const tbody = $('jobs-table');
-            
             if (!jobs.length) {
                 tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">💼</div><p>No jobs found</p></td></tr>';
                 return;
             }
-            
-            tbody.innerHTML = jobs.map((job, index) => `
+            tbody.innerHTML = jobs.map(job => `
                 <tr>
                     <td>${job.title || 'N/A'}</td>
-                    <td>${job.company_name || 'N/A'}</td>
-                    <td><span class="badge ${job.type === 'Internship' ? 'pending' : 'active'}">${job.type || 'Full Time'}</span></td>
+                    <td>${job.company_name || job.company || 'N/A'}</td>
                     <td>${job.location || 'N/A'}</td>
-                    <td>${job.posted_date || 'Recently'}</td>
-                    <td>
-                        <button class="action-btn btn-view" onclick='viewJob(${index})'>View</button>
-                        <button class="action-btn btn-delete" onclick='deleteJob("${job.id}")'>Delete</button>
-                    </td>
-                </tr>
-            `).join('');
+                    <td><span class="badge ${job.type === 'Internship' ? 'pending' : 'active'}">${job.type || 'Full Time'}</span></td>
+                    <td>${job.salary || 'N/A'}</td>
+                    <td><button class="action-btn btn-delete" onclick='deleteJob("${job.id}")'>Delete</button></td>
+                </tr>`).join('');
         }
-        
-        // Load Applications
+
+        // ── APPLICATIONS ─────────────────────────────────────────
         function loadApplications() {
-            const applications = getGlobalApplications();
+            const apps  = getGlobalApplications();
             const tbody = $('applications-table');
-            
-            if (!applications.length) {
-                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📝</div><p>No applications found</p></td></tr>';
+            if (!apps.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty-state"><div class="empty-state-icon">📄</div><p>No applications found</p></td></tr>';
                 return;
             }
-            
-            tbody.innerHTML = applications.map((app, index) => {
-                const statusClass = app.status === 'Approved' ? 'active' : app.status === 'Rejected' ? 'company' : 'pending';
+            tbody.innerHTML = apps.map(app => {
+                const sc = app.status === 'Approved' ? 'active' : app.status === 'Rejected' ? 'company' : 'pending';
                 return `
                 <tr>
-                    <td>${app.student_name || 'N/A'}</td>
-                    <td>${app.job_title || 'N/A'}</td>
+                    <td>${app.student || app.name || 'N/A'}</td>
+                    <td>${app.jobTitle || app.title || 'N/A'}</td>
                     <td>${app.company || 'N/A'}</td>
-                    <td><span class="badge ${statusClass}">${app.status || 'Applied'}</span></td>
-                    <td>${app.applied_date ? new Date(app.applied_date).toLocaleDateString() : 'Recently'}</td>
-                    <td>
-                        <button class="action-btn btn-view" onclick='viewApplication(${index})'>View</button>
-                        <button class="action-btn btn-delete" onclick='deleteApplication("${app.application_id}")'>Delete</button>
-                    </td>
-                </tr>
-            `}).join('');
+                    <td><span class="badge ${sc}">${app.status || 'Applied'}</span></td>
+                    <td>${app.date ? new Date(app.date).toLocaleDateString() : 'N/A'}</td>
+                    <td><button class="action-btn btn-delete" onclick='deleteApplication("${app.application_id}")'>Delete</button></td>
+                </tr>`;
+            }).join('');
         }
-        
-        // View functions
-        function viewUser(user) {
-            const modal = $('details-modal');
-            const body = $('modal-body');
-            
-            body.innerHTML = `
-                <div style="display:grid;gap:16px;">
-                    <div><strong>Name:</strong> ${user.name || user.company_name || 'N/A'}</div>
-                    <div><strong>Email:</strong> ${user.email || 'N/A'}</div>
-                    <div><strong>Phone:</strong> ${user.phone || 'N/A'}</div>
-                    <div><strong>Role:</strong> <span class="badge ${user.role}">${user.role || 'student'}</span></div>
-                    ${user.qualification ? `<div><strong>Qualification:</strong> ${user.qualification}</div>` : ''}
-                    ${user.company_name ? `<div><strong>Company:</strong> ${user.company_name}</div>` : ''}
-                    ${user.company_location ? `<div><strong>Location:</strong> ${user.company_location}</div>` : ''}
-                    ${user.website ? `<div><strong>Website:</strong> ${user.website}</div>` : ''}
-                </div>
-            `;
-            
-            modal.classList.add('open');
-        }
-        
-        function viewJob(index) {
-            const jobs = getGlobalJobs();
-            const job = jobs[index];
-            const modal = $('details-modal');
-            const body = $('modal-body');
-            
-            body.innerHTML = `
-                <div style="display:grid;gap:16px;">
-                    <div><strong>Title:</strong> ${job.title || 'N/A'}</div>
-                    <div><strong>Company:</strong> ${job.company_name || 'N/A'}</div>
-                    <div><strong>Type:</strong> <span class="badge">${job.type || 'Full Time'}</span></div>
-                    <div><strong>Location:</strong> ${job.location || 'N/A'}</div>
-                    <div><strong>Salary:</strong> ${job.salMin && job.salMax ? `₹${job.salMin} - ₹${job.salMax}` : 'Not specified'}</div>
-                    <div><strong>Skills:</strong> ${(job.skills || []).join(', ') || 'None'}</div>
-                    <div><strong>Description:</strong> ${job.desc || 'No description'}</div>
-                    <div><strong>Posted:</strong> ${job.posted_date || 'Recently'}</div>
-                </div>
-            `;
-            
-            modal.classList.add('open');
-        }
-        
-        function viewApplication(index) {
-            const applications = getGlobalApplications();
-            const app = applications[index];
-            const modal = $('details-modal');
-            const body = $('modal-body');
-            
-            body.innerHTML = `
-                <div style="display:grid;gap:16px;">
-                    <div><strong>Student:</strong> ${app.student_name || 'N/A'}</div>
-                    <div><strong>Email:</strong> ${app.student_email || 'N/A'}</div>
-                    <div><strong>Phone:</strong> ${app.student_phone || 'N/A'}</div>
-                    <div><strong>Job:</strong> ${app.job_title || 'N/A'}</div>
-                    <div><strong>Company:</strong> ${app.company || 'N/A'}</div>
-                    <div><strong>Status:</strong> <span class="badge">${app.status || 'Applied'}</span></div>
-                    <div><strong>Applied:</strong> ${app.applied_date ? new Date(app.applied_date).toLocaleString() : 'Recently'}</div>
-                    <div><strong>Skills:</strong> ${(app.student_skills || []).join(', ') || 'None'}</div>
-                    ${app.resume ? `<div><strong>Resume:</strong> ${app.resume.name || 'Uploaded'}</div>` : ''}
-                </div>
-            `;
-            
-            modal.classList.add('open');
-        }
-        
-        // Close modal
-        function closeModal(id) {
-            $(id).classList.remove('open');
-        }
-        
-        // Delete functions
-        function deleteUser(email) {
-            if (!confirm('Delete this user? This action cannot be undone.')) return;
-            
-            // Remove from localStorage (simplified)
-            showToast('User deleted successfully');
-            refreshData();
-        }
-        
-        function deleteJob(jobId) {
-            if (!confirm('Delete this job? This action cannot be undone.')) return;
-            
-            const jobs = getGlobalJobs();
-            const filtered = jobs.filter(j => j.id !== jobId);
-            localStorage.setItem('globalJobs', JSON.stringify(filtered));
-            
-            showToast('Job deleted successfully');
-            loadJobs();
-            loadDashboard();
-        }
-        
-        function deleteApplication(appId) {
-            if (!confirm('Delete this application? This action cannot be undone.')) return;
-            
-            const applications = getGlobalApplications();
-            const filtered = applications.filter(a => a.application_id !== appId);
-            localStorage.setItem('globalApplications', JSON.stringify(filtered));
-            
-            showToast('Application deleted successfully');
-            loadApplications();
-            loadDashboard();
-        }
-        
-        function deleteAllJobs() {
-            if (!confirm('⚠️ DELETE ALL JOBS? This will permanently delete all jobs and internships. This action cannot be undone!')) return;
-            if (!confirm('Are you absolutely sure? Type DELETE to confirm.') || !prompt('Type DELETE to confirm') === 'DELETE') return;
-            
-            localStorage.removeItem('globalJobs');
-            showToast('All jobs deleted');
-            loadJobs();
-            loadDashboard();
-        }
-        
-        function deleteAllApplications() {
-            if (!confirm('⚠️ DELETE ALL APPLICATIONS? This will permanently delete all student applications. This action cannot be undone!')) return;
-            
-            localStorage.removeItem('globalApplications');
-            showToast('All applications deleted');
-            loadApplications();
-            loadDashboard();
-        }
-        
-        // Clear all data
-        function clearAllData() {
-            if (!confirm('⚠️ WARNING! This will DELETE ALL DATA including users, jobs, applications, and settings. This action CANNOT be undone!')) return;
-            if (!confirm('Are you ABSOLUTELY SURE? All data will be lost forever!')) return;
-            
-            const confirmText = prompt('Type "DELETE EVERYTHING" to confirm:');
-            if (confirmText !== 'DELETE EVERYTHING') {
-                alert('Cancelled. Data was not deleted.');
-                return;
+
+        // ── DELETE ACTIONS ───────────────────────────────────────
+        async function deleteUser(email) {
+            if (!confirm('Delete this user? This cannot be undone.')) return;
+            try {
+                await apiDelete('/api/admin/users/' + encodeURIComponent(email));
+                showToast('User deleted');
+                loadUsers(); loadStudents(); loadCompanies(); loadDashboard();
+            } catch(e) {
+                showToast('Delete failed – check server', '#ff4d6d');
             }
-            
-            localStorage.clear();
-            showToast('All data cleared');
-            setTimeout(() => location.reload(), 1000);
         }
-        
-        // Export data
-        function exportAllData() {
-            const data = {
-                globalJobs: getGlobalJobs(),
-                globalApplications: getGlobalApplications(),
-                users: getAllUsers(),
-                exportDate: new Date().toISOString()
-            };
-            
-            const dataStr = JSON.stringify(data, null, 2);
-            const dataBlob = new Blob([dataStr], {type: 'application/json'});
-            
-            const link = document.createElement('a');
-            link.href = URL.createObjectURL(dataBlob);
-            link.download = `internship-portal-backup-${Date.now()}.json`;
-            link.click();
-            
-            showToast('Data exported successfully');
+        function deleteJob(jobId) {
+            if (!confirm('Delete this job?')) return;
+            const jobs = getGlobalJobs().filter(j => j.id !== jobId);
+            localStorage.setItem('globalJobs', JSON.stringify(jobs));
+            showToast('Job deleted');
+            loadJobs(); loadDashboard();
         }
-        
-        // Import data
-        function importData(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                try {
-                    const data = JSON.parse(e.target.result);
-                    
-                    if (data.globalJobs) {
-                        localStorage.setItem('globalJobs', JSON.stringify(data.globalJobs));
-                    }
-                    if (data.globalApplications) {
-                        localStorage.setItem('globalApplications', JSON.stringify(data.globalApplications));
-                    }
-                    
-                    showToast('Data imported successfully');
-                    setTimeout(() => location.reload(), 1000);
-                } catch(error) {
-                    alert('Error importing data: ' + error.message);
-                }
-            };
-            reader.readAsText(file);
+        function deleteApplication(appId) {
+            if (!confirm('Delete this application?')) return;
+            const apps = getGlobalApplications().filter(a => a.application_id !== appId);
+            localStorage.setItem('globalApplications', JSON.stringify(apps));
+            showToast('Application deleted');
+            loadApplications(); loadDashboard();
         }
-        
-        // Filter functions
-        function filterUsers() {
-            const search = $('search-users').value.toLowerCase();
-            const rows = $('users-table').querySelectorAll('tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(search) ? '' : 'none';
-            });
+
+        // ── VIEW USER MODAL ──────────────────────────────────────
+        function viewUser(user) {
+            const modal = $('user-modal');
+            if (!modal) return;
+            $('modal-content').innerHTML = `
+                <div style="line-height:2;font-size:0.9rem;">
+                    <div><strong>Name:</strong> ${user.name || user.company_name || 'N/A'}</div>
+                    <div><strong>Email:</strong> ${user.email}</div>
+                    <div><strong>Role:</strong> <span class="badge ${user.role}">${user.role}</span></div>
+                    ${user.phone            ? `<div><strong>Phone:</strong> ${user.phone}</div>` : ''}
+                    ${user.company_name     ? `<div><strong>Company:</strong> ${user.company_name}</div>` : ''}
+                    ${user.company_location ? `<div><strong>Location:</strong> ${user.company_location}</div>` : ''}
+                    ${user.website          ? `<div><strong>Website:</strong> ${user.website}</div>` : ''}
+                    ${user.qualification    ? `<div><strong>Qualification:</strong> ${user.qualification}</div>` : ''}
+                    <div><strong>Verified:</strong> ${user.is_verified ? '<span style="color:#1DA1F2;">✅ Yes</span>' : 'No'}</div>
+                    ${user.verified_at      ? `<div><strong>Verified On:</strong> ${new Date(user.verified_at).toLocaleString()}</div>` : ''}
+                </div>`;
+            modal.classList.add('open');
         }
-        
-        function filterStudents() {
-            const search = $('search-students').value.toLowerCase();
-            const rows = $('students-table').querySelectorAll('tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(search) ? '' : 'none';
-            });
+        function closeModal(id) { $(id).classList.remove('open'); }
+
+        // ── FILTER HELPERS ───────────────────────────────────────
+        function filterTable(tableId, searchId) {
+            const q    = $(searchId).value.toLowerCase();
+            const rows = $(tableId).querySelectorAll('tr');
+            rows.forEach(r => r.style.display = r.textContent.toLowerCase().includes(q) ? '' : 'none');
         }
-        
-        function filterCompanies() {
-            const search = $('search-companies').value.toLowerCase();
-            const rows = $('companies-table').querySelectorAll('tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(search) ? '' : 'none';
-            });
-        }
-        
-        function filterJobs() {
-            const search = $('search-jobs').value.toLowerCase();
-            const rows = $('jobs-table').querySelectorAll('tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(search) ? '' : 'none';
-            });
-        }
-        
-        function filterApplications() {
-            const search = $('search-applications').value.toLowerCase();
-            const rows = $('applications-table').querySelectorAll('tr');
-            
-            rows.forEach(row => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = text.includes(search) ? '' : 'none';
-            });
-        }
-        
+        function filterUsers()        { filterTable('users-table',        'search-users');        }
+        function filterStudents()     { filterTable('students-table',     'search-students');     }
+        function filterCompanies()    { filterTable('companies-table',    'search-companies');    }
+        function filterJobs()         { filterTable('jobs-table',         'search-jobs');         }
+        function filterApplications() { filterTable('applications-table', 'search-applications'); }
         function filterUsersByType(type) {
             document.querySelectorAll('#users .filter-pill').forEach(p => p.classList.remove('active'));
             event.target.classList.add('active');
             loadUsers();
         }
-        
-        function filterJobsByType(type) {
-            document.querySelectorAll('#jobs .filter-pill').forEach(p => p.classList.remove('active'));
-            event.target.classList.add('active');
-            loadJobs();
+        function filterJobsByType(t)            { document.querySelectorAll('#jobs .filter-pill').forEach(p=>p.classList.remove('active'));event.target.classList.add('active');loadJobs(); }
+        function filterApplicationsByStatus(s)  { document.querySelectorAll('#applications .filter-pill').forEach(p=>p.classList.remove('active'));event.target.classList.add('active');loadApplications(); }
+
+        // ── SETTINGS HELPERS ─────────────────────────────────────
+        function refreshData()  { loadDashboard(); showToast('Data refreshed'); }
+        function clearAllData() {
+            if (!confirm('Clear ALL localStorage data? (MySQL data is NOT affected)')) return;
+            localStorage.clear();
+            showToast('localStorage cleared');
+            setTimeout(() => location.reload(), 1000);
         }
-        
-        function filterApplicationsByStatus(status) {
-            document.querySelectorAll('#applications .filter-pill').forEach(p => p.classList.remove('active'));
-            event.target.classList.add('active');
-            loadApplications();
+        function exportAllData() {
+            const data = { globalJobs: getGlobalJobs(), globalApplications: getGlobalApplications(), exportDate: new Date().toISOString() };
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+            link.download = 'internship-portal-backup-' + Date.now() + '.json';
+            link.click();
+            showToast('Data exported');
         }
-        
-        // Show toast
-        function showToast(message) {
-            const toast = document.createElement('div');
-            toast.className = 'toast';
-            toast.textContent = message;
-            document.body.appendChild(toast);
-            
-            setTimeout(() => toast.remove(), 3000);
+        function importData(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = e => {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.globalJobs)         localStorage.setItem('globalJobs', JSON.stringify(data.globalJobs));
+                    if (data.globalApplications) localStorage.setItem('globalApplications', JSON.stringify(data.globalApplications));
+                    showToast('Data imported');
+                    setTimeout(() => location.reload(), 1000);
+                } catch(err) { alert('Import error: ' + err.message); }
+            };
+            reader.readAsText(file);
         }
-        
-        // Refresh data
-        function refreshData() {
-            loadDashboard();
-            showToast('Data refreshed');
+        function deleteAllJobs() {
+            if (!confirm('Delete ALL jobs?')) return;
+            localStorage.removeItem('globalJobs');
+            showToast('All jobs deleted');
+            loadJobs(); loadDashboard();
         }
-        
-        // Initialize on load
+        function deleteAllApplications() {
+            if (!confirm('Delete ALL applications?')) return;
+            localStorage.removeItem('globalApplications');
+            showToast('All applications deleted');
+            loadApplications(); loadDashboard();
+        }
+
+        // ── INIT ─────────────────────────────────────────────────
         window.addEventListener('DOMContentLoaded', () => {
             loadDashboard();
-            console.log('🛡️ Admin Panel Loaded');
+            console.log('Admin Panel loaded – connected to MySQL via API');
         });
-        // Add to admin.js section
-function toggleVerification(companyEmail) {
-    // Load company profile
-    const companies = getAllUsers().filter(u => u.role === 'company');
-    const company = companies.find(c => c.email === companyEmail);
-    
-    if (!company) return;
-    
-    // Toggle verification
-    company.verified = !company.verified;
-    company.verifiedDate = company.verified ? Date.now() : null;
-    
-    // Save to localStorage
-    // Update company profile key
-    
-    // Show toast
-    showToast(company.verified ? '✅ Company verified!' : 'Verification removed');
-    
-    // Refresh view
-    loadCompanies();
-}
-// Add after page loads
-function initCharts() {
-    // Application Trends Chart
-    const appTrends = new Chart(document.getElementById('appTrendsChart'), {
-        type: 'line',
-        data: {
-            labels: getLast30Days(),
-            datasets: [{
-                label: 'Applications',
-                data: getApplicationsByDay(),
-                borderColor: '#00d4ff',
-                backgroundColor: 'rgba(0, 212, 255, 0.1)',
-                tension: 0.4
-            }]
-        },
-        options: {
-            responsive: true,
-            plugins: {
-                legend: { display: true },
-                tooltip: { enabled: true }
-            }
-        }
-    });
-    
-    // Status Distribution Pie Chart
-    const statusChart = new Chart(document.getElementById('statusChart'), {
-        type: 'pie',
-        data: {
-            labels: ['Applied', 'Approved', 'Rejected'],
-            datasets: [{
-                data: getStatusCounts(),
-                backgroundColor: ['#00d4ff', '#00ff8c', '#ff6b6b']
-            }]
-        }
-    });
-    
-    // More charts...
-}
     </script>
 </body>
 </html>

@@ -1053,6 +1053,34 @@ function renderRecentApps() {
 function progressPct(status) { return { Applied:20, Shortlisted:50, Interview:75, Hired:100, Rejected:100 }[status] || 20; }
 function progressColor(status) { return status === 'Hired' ? 'green' : status === 'Rejected' ? 'orange' : ''; }
 
+
+// ═══════════════════════════════════════════
+//  VERIFIED BADGE SYSTEM
+// ═══════════════════════════════════════════
+const VERIFY_API = 'http://localhost:3000/api/verified-companies';
+let _verifiedEmails = null;
+
+async function fetchVerifiedEmails() {
+    if (_verifiedEmails) return _verifiedEmails;
+    try {
+        const res  = await fetch(VERIFY_API);
+        const data = await res.json();
+        _verifiedEmails = (data.verified || []).map(c => c.email);
+    } catch(e) {
+        _verifiedEmails = [];
+    }
+    return _verifiedEmails;
+}
+
+function getVerifiedBadgeHTML(size=18) {
+    return `<span title="Verified Company" style="
+        display:inline-flex;align-items:center;justify-content:center;
+        background:#1DA1F2;color:#fff;border-radius:50%;
+        width:${size}px;height:${size}px;font-size:${Math.round(size*0.6)}px;font-weight:900;
+        margin-left:5px;vertical-align:middle;flex-shrink:0;
+        box-shadow:0 0 8px rgba(29,161,242,0.5);">✓</span>`;
+}
+
 // ══════════════════════════════════════════
 //  LISTINGS DATA (Dynamic from globalJobs)
 // ══════════════════════════════════════════
@@ -1074,6 +1102,7 @@ function transformJob(j) {
         id: j.id,
         title: j.title,
         company: j.company_name || 'Company',
+        companyEmail: j.company_email || null,
         location: j.location || 'Remote',
         salary: salary,
         type: isInternship ? 'Internship' : 'Job',
@@ -1108,9 +1137,12 @@ function filterListings(section) {
     else renderInternships();
 }
 
-function renderListingCard(item) {
+async function renderListingCardAsync(item) {
     const applied = isApplied(item.id);
     const co = initials(item.company);
+    const verifiedEmails = await fetchVerifiedEmails();
+    const isV = item.companyEmail && verifiedEmails.includes(item.companyEmail);
+    const badge = isV ? getVerifiedBadgeHTML(18) : '';
     return `
     <div class="job-listing-card">
         <div class="listing-top">
@@ -1118,7 +1150,7 @@ function renderListingCard(item) {
             <span class="badge ${item.type === 'Job' ? 'job' : 'internship'}">${item.type}</span>
         </div>
         <div class="listing-title">${item.title}</div>
-        <div class="listing-company">${item.company}</div>
+        <div class="listing-company" style="display:flex;align-items:center;">${item.company}${badge}</div>
         <div class="listing-meta">
             <span>📍 ${item.location}</span>
             <span>💰 ${item.salary}</span>
@@ -1141,7 +1173,13 @@ function renderJobs() {
         (jobFilter === 'All' || j.category === jobFilter || (jobFilter === 'Remote' && j.remote)) &&
         (j.title.toLowerCase().includes(search) || j.company.toLowerCase().includes(search) || j.skills.some(s => s.toLowerCase().includes(search)))
     );
-    $('jobs-grid').innerHTML = filtered.length ? filtered.map(renderListingCard).join('') : `<div class="empty-state" style="grid-column:1/-1;">No jobs match your filter.</div>`;
+    if (!filtered.length) {
+        $('jobs-grid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No jobs match your filter.</div>`;
+    } else {
+        Promise.all(filtered.map(renderListingCardAsync)).then(cards => {
+            $('jobs-grid').innerHTML = cards.join('');
+        });
+    }
 }
 
 function renderInternships() {
@@ -1150,7 +1188,13 @@ function renderInternships() {
         (internFilter === 'All' || i.category === internFilter || (internFilter === 'Remote' && i.remote)) &&
         (i.title.toLowerCase().includes(search) || i.company.toLowerCase().includes(search) || i.skills.some(s => s.toLowerCase().includes(search)))
     );
-    $('internships-grid').innerHTML = filtered.length ? filtered.map(renderListingCard).join('') : `<div class="empty-state" style="grid-column:1/-1;">No internships match your filter.</div>`;
+    if (!filtered.length) {
+        $('internships-grid').innerHTML = `<div class="empty-state" style="grid-column:1/-1;">No internships match your filter.</div>`;
+    } else {
+        Promise.all(filtered.map(renderListingCardAsync)).then(cards => {
+            $('internships-grid').innerHTML = cards.join('');
+        });
+    }
 }
 
 // ══════════════════════════════════════════
@@ -1161,9 +1205,12 @@ function openJobModal(id) {
     if (!item) return;
     currentModalJobId = id;
     $('modal-title').textContent = item.title;
-    $('modal-body').innerHTML = `
+    fetchVerifiedEmails().then(verifiedEmails => {
+        const isV = item.companyEmail && verifiedEmails.includes(item.companyEmail);
+        const badge = isV ? getVerifiedBadgeHTML(20) : '';
+        $('modal-body').innerHTML = `
         <div class="job-detail-title">${item.title}</div>
-        <div class="job-detail-company">${item.company}</div>
+        <div class="job-detail-company" style="display:flex;align-items:center;">${item.company}${badge}</div>
         <div class="job-detail-meta">
             <span class="jd-meta-item">📍 ${item.location}</span>
             <span class="jd-meta-item">💰 ${item.salary}</span>
@@ -1172,6 +1219,7 @@ function openJobModal(id) {
         </div>
         <div class="job-detail-section"><h4>About the Role</h4><p>${item.desc}</p></div>
         <div class="job-detail-section"><h4>Skills Required</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">${item.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div></div>`;
+    });
     const applyBtn = $('modal-apply-btn');
     if (isApplied(id)) {
         applyBtn.textContent = '✅ Already Applied';
