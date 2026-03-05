@@ -402,3 +402,118 @@ document.addEventListener('DOMContentLoaded', () => {
 // Run on load
 document.addEventListener('DOMContentLoaded', renderDynamicJobs);
 
+
+
+// ═══════════════════════════════════════════
+//  SEARCH SECTION — Live filtering
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+    const searchInput   = document.getElementById('searchInput');
+    const locationSel   = document.getElementById('locationFilter');
+    const roleSel       = document.getElementById('roleFilter');
+    const searchBtn     = document.getElementById('searchBtn');
+    const clearBtn      = document.getElementById('clearSearchBtn');
+    const resultsBanner = document.getElementById('searchResultsBanner');
+    const resultsText   = document.getElementById('searchResultsText');
+
+    // ── Populate dropdowns once jobs are loaded ──
+    function populateDropdowns() {
+        const allJobs = loadJobsFromStorage();
+        const locations = [...new Set(allJobs.map(j => j.location).filter(Boolean))].sort();
+        const roles     = [...new Set(allJobs.map(j => j.industry || j.type || j.role).filter(Boolean))].sort();
+
+        locations.forEach(loc => {
+            const opt = document.createElement('option');
+            opt.value = loc; opt.textContent = loc;
+            locationSel.appendChild(opt);
+        });
+
+        roles.forEach(role => {
+            const opt = document.createElement('option');
+            opt.value = role; opt.textContent = role;
+            roleSel.appendChild(opt);
+        });
+    }
+
+    // ── Core filter function ──
+    function runSearch() {
+        const query    = (searchInput.value || '').trim().toLowerCase();
+        const location = (locationSel.value || '').toLowerCase();
+        const role     = (roleSel.value || '').toLowerCase();
+
+        const allCards = document.querySelectorAll('.job-card');
+        let visibleCount = 0;
+
+        allCards.forEach(card => {
+            const title    = (card.querySelector('.job-title')?.textContent   || '').toLowerCase();
+            const company  = (card.querySelector('.company-name')?.textContent|| '').toLowerCase();
+            const loc      = (card.querySelector('.job-location')?.textContent|| '').toLowerCase();
+            const label    = (card.querySelector('.job-label')?.textContent   || '').toLowerCase();
+
+            const matchQuery    = !query    || title.includes(query)    || company.includes(query) || label.includes(query);
+            const matchLocation = !location || loc.includes(location);
+            const matchRole     = !role     || title.includes(role)     || label.includes(role);
+
+            const visible = matchQuery && matchLocation && matchRole;
+            card.style.display = visible ? '' : 'none';
+            if (visible) visibleCount++;
+        });
+
+        // Show/hide "no results" placeholders per container
+        ['jobCardsContainer', 'internshipsContainer'].forEach(id => {
+            const container = document.getElementById(id);
+            if (!container) return;
+            const visibleInContainer = [...container.querySelectorAll('.job-card')]
+                .filter(c => c.style.display !== 'none').length;
+            let placeholder = container.querySelector('.search-no-results');
+            if (visibleInContainer === 0 && (query || location || role)) {
+                if (!placeholder) {
+                    placeholder = document.createElement('p');
+                    placeholder.className = 'search-no-results';
+                    placeholder.style.cssText = 'color:rgba(200,210,240,0.35);padding:40px 0;text-align:center;';
+                    placeholder.textContent = 'No results match your search.';
+                    container.appendChild(placeholder);
+                }
+            } else {
+                if (placeholder) placeholder.remove();
+            }
+        });
+
+        // Banner
+        if (query || location || role) {
+            resultsBanner.style.display = 'flex';
+            const filters = [
+                query    && `"${query}"`,
+                location && `📍 ${locationSel.options[locationSel.selectedIndex].text}`,
+                role     && roleSel.options[roleSel.selectedIndex].text
+            ].filter(Boolean).join(', ');
+            resultsText.textContent = `${visibleCount} result${visibleCount !== 1 ? 's' : ''} for ${filters}`;
+        } else {
+            resultsBanner.style.display = 'none';
+        }
+
+        // Scroll to results
+        document.getElementById('fresher-jobs')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // ── Clear search ──
+    function clearSearch() {
+        searchInput.value  = '';
+        locationSel.value  = '';
+        roleSel.value      = '';
+        resultsBanner.style.display = 'none';
+        document.querySelectorAll('.job-card').forEach(c => c.style.display = '');
+        document.querySelectorAll('.search-no-results').forEach(el => el.remove());
+    }
+
+    // ── Live search on keypress (Enter key) ──
+    searchInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') runSearch();
+    });
+
+    searchBtn .addEventListener('click', runSearch);
+    clearBtn  .addEventListener('click', clearSearch);
+
+    // Populate dropdowns after jobs are rendered (slight delay)
+    setTimeout(populateDropdowns, 500);
+});

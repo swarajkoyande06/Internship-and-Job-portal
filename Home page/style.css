@@ -704,3 +704,25 @@ header{
         padding: 16px 20px;
     }
 }
+
+/* ── Dropdown Options Dark Theme ── */
+#locationFilter,
+#roleFilter {
+    background: #1a0a3a;
+    color: rgba(200, 210, 255, 0.9);
+    border: 1px solid rgba(106, 92, 255, 0.35);
+}
+
+#locationFilter option,
+#roleFilter option {
+    background: #1a0a3a;
+    color: rgba(200, 210, 255, 0.9);
+}
+
+#locationFilter option:hover,
+#roleFilter option:hover,
+#locationFilter option:checked,
+#roleFilter option:checked {
+    background: #3a1a6a;
+    color: #fff;
+}

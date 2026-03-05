@@ -70,15 +70,19 @@
 
         <main class="container main-area">
             <section class="search-card">
-                <input type="text" placeholder="Search for Internships or Jobs...">
-                <select>
-                    <option>Location</option>
+                <input type="text" id="searchInput" placeholder="Search for Internships or Jobs...">
+                <select id="locationFilter">
+                    <option value="">Location</option>
                 </select>
-                <select>
-                    <option>Role/Industry</option>
+                <select id="roleFilter">
+                    <option value="">Role/Industry</option>
                 </select>
-                <button class="btn">Search</button>
+                <button class="btn" id="searchBtn">Search</button>
             </section>
+            <div id="searchResultsBanner" style="display:none;" class="search-results-banner">
+                <span id="searchResultsText"></span>
+                <button id="clearSearchBtn" class="clear-search-btn">✕ Clear</button>
+            </div>
 
             <section class="fresher-jobs" id="fresher-jobs">
                 <h2>Looking For A Job ?</h2>
