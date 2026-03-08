@@ -1,131 +1,218 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sign Up | Internship & Job Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up | InternSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --indigo:#4f46e5;--indigo-light:#6366f1;--teal:#0d9488;
+  --bg:#0f0f18;--surface:#16162a;--border:rgba(255,255,255,0.08);
+  --text:#f1f5f9;--muted:#94a3b8;--error:#f87171;--success:#34d399;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:grid;place-items:center;padding:24px;
+  background-image:radial-gradient(ellipse 80% 80% at 50% -20%,rgba(99,102,241,0.15),transparent);
+}
+.card{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:44px 40px;box-shadow:0 25px 60px rgba(0,0,0,0.5);}
+.logo{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--indigo-light),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px;}
+.subtitle{color:var(--muted);font-size:0.88rem;margin-bottom:28px;}
+.tabs{display:flex;background:rgba(255,255,255,0.05);border-radius:12px;padding:4px;margin-bottom:28px;gap:4px;}
+.tab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:600;transition:all .2s;}
+.tab.active{background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,0.4);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field{margin-bottom:16px;}
+label{display:block;font-size:0.78rem;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase;}
+input,select,textarea{width:100%;padding:11px 13px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.88rem;outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--indigo-light);box-shadow:0 0 0 3px rgba(99,102,241,0.15);}
+input::placeholder,textarea::placeholder{color:rgba(148,163,184,0.5);}
+input[readonly]{opacity:.6;cursor:not-allowed;}
+select option{background:#1e1e35;}
+textarea{resize:vertical;min-height:80px;}
+.btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--indigo),var(--indigo-light));color:#fff;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:6px;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,70,229,0.4);}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.link-row{text-align:center;font-size:0.85rem;color:var(--muted);margin-top:20px;}
+.link-row a{color:var(--indigo-light);text-decoration:none;font-weight:600;}
+.error-msg{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);color:var(--error);padding:10px 14px;border-radius:10px;font-size:0.85rem;margin-bottom:16px;display:none;}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:0.82rem;text-decoration:none;margin-bottom:20px;transition:color .2s;}
+.back:hover{color:var(--text);}
+.section-head{font-size:0.78rem;font-weight:700;color:var(--indigo-light);text-transform:uppercase;letter-spacing:1px;margin:20px 0 14px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:500px){.grid2{grid-template-columns:1fr;} .card{padding:32px 24px;}}
+</style>
 </head>
-<body class="neon">
-    
-    
+<body>
+<div class="card">
+  <a href="../Home page/index.html" class="back">← Back to home</a>
+  <div class="logo">InternSkill</div>
+  <div class="subtitle">Create your account and start your journey</div>
 
-    <div class="main-container">
-        <div class="left-side">
-            <div class="overlay"></div>
-            <div class="left-content">
-                <button class="back-btn" onclick="window.location.href='../Home page/index.html';" aria-label="Back to home">
-                    <svg class="back-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                        <!-- Roof -->
-                        <polygon points="10,45 50,15 90,45" fill="currentColor" />
-                        <!-- House body -->
-                        <rect x="20" y="45" width="60" height="35" rx="4" fill="currentColor" />
-                        <!-- Chimney -->
-                        <rect x="66" y="22" width="6" height="12" rx="1" fill="currentColor" />
-                    </svg>
-                </button>
-                <h2>Join Our Network</h2>
-                <p>Find Internships and Jobs as per your Skills & Knowlegde. Boost your Experience with us.</p>
-            </div>
-        </div>
+  <div class="tabs">
+    <button class="tab active" id="tabStudent" onclick="setRole('student')">Student</button>
+    <button class="tab" id="tabCompany" onclick="setRole('company')">Company / Recruiter</button>
+  </div>
 
-        <div class="right-side">
-            
-            <div class="form-wrapper">
-                <h1>Sign Up</h1>
+  <div id="errMsg" class="error-msg"></div>
 
-                <div class="role-toggle">
-                    <button id="btnStudent" class="active" onclick="switchUser('student')">Student</button>
-                    <button id="btnCompany" onclick="switchUser('company')">Company</button>
-                </div>
-
-                <form id="registrationForm">
-                    <div class="input-box">
-                        <label>Email Address <span class="required">*</span></label>
-                        <input type="email" placeholder="email@example.com" id="userEmail" required>
-                    </div>
-
-                    <div id="student-fields">
-                        <div class="input-box">
-                            <label>Full Name</label>
-                            <input type="text" id="fullName" placeholder="Your full name">
-                        </div>
-
-                        <div class="form-row">
-                            <div class="input-box">
-                                <label>Phone Number <span class="required">*</span></label>
-                                <input type="tel" placeholder="xxxxxx" id="stdPhone" required>
-                            </div>
-                            <div class="input-box">
-                                <label>Date of Birth <span class="required">*</span></label>
-                                <input type="date" id="stdBirthDate" required>
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="input-box">
-                                <label>Age</label>
-                                <input type="number" id="stdAge" readonly placeholder="Age will appear here">
-                            </div>
-                        </div>
-
-                        <div class="form-row">
-                            <div class="input-box">
-                                <label>Gender</label>
-                                <select id="genderSelect">
-                                    <option value="">Select</option>
-                                    <option>Male</option>
-                                    <option>Female</option>
-                                    <option>Other</option>
-                                </select>
-                            </div>
-                            <div class="input-box">
-                                <label>Qualification (Current)</label>
-                                <input type="text" id="qualificationInput" placeholder="e.g. Pursuing B.E.">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="company-fields" style="display: none;">
-                        <div class="input-box">
-                            <label>Company Name</label>
-                            <input type="text" id="companyName" placeholder="Tech Solutions Pvt Ltd">
-                        </div>
-                        <div class="input-box">
-                            <label>HR / Contact Person Name</label>
-                            <input type="text" id="companyContact" placeholder="Name of Recruiter">
-                        </div>
-                        <div class="input-box">
-                            <label>Company Website URL</label>
-                            <input type="url" id="companyWebsite" placeholder="https://www.company.com">
-                        </div>
-                        <div class="input-box">
-                            <label>Company Location</label>
-                            <input type="text" id="companyLocation" placeholder="City, State">
-                        </div>
-                    </div>
-
-                    <div class="form-row">
-                        <div class="input-box">
-                            <label>Password <span class="required">*</span></label>
-                            <input type="password" id="password" placeholder="********" required>
-                        </div>
-                        <div class="input-box">
-                            <label>Repeat Password <span class="required">*</span></label>
-                            <input type="password" id="passwordRepeat" placeholder="********" required>
-                        </div>
-                    </div>
-
-                    <div class="footer-row">
-                        <button type="submit" class="signup-btn">Sign Up</button>
-                        <a href="/Login page/index.html" class="signin-link">Login &rarr;</a>
-                    </div>
-                </form>
-            </div>
-        </div>
+  <!-- Common fields -->
+  <div class="field">
+    <label>Email Address *</label>
+    <input type="email" id="email" placeholder="you@example.com">
+  </div>
+  <div class="grid2">
+    <div class="field">
+      <label>Password *</label>
+      <input type="password" id="password" placeholder="Min 6 characters">
     </div>
+    <div class="field">
+      <label>Confirm Password *</label>
+      <input type="password" id="passwordRepeat" placeholder="Repeat password">
+    </div>
+  </div>
 
-        <script src="script.js"></script>
+  <!-- Student fields -->
+  <div id="studentFields">
+    <div class="section-head">Personal Details</div>
+    <div class="field">
+      <label>Full Name</label>
+      <input type="text" id="fullName" placeholder="Your full name">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Phone</label>
+        <input type="tel" id="stdPhone" placeholder="10-digit number">
+      </div>
+      <div class="field">
+        <label>Date of Birth</label>
+        <input type="date" id="stdBirthDate">
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Age</label>
+        <input type="number" id="stdAge" readonly placeholder="Auto-calculated">
+      </div>
+      <div class="field">
+        <label>Gender</label>
+        <select id="genderSelect">
+          <option value="">Select</option>
+          <option>Male</option><option>Female</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Qualification</label>
+      <input type="text" id="qualification" placeholder="e.g. Pursuing B.E. Computer Science">
+    </div>
+    <div class="field">
+      <label>City</label>
+      <input type="text" id="stdCity" placeholder="Your city">
+    </div>
+  </div>
+
+  <!-- Company fields -->
+  <div id="companyFields" style="display:none">
+    <div class="section-head">Company Details</div>
+    <div class="field">
+      <label>Company Name</label>
+      <input type="text" id="companyName" placeholder="Tech Solutions Pvt Ltd">
+    </div>
+    <div class="field">
+      <label>HR / Contact Person</label>
+      <input type="text" id="companyContact" placeholder="Full name of recruiter">
+    </div>
+    <div class="grid2">
+      <div class="field">
+        <label>Website</label>
+        <input type="url" id="companyWebsite" placeholder="https://yourcompany.com">
+      </div>
+      <div class="field">
+        <label>Location / City</label>
+        <input type="text" id="companyLocation" placeholder="Mumbai, Bangalore...">
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" id="regBtn" onclick="doRegister()">
+    <span id="btnText">Create Account</span>
+    <div class="spinner" id="spinner"></div>
+  </button>
+
+  <div class="link-row">Already have an account? <a href="../Login page/index.html">Sign in</a></div>
+</div>
+
+<script src="../api.js"></script>
+<script>
+let currentRole = 'student';
+
+function setRole(r) {
+  currentRole = r;
+  document.getElementById('tabStudent').classList.toggle('active', r==='student');
+  document.getElementById('tabCompany').classList.toggle('active', r==='company');
+  document.getElementById('studentFields').style.display = r==='student' ? '' : 'none';
+  document.getElementById('companyFields').style.display = r==='company' ? '' : 'none';
+}
+
+document.getElementById('stdBirthDate').addEventListener('change', function() {
+  if (!this.value) return;
+  const bd = new Date(this.value), today = new Date();
+  let age = today.getFullYear() - bd.getFullYear();
+  if (today.getMonth() < bd.getMonth() || (today.getMonth()===bd.getMonth() && today.getDate()<bd.getDate())) age--;
+  document.getElementById('stdAge').value = age;
+});
+
+function showError(msg) {
+  const el = document.getElementById('errMsg');
+  el.textContent = msg; el.style.display = 'block';
+}
+
+function setLoading(v) {
+  document.getElementById('regBtn').disabled = v;
+  document.getElementById('btnText').style.display = v ? 'none' : 'block';
+  document.getElementById('spinner').style.display = v ? 'block' : 'none';
+}
+
+async function doRegister() {
+  document.getElementById('errMsg').style.display = 'none';
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const repeat = document.getElementById('passwordRepeat').value;
+
+  if (!email) return showError('Email is required');
+  if (!password) return showError('Password is required');
+  if (password.length < 6) return showError('Password must be at least 6 characters');
+  if (password !== repeat) return showError('Passwords do not match');
+
+  const body = { email, password, role: currentRole };
+  if (currentRole === 'student') {
+    body.name         = document.getElementById('fullName').value.trim() || null;
+    body.phone        = document.getElementById('stdPhone').value.trim() || null;
+    body.birth_date   = document.getElementById('stdBirthDate').value || null;
+    body.age          = parseInt(document.getElementById('stdAge').value) || null;
+    body.gender       = document.getElementById('genderSelect').value || null;
+    body.qualification= document.getElementById('qualification').value.trim() || null;
+    body.city         = document.getElementById('stdCity').value.trim() || null;
+  } else {
+    body.company_name    = document.getElementById('companyName').value.trim() || null;
+    body.contact_person  = document.getElementById('companyContact').value.trim() || null;
+    body.website         = document.getElementById('companyWebsite').value.trim() || null;
+    body.company_location= document.getElementById('companyLocation').value.trim() || null;
+  }
+
+  setLoading(true);
+  try {
+    const data = await api.post('/api/register', body);
+    api.setToken(data.token);
+    api.setUser(data.user);
+    window.location.href = currentRole === 'company' ? '../company 1/ats-dashboard.html' : '../student/index.html';
+  } catch(e) {
+    showError(e.message);
+    setLoading(false);
+  }
+}
+</script>
 </body>
 </html>

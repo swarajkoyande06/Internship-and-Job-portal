@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Debug - API Test</title>
+<style>
+body{font-family:monospace;background:#0f0f18;color:#e8eaf6;padding:30px;}
+h2{color:#6366f1;}
+pre{background:#1e1e32;padding:16px;border-radius:8px;overflow:auto;font-size:0.85rem;border:1px solid rgba(255,255,255,0.1);}
+.ok{color:#22c55e;} .err{color:#ef4444;} .warn{color:#f59e0b;}
+button{padding:10px 20px;background:#4f46e5;color:#fff;border:none;border-radius:8px;cursor:pointer;font-size:1rem;margin:6px;}
+</style>
+</head>
+<body>
+<h2>🔍 InternSkill — API Debug</h2>
+<button onclick="testAPI()">Test API Connection</button>
+<button onclick="testJobs()">Fetch All Jobs</button>
+<button onclick="clearAll()">Clear Results</button>
+<div id="out"></div>
+
+<script>
+const API = 'http://localhost:3000';
+
+function log(msg, cls='') {
+  const d = document.createElement('pre');
+  d.className = cls;
+  d.textContent = msg;
+  document.getElementById('out').prepend(d);
+}
+
+async function testAPI() {
+  log('Testing connection to ' + API + ' ...');
+  try {
+    const res = await fetch(API + '/api/jobs');
+    log('✅ Server responded! Status: ' + res.status, 'ok');
+    const ct = res.headers.get('content-type');
+    log('Content-Type: ' + ct, ct.includes('json') ? 'ok' : 'err');
+  } catch(e) {
+    log('❌ Cannot connect: ' + e.message + '\n\nMake sure node server.js is running!', 'err');
+  }
+}
+
+async function testJobs() {
+  log('Fetching /api/jobs ...');
+  try {
+    const res = await fetch(API + '/api/jobs');
+    const data = await res.json();
+    const jobs = data.jobs || [];
+    log('Total jobs returned: ' + jobs.length, jobs.length > 0 ? 'ok' : 'warn');
+    if (jobs.length === 0) {
+      log('⚠️  No jobs in database!\nEither nothing is posted yet, or is_active=0', 'warn');
+    } else {
+      jobs.forEach((j, i) => {
+        log(`Job #${i+1}:\n  id: ${j.id}\n  title: ${j.title}\n  type: "${j.type}"\n  company: ${j.company_name}\n  location: ${j.location}\n  is_active: ${j.is_active}\n  sal_min: ${j.sal_min}  sal_max: ${j.sal_max}`, 'ok');
+      });
+    }
+  } catch(e) {
+    log('❌ Error: ' + e.message, 'err');
+  }
+}
+
+function clearAll() { document.getElementById('out').innerHTML = ''; }
+
+// Auto-run on load
+window.onload = () => { testAPI(); setTimeout(testJobs, 500); };
+</script>
+</body>
+</html>

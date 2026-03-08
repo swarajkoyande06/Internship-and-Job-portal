@@ -1,67 +1,146 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | Internship & Job Portal</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../registration/style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login | InternSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --indigo:#4f46e5;--indigo-light:#6366f1;--indigo-dark:#3730a3;
+  --teal:#0d9488;--amber:#f59e0b;
+  --bg:#0f0f18;--surface:#16162a;--border:rgba(255,255,255,0.08);
+  --text:#f1f5f9;--muted:#94a3b8;--error:#f87171;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:grid;place-items:center;padding:20px;
+  background-image:radial-gradient(ellipse 80% 80% at 50% -20%,rgba(99,102,241,0.15),transparent);
+}
+.card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:44px 40px;box-shadow:0 25px 60px rgba(0,0,0,0.5);}
+.logo{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;background:linear-gradient(135deg,var(--indigo-light),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:6px;}
+.subtitle{color:var(--muted);font-size:0.88rem;margin-bottom:32px;}
+.tabs{display:flex;background:rgba(255,255,255,0.05);border-radius:12px;padding:4px;margin-bottom:28px;gap:4px;}
+.tab{flex:1;padding:10px;border:none;background:transparent;color:var(--muted);border-radius:9px;cursor:pointer;font-family:'Inter',sans-serif;font-size:0.88rem;font-weight:600;transition:all .2s;}
+.tab.active{background:var(--indigo);color:#fff;box-shadow:0 4px 14px rgba(79,70,229,0.4);}
+.field{margin-bottom:18px;}
+label{display:block;font-size:0.8rem;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.5px;text-transform:uppercase;}
+input,select{width:100%;padding:12px 14px;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:10px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.9rem;outline:none;transition:border-color .2s;}
+input:focus,select:focus{border-color:var(--indigo-light);box-shadow:0 0 0 3px rgba(99,102,241,0.15);}
+input::placeholder{color:rgba(148,163,184,0.5);}
+select option{background:#1e1e35;}
+.btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--indigo),var(--indigo-light));color:#fff;border:none;border-radius:12px;font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;margin-top:6px;}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(79,70,229,0.45);}
+.btn:active{transform:none;}
+.btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.divider{text-align:center;color:var(--muted);font-size:0.82rem;margin:20px 0;position:relative;}
+.divider::before,.divider::after{content:'';position:absolute;top:50%;width:42%;height:1px;background:var(--border);}
+.divider::before{left:0;} .divider::after{right:0;}
+.link-row{text-align:center;font-size:0.85rem;color:var(--muted);margin-top:20px;}
+.link-row a{color:var(--indigo-light);text-decoration:none;font-weight:600;}
+.link-row a:hover{text-decoration:underline;}
+.error-msg{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.3);color:var(--error);padding:10px 14px;border-radius:10px;font-size:0.85rem;margin-bottom:16px;display:none;}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:0.82rem;text-decoration:none;margin-bottom:24px;transition:color .2s;}
+.back:hover{color:var(--text);}
+.spinner{display:none;width:18px;height:18px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
-<body class="neon">
-    
+<body>
+<div class="card">
+  <a href="../Home page/index.html" class="back">← Back to home</a>
+  <div class="logo">InternSkill</div>
+  <div class="subtitle">Find your dream internship or job</div>
 
-    <div class="main-container">
-        <div class="left-side">
-            <div class="overlay"></div>
-            <div class="left-content">
-                <button class="back-btn" onclick="window.location.href='../Home page/index.html';" aria-label="Back to home">
-                    <svg class="back-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                        <polygon points="10,45 50,15 90,45" fill="currentColor" />
-                        <rect x="20" y="45" width="60" height="35" rx="4" fill="currentColor" />
-                        <rect x="66" y="22" width="6" height="12" rx="1" fill="currentColor" />
-                    </svg>
-                </button>
-                <h2>Welcome Back!</h2>
-                <p>Find Internships and Jobs as per your Skills & Knowledge. Boost your Experience with us.</p>
-            </div>
-        </div>
+  <div class="tabs">
+    <button class="tab active" id="tabStudent" onclick="setRole('student')">Student</button>
+    <button class="tab" id="tabCompany" onclick="setRole('company')">Company</button>
+  </div>
 
-        <div class="right-side">
-            <div class="form-wrapper">
-                <h1>Log In</h1>
+  <div id="errMsg" class="error-msg"></div>
 
-                <div class="role-toggle">
-                    <button id="btnStudent" class="active" onclick="switchUser('student')">Student</button>
-                    <button id="btnCompany" onclick="switchUser('company')">Company</button>
-                </div>
+  <div class="field">
+    <label>Email Address</label>
+    <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+  </div>
+  <div class="field">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+  </div>
 
-                <form id="loginForm">
-                    <div class="input-box">
-                        <label>Email Address <span class="required">*</span></label>
-                        <input type="email" placeholder="email@example.com" id="userEmail" required>
-                    </div>
+  <button class="btn" id="loginBtn" onclick="doLogin()">
+    <span id="btnText">Sign In</span>
+    <div class="spinner" id="spinner"></div>
+  </button>
 
-                    <div class="input-box">
-                        <label>Password <span class="required">*</span></label>
-                        <input type="password" id="password" placeholder="********" required>
-                    </div>
+  <div class="divider">or</div>
 
-                    <div class="forgot-pass-container">
-                        <a href="#" class="forgot-link">Forgot Password?</a>
-                    </div>
+  <div class="link-row">Don't have an account? <a href="../registration/index.html">Sign up free</a></div>
+</div>
 
-                    <div class="footer-row">
-                        <button type="submit" class="signup-btn">Log In</button>
-                        <div class="signup-redirect">
-                            <span>Don't have an account?</span>
-                            <a href="../registration/index.html" class="signin-link">Sign Up &rarr;</a>
-                        </div>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+<script src="../api.js"></script>
+<script>
+let currentRole = 'student';
 
-    <script src="script.js"></script>
+function setRole(r) {
+  currentRole = r;
+  document.getElementById('tabStudent').classList.toggle('active', r==='student');
+  document.getElementById('tabCompany').classList.toggle('active', r==='company');
+}
+
+function showError(msg) {
+  const el = document.getElementById('errMsg');
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+function setLoading(v) {
+  document.getElementById('loginBtn').disabled = v;
+  document.getElementById('btnText').style.display = v ? 'none' : 'block';
+  document.getElementById('spinner').style.display = v ? 'block' : 'none';
+}
+
+async function doLogin() {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  document.getElementById('errMsg').style.display = 'none';
+
+  if (!email || !password) return showError('Please enter email and password');
+
+  setLoading(true);
+  try {
+    // Clear old session data
+    const savedTheme = localStorage.getItem('dashboardTheme');
+    ['authToken','currentUser','pendingApplication'].forEach(k => localStorage.removeItem(k));
+    if (savedTheme) localStorage.setItem('dashboardTheme', savedTheme);
+
+    const data = await api.post('/api/login', { email, password });
+    api.setToken(data.token);
+    api.setUser(data.user);
+
+    const pending = localStorage.getItem('pendingJobId');
+    if (data.user.role === 'company') {
+      window.location.href = '../company 1/ats-dashboard.html';
+    } else {
+      if (pending) window.location.href = '../student/index.html#jobs';
+      else window.location.href = '../student/index.html';
+    }
+  } catch(e) {
+    showError(e.message);
+    setLoading(false);
+  }
+}
+
+// Enter key
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('password').addEventListener('keydown', e => {
+    if (e.key === 'Enter') doLogin();
+  });
+  // Already logged in?
+  if (api.isLoggedIn()) {
+    const u = api.getUser();
+    window.location.href = u?.role === 'company' ? '../company 1/ats-dashboard.html' : '../student/index.html';
+  }
+});
+</script>
 </body>
 </html>

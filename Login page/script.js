@@ -66,14 +66,29 @@ async function handleLogin(e) {
             return;
         }
 
-        // 1. Success! Store the token or user data
+        // 1. Success! Clear ALL previous user data to ensure a fresh page for the new user
         const pendingJob = localStorage.getItem('pendingApplication');
+        const savedTheme = localStorage.getItem('dashboardTheme'); // preserve theme preference
+
+        // Wipe every user-specific key so the next user gets a clean slate
+        const keysToRemove = [
+            'userProfile',
+            'studentProfile', 'companyProfile',
+            'studentResume', 'studentResumeFile',
+            'studentApplications', 'globalApplications',
+            'globalJobs', 'jobs'
+        ];
+        keysToRemove.forEach(k => localStorage.removeItem(k));
+
+        // Restore theme if it existed
+        if (savedTheme !== null) localStorage.setItem('dashboardTheme', savedTheme);
+
         if (pendingJob) {
             alert('Login successful! Redirecting you to apply for the job...');
         } else {
             alert('Login successful! Redirecting...');
         }
-        localStorage.setItem('userToken', data.token); // Example if you use JWT
+        // Server returns { user } with no token — use userProfile as the session marker
         localStorage.setItem('userProfile', JSON.stringify(data.user));
 
         // 2. If company, persist a companyProfile so the dashboard can personalise

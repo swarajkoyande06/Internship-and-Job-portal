@@ -1,152 +1,182 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    
-    <title>Home page</title>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
-    <head>
-    <link id="theme-style" rel="stylesheet" href="style.css">
-    
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>InternSkill — Find Internships & Jobs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Space+Mono:wght@400;700&family=Righteous&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link id="theme-style" rel="stylesheet" href="style.css">
 </head>
+<body>
 
-<body class="neon">
-    <div class="home">
-        <header>
-            <div class="container header-inner">
-                <div class="logo">Internskill</div>
-                <nav class="main-nav">
-        
-
-                    <select id="themeSwitcher">
-                      <option value="style.css">🌌 Default Theme</option>
-                      <option value="style2.css">🌈 Vivid Glow</option>
-                      <option value="style3.css">💚 Cyber Green</option>
-                      <option value="style4.css">🔥 Sunset Red</option>
-                    </select>
-
-                </nav>
-                <div class="actions">
-                    <button class="btn login">Login/Sign Up</button>
-                </div>
-            </div>
-
-            <div class="hero">
-                <div class="hero-slider" aria-hidden="false">
-                    <div class="slide active" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=')"></div>
-                    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=')"></div>
-                    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=')"></div>
-                    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=')"></div>
-                    <div class="slide" style="background-image: url('https://images.unsplash.com/photo-1521737604893-d14cc237f11d?q=80&w=1400&auto=format&fit=crop&ixlib=rb-4.0.3&s=')"></div>
-                </div>
-
-                <!-- Gradient overlay for text readability -->
-                <div class="hero-overlay"></div>
-
-                <!-- Navigation dots -->
-                <div class="hero-dots">
-                    <button class="dot active" data-index="0" aria-label="Slide 1"></button>
-                    <button class="dot" data-index="1" aria-label="Slide 2"></button>
-                    <button class="dot" data-index="2" aria-label="Slide 3"></button>
-                    <button class="dot" data-index="3" aria-label="Slide 4"></button>
-                    <button class="dot" data-index="4" aria-label="Slide 5"></button>
-                </div>
-
-                <!-- Arrow controls -->
-                <button class="hero-arrow prev" aria-label="Previous slide">❮</button>
-                <button class="hero-arrow next" aria-label="Next slide">❯</button>
-
-                <div class="container hero-content">
-                    <h1>Unlock Your Future. Discover Unlimited Opportunities</h1>
-                    <p class="hero-sub">Find internships and jobs that match your skills.</p>
-                    <div class="hero-cta">
-                        <button class="btn primary" id="findInternshipsBtn">Find Internships</button>
-                        <button class="btn ghost" id="exploreJobsBtn">Explore Jobs</button>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <main class="container main-area">
-            <section class="search-card">
-                <input type="text" id="searchInput" placeholder="Search for Internships or Jobs...">
-                <select id="locationFilter">
-                    <option value="">Location</option>
-                </select>
-                <select id="roleFilter">
-                    <option value="">Role/Industry</option>
-                </select>
-                <button class="btn" id="searchBtn">Search</button>
-            </section>
-            <div id="searchResultsBanner" style="display:none;" class="search-results-banner">
-                <span id="searchResultsText"></span>
-                <button id="clearSearchBtn" class="clear-search-btn">✕ Clear</button>
-            </div>
-
-            <section class="fresher-jobs" id="fresher-jobs">
-                <h2>Looking For A Job ?</h2>
-                
-                <div class="jobs-section">
-                    <h3>Jobs</h3>
-                    
-                    <!-- Filter Pills -->
-                    <div class="filter-pills">
-                        <button class="pill active">All</button>
-                        
-                    </div>
-
-                    <!-- Job Cards — loaded dynamically from company posts -->
-                    <div class="job-cards" id="jobCardsContainer">
-                        <!-- populated by script.js -->
-                    </div>
-                </div>
-            </section>
-
-            <section class="internships" id="internships">
-                <h2>Internships</h2>
-
-                <div class="job-cards" id="internshipsContainer">
-                    <!-- populated by script.js -->
-                </div>
-            </section>
-
-        </main>
-        <footer class="site-footer">
-            <div class="container footer-inner">© 2026 Swashigan</div>
-        </footer>
-    
-    <!-- Job Detail Modal -->
-    <div id="jobDetailModal" class="job-detail-modal-overlay">
-        <div class="job-detail-modal">
-            <div class="modal-header">
-                <h2 id="modalJobTitle">Job Title</h2>
-                <button class="modal-close" onclick="closeJobModal()">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="modal-company" id="modalCompany">Company Name</div>
-                <div class="modal-meta">
-                    <span id="modalType">Job</span>
-                    <span id="modalLocation">📍 Location</span>
-                    <span id="modalSalary">💰 Salary</span>
-                    <span id="modalPosted">📅 Posted</span>
-                </div>
-                <div class="modal-section">
-                    <h3>Job Description</h3>
-                    <p id="modalDescription">Description goes here...</p>
-                </div>
-                <div class="modal-section">
-                    <h3>Required Skills</h3>
-                    <div id="modalSkills" class="modal-skills"></div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn primary" onclick="applyFromModal()">Apply Now</button>
-            </div>
-        </div>
+<!-- NAVBAR -->
+<nav class="navbar" id="navbar">
+  <div class="nav-brand">Intern<em>Skill</em></div>
+  <div class="nav-center">
+    <a href="#jobs-section">Jobs</a>
+    <a href="#internships-section">Internships</a>
+    <a href="#about-section">About</a>
+  </div>
+  <div class="nav-end">
+    <div class="theme-dock" id="themeDock">
+      <button class="tdot" data-t="0" title="Void Dark">●</button>
+      <button class="tdot" data-t="1" title="Paper Light">●</button>
+      <button class="tdot" data-t="2" title="Neon Jungle">●</button>
+      <button class="tdot" data-t="3" title="Molten">●</button>
     </div>
+    <button class="btn-nav" id="navAuthBtn">Sign In</button>
+  </div>
+</nav>
 
-    <script src="script.js"></script>
+<!-- HERO -->
+<section class="hero" id="hero">
+  <canvas id="heroBg"></canvas>
+  <div class="hero-glow g1"></div>
+  <div class="hero-glow g2"></div>
+  <div class="hero-glow g3"></div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow">
+      <span class="eyebrow-dot"></span>
+      <span>10,000+ opportunities live now</span>
     </div>
+    <h1 class="hero-h1">
+      <span class="h1-line line1">Your next</span>
+      <span class="h1-line line2 accent-line">big break</span>
+      <span class="h1-line line3">starts here.</span>
+    </h1>
+    <p class="hero-p">Find internships and jobs that match your ambition. Real companies, real roles, real careers.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" id="heroInternBtn">Browse Internships</button>
+      <button class="btn-outline" id="heroJobBtn">Explore Jobs</button>
+    </div>
+    <div class="hero-counters">
+      <div class="hcount"><span class="hnum" data-to="500">0</span><span class="hplus">+</span><span class="hlabel">Companies</span></div>
+      <span class="hbar"></span>
+      <div class="hcount"><span class="hnum" data-to="8000">0</span><span class="hplus">+</span><span class="hlabel">Openings</span></div>
+      <span class="hbar"></span>
+      <div class="hcount"><span class="hnum" data-to="50000">0</span><span class="hplus">+</span><span class="hlabel">Placed</span></div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-track"><div class="scroll-thumb"></div></div>
+    <span>scroll</span>
+  </div>
+</section>
+
+<!-- SEARCH -->
+<div class="search-strip">
+  <div class="search-box">
+    <div class="sfield">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="searchInput" type="text" placeholder="Role, company, or skill…">
+    </div>
+    <div class="sfield-sep"></div>
+    <div class="sfield">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      <select id="locationFilter"><option value="">All Cities</option></select>
+    </div>
+    <div class="sfield-sep"></div>
+    <div class="sfield">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      <select id="roleFilter"><option value="">All Types</option></select>
+    </div>
+    <button class="btn-search" id="searchBtn">Search</button>
+  </div>
+  <div class="search-result-bar" id="searchResultsBanner" style="display:none">
+    <span id="searchResultsText"></span>
+    <button id="clearSearchBtn">✕ Clear</button>
+  </div>
+</div>
+
+<!-- JOBS -->
+<main class="page-main">
+
+  <section class="listing-section" id="jobs-section">
+    <div class="sec-head">
+      <span class="sec-tag">💼 Full-time & Part-time</span>
+      <h2 class="sec-title">Jobs For You</h2>
+    </div>
+    <div class="type-pills" id="jobPills">
+      <button class="pill active" data-filter="">All</button>
+      <button class="pill" data-filter="Full Time">Full Time</button>
+      <button class="pill" data-filter="Part Time">Part Time</button>
+      <button class="pill" data-filter="Remote">Remote</button>
+      <button class="pill" data-filter="Contract">Contract</button>
+    </div>
+    <div class="card-grid" id="jobCardsContainer">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+  </section>
+
+  <section class="listing-section" id="internships-section">
+    <div class="sec-head">
+      <span class="sec-tag">🎓 Learn by doing</span>
+      <h2 class="sec-title">Internships</h2>
+    </div>
+    <div class="card-grid" id="internshipsContainer">
+      <div class="skel"></div><div class="skel"></div><div class="skel"></div>
+    </div>
+  </section>
+
+  <section class="about-band" id="about-section">
+    <div class="about-left">
+      <span class="sec-tag">Why InternSkill</span>
+      <h2>Built for students<br>who mean business.</h2>
+      <p>No noise. No paywalls. Just real opportunities from companies that want you.</p>
+      <a class="btn-primary" href="../registration/index.html">Get Started Free →</a>
+    </div>
+    <div class="about-grid">
+      <div class="about-card"><div class="ac-icon">⚡</div><h3>Instant Apply</h3><p>One click with your profile</p></div>
+      <div class="about-card"><div class="ac-icon">🎯</div><h3>Skill Match</h3><p>Roles matched to you</p></div>
+      <div class="about-card"><div class="ac-icon">📊</div><h3>Track Apps</h3><p>Follow every application</p></div>
+      <div class="about-card"><div class="ac-icon">🏆</div><h3>Top Companies</h3><p>Verified employers only</p></div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-in">
+    <span class="footer-brand">Intern<em>Skill</em></span>
+    <div class="footer-links">
+      <a href="../Login page/index.html">Login</a>
+      <a href="../registration/index.html">Register</a>
+    </div>
+    <span class="footer-copy">© 2026 InternSkill</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div id="jobModal" class="modal-veil">
+  <div class="modal-card">
+    <button class="modal-x" onclick="closeModal()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="modal-badge" id="mBadge">Job</div>
+    <h2 class="modal-title" id="mTitle">—</h2>
+    <p class="modal-co" id="mCompany">—</p>
+    <div class="modal-chips">
+      <span id="mLoc">📍</span>
+      <span id="mSal">💰</span>
+      <span id="mDate">📅</span>
+    </div>
+    <div class="modal-block">
+      <div class="modal-label">About the role</div>
+      <p id="mDesc">—</p>
+    </div>
+    <div class="modal-block">
+      <div class="modal-label">Skills</div>
+      <div id="mSkills" class="modal-skill-wrap"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" onclick="applyNow()">Apply Now →</button>
+      <button class="btn-outline" onclick="closeModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="../api.js"></script>
+<script src="script.js"></script>
 </body>
 </html>
