@@ -50,3 +50,11 @@ body{background:var(--bg)}
 
 .modal-card{background:#fff}
 .modal-chips span,.stag,.sfield select option{background:var(--bg3);border-color:var(--b1)}
+
+.hero-h1{font-family:var(--ff-disp);font-size:clamp(3.5rem,9vw,7rem);line-height:1;letter-spacing:3px;margin-bottom:20px;overflow:hidden}
+.h1-line{display:block;animation:slideIn .8s ease both}
+.line1{animation-delay:.1s}
+.line2{animation-delay:.22s}
+.line3{animation-delay:.34s}
+@keyframes slideIn{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+.accent-line{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
