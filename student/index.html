@@ -177,6 +177,29 @@ textarea{resize:vertical;min-height:90px;}
 .empty p{color:var(--muted);font-size:0.88rem;}
 
 /* ── Loading ── */
+
+/* ── Notification Bell ── */
+.notif-btn{position:relative;width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;font-size:1rem;}
+.notif-btn:hover{border-color:var(--border2);background:var(--surface3);}
+.notif-dot{position:absolute;top:5px;right:5px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--surface);display:none;}
+.notif-dot.visible{display:block;}
+.notif-count{position:absolute;top:2px;right:2px;background:var(--red);color:#fff;font-size:0.55rem;font-weight:800;padding:1px 4px;border-radius:8px;min-width:14px;text-align:center;display:none;}
+.notif-count.visible{display:block;}
+/* ── Interview Cards ── */
+.interview-notif-card{background:var(--surface2);border:1px solid rgba(13,148,136,0.3);border-left:3px solid var(--teal);border-radius:12px;padding:16px 18px;margin-bottom:10px;position:relative;}
+.interview-notif-card.unread{background:rgba(13,148,136,0.05);}
+.interview-notif-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.interview-notif-icon{font-size:1.3rem;}
+.interview-notif-title{font-family:'Syne',sans-serif;font-size:0.92rem;font-weight:700;}
+.interview-notif-badge{margin-left:auto;background:rgba(13,148,136,0.15);color:var(--teal);font-size:0.68rem;font-weight:700;padding:3px 8px;border-radius:10px;}
+.interview-notif-badge.new{background:rgba(239,68,68,0.15);color:var(--red);}
+.interview-notif-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:0.81rem;}
+.interview-notif-meta-item{display:flex;align-items:center;gap:6px;color:var(--muted);}
+.interview-notif-meta-item strong{color:var(--text);}
+.interview-notif-notes{margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:0.79rem;color:var(--muted);font-style:italic;}
+.interview-notif-mark{position:absolute;top:12px;right:12px;background:none;border:none;color:var(--muted);font-size:0.72rem;cursor:pointer;padding:3px 8px;border-radius:6px;border:1px solid var(--border);}
+.interview-notif-mark:hover{color:var(--text);border-color:var(--border2);}
+
 .skeleton{background:linear-gradient(90deg,var(--surface2) 25%,var(--surface3) 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:10px;}
 @keyframes shimmer{to{background-position:-200% 0}}
 
@@ -229,6 +252,11 @@ textarea{resize:vertical;min-height:90px;}
       <span class="badge" id="appsBadge" style="display:none"></span>
     </button>
     <div class="nav-section">Profile</div>
+    <button class="nav-item" data-section="interviews" onclick="showSection('interviews',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Interviews
+      <span class="badge" id="interviewBadge" style="display:none"></span>
+    </button>
     <button class="nav-item" data-section="profile" onclick="showSection('profile',this)">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
       My Profile
@@ -253,6 +281,10 @@ textarea{resize:vertical;min-height:90px;}
       <div class="page-sub" id="pageSub">Welcome back!</div>
     </div>
     <div class="topbar-right">
+      <button class="notif-btn" onclick="showSection('interviews',document.querySelector('[data-section=interviews]'))" title="Interview Notifications">
+        🔔
+        <span class="notif-count" id="notifCount"></span>
+      </button>
       <div class="user-pill" onclick="showSection('profile',null)">
         <div class="av" id="topAvatar">?</div>
         <span class="nm" id="topName">Student</span>
@@ -385,6 +417,18 @@ textarea{resize:vertical;min-height:90px;}
       </div>
     </div>
 
+
+    <!-- ── INTERVIEWS ── -->
+    <div id="sec-interviews" class="section">
+      <div class="card">
+        <div class="card-title">
+          Scheduled Interviews
+          <button onclick="markAllInterviewsRead()" style="font-size:0.78rem;color:var(--muted);background:none;border:1px solid var(--border);padding:5px 12px;border-radius:8px;cursor:pointer;">Mark all read</button>
+        </div>
+        <div id="interviewsContent"></div>
+      </div>
+    </div>
+
   </div><!-- /content -->
 </main>
 
@@ -456,6 +500,7 @@ let resumeData = null;
   renderDashboard();
   renderApplications();
   loadResumeFromStorage();
+  await loadInterviews();
 
   // Handle hash navigation
   const hash = window.location.hash.replace('#','');
@@ -473,12 +518,12 @@ function updateTopbar() {
 // ── Navigation ─────────────────────────────────────────────
 const titles = {
   dashboard:'Dashboard', jobs:'Browse Jobs', internships:'Internships',
-  applications:'My Applications', profile:'My Profile', resume:'Resume'
+  applications:'My Applications', profile:'My Profile', resume:'Resume', interviews:'Scheduled Interviews'
 };
 const subs = {
   dashboard:'Overview of your job search activity', jobs:'Find your dream job',
   internships:'Explore internship opportunities', applications:'Track your applications',
-  profile:'Manage your personal information', resume:'Upload & manage your resume'
+  profile:'Manage your personal information', resume:'Upload & manage your resume', interviews:'Interview invitations from companies'
 };
 
 function showSection(id, el) {
@@ -495,6 +540,7 @@ function showSection(id, el) {
 
   if (id==='jobs') renderJobsSection('job');
   if (id==='internships') renderJobsSection('internship');
+  if (id==='interviews') renderInterviews();
 }
 
 // ── Jobs ───────────────────────────────────────────────────
@@ -901,6 +947,73 @@ function removeResume() {
   document.getElementById('resumeFileInfo').style.display = 'none';
   document.getElementById('resumeTip').style.display = 'none';
   document.getElementById('resumeUploadArea').style.display = '';
+}
+
+
+// ── Interview Notifications (server-backed) ───────────────
+let myInterviews = [];
+
+async function loadInterviews() {
+  try {
+    const data = await api.get('/api/my-interviews');
+    myInterviews = data.interviews || [];
+  } catch(e) { myInterviews = []; }
+  updateInterviewBadge();
+}
+
+function updateInterviewBadge() {
+  const unread = myInterviews.filter(iv => !iv.is_read).length;
+  const badge = document.getElementById('interviewBadge');
+  const notifCount = document.getElementById('notifCount');
+  if (unread > 0) {
+    badge.style.display = ''; badge.textContent = unread;
+    notifCount.className = 'notif-count visible'; notifCount.textContent = unread;
+  } else {
+    badge.style.display = 'none';
+    notifCount.className = 'notif-count';
+  }
+}
+
+async function renderInterviews() {
+  await loadInterviews();
+  const el = document.getElementById('interviewsContent');
+  if (!myInterviews.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📅</div><h3>No interviews scheduled yet</h3><p>When a company schedules an interview with you, it will appear here.</p></div>`;
+    return;
+  }
+  const typeIcon = {'Video Call':'🎥','Phone Call':'📞','In Person':'🏢','Technical Round':'💻','HR Round':'👤'};
+  el.innerHTML = myInterviews.map(iv => `
+    <div class="interview-notif-card ${iv.is_read?'':'unread'}" id="icard-${iv.id}">
+      ${!iv.is_read ? `<button class="interview-notif-mark" onclick="markInterviewRead(${iv.id})">Mark read</button>` : ''}
+      <div class="interview-notif-header">
+        <div class="interview-notif-icon">${typeIcon[iv.interview_type]||'📅'}</div>
+        <div>
+          <div class="interview-notif-title">${iv.interview_type} — ${iv.job_title || 'Interview'}</div>
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:1px;">${iv.company_name || 'Company'}</div>
+        </div>
+        <span class="interview-notif-badge ${iv.is_read?'':'new'}">${iv.is_read?'Seen':'New'}</span>
+      </div>
+      <div class="interview-notif-meta">
+        <div class="interview-notif-meta-item">📅 <strong>${iv.interview_date}</strong></div>
+        <div class="interview-notif-meta-item">🕐 <strong>${iv.interview_time}</strong></div>
+        <div class="interview-notif-meta-item">⏱ <strong>${iv.duration}</strong></div>
+        ${iv.meeting_link ? `<div class="interview-notif-meta-item">🔗 <a href="${iv.meeting_link}" target="_blank" style="color:var(--indigo-light);font-size:0.8rem;word-break:break-all;">${iv.meeting_link}</a></div>` : ''}
+      </div>
+      ${iv.notes ? `<div class="interview-notif-notes">💬 ${iv.notes}</div>` : ''}
+    </div>`).join('');
+}
+
+async function markInterviewRead(id) {
+  try { await api.put('/api/interviews/'+id+'/read', {}); } catch(e) {}
+  const iv = myInterviews.find(i=>i.id===id);
+  if (iv) iv.is_read = 1;
+  renderInterviews();
+}
+
+async function markAllInterviewsRead() {
+  try { await api.put('/api/interviews/read-all', {}); } catch(e) {}
+  myInterviews.forEach(iv => iv.is_read = 1);
+  renderInterviews();
 }
 
 // ── Logout ──────────────────────────────────────────────────

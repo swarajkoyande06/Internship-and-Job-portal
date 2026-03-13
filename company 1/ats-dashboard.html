@@ -69,14 +69,66 @@ main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
 .del-btn:hover{color:var(--red);border-color:var(--red);}
 .toggle-btn{background:transparent;color:var(--muted);}
 .toggle-btn:hover{color:var(--text);}
-.applicant-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border);}
-.applicant-row:last-child{border-bottom:none;}
-.app-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--indigo),var(--teal));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0;overflow:hidden;position:relative;}
-.app-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
-.app-info{flex:1;min-width:0;}
-.app-name{font-weight:600;font-size:0.9rem;}
-.app-meta{font-size:0.76rem;color:var(--muted);margin-top:2px;}
-.status-select{padding:5px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:0.78rem;cursor:pointer;outline:none;}
+/* ── Applicant Card ── */
+.applicant-row{
+  display:grid;
+  grid-template-columns: 44px 1fr auto auto auto;
+  align-items:center;
+  gap:16px;
+  padding:14px 16px;
+  margin-bottom:8px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.applicant-row:hover{
+  border-color:var(--border2);
+  box-shadow:0 2px 12px rgba(0,0,0,0.2);
+}
+.app-avatar{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--indigo),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:0.88rem;flex-shrink:0;
+  overflow:hidden;position:relative;
+}
+.app-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;}
+.app-info{min-width:0;}
+.app-name{font-weight:600;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.app-meta{
+  font-size:0.75rem;color:var(--muted);margin-top:3px;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.app-meta-dot{
+  width:3px;height:3px;border-radius:50%;
+  background:var(--muted);opacity:0.5;flex-shrink:0;
+}
+.app-skills{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+.app-skill-tag{
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--muted);font-size:0.69rem;padding:2px 8px;
+  border-radius:5px;font-weight:500;
+}
+.app-date{
+  font-size:0.74rem;color:var(--muted);white-space:nowrap;
+  flex-shrink:0;
+}
+.status-select{
+  padding:6px 10px;
+  background:var(--surface3);
+  border:1px solid var(--border2);
+  border-radius:9px;
+  color:var(--text);
+  font-size:0.78rem;
+  font-weight:600;
+  cursor:pointer;
+  outline:none;
+  flex-shrink:0;
+  min-width:120px;
+  transition:border-color .15s;
+}
+.status-select:hover{border-color:rgba(99,102,241,0.4);}
 .status-select option{background:#1e1e32;}
 .status-Applied{color:var(--indigo-light);}
 .status-Reviewed{color:var(--amber);}
@@ -106,12 +158,73 @@ textarea{resize:vertical;min-height:100px;}
 .skill-input::placeholder{color:rgba(148,163,184,0.35);}
 .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;place-items:center;backdrop-filter:blur(4px);}
 .modal-overlay.open{display:grid;}
-.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;width:90%;max-width:680px;max-height:90vh;overflow-y:auto;}
-.modal-header{padding:24px 28px 0;display:flex;justify-content:space-between;align-items:center;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;width:92%;max-width:820px;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;}
+.modal-header{padding:22px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;}
 .modal-header h2{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;}
-.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;}
-.modal-body{padding:22px 28px;}
-.modal-footer{padding:0 28px 24px;display:flex;gap:10px;justify-content:flex-end;}
+.modal-header-meta{font-size:0.76rem;color:var(--muted);margin-top:3px;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--text);}
+/* Modal Tabs */
+.modal-tabs{display:flex;gap:4px;padding:16px 28px 0;border-bottom:1px solid var(--border);flex-shrink:0;}
+.modal-tab{padding:8px 16px;border-radius:8px 8px 0 0;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:-1px;border-bottom:2px solid transparent;}
+.modal-tab:hover{color:var(--text);}
+.modal-tab.active{color:var(--indigo-light);border-bottom-color:var(--indigo-light);font-weight:600;}
+.modal-body{padding:22px 28px;flex:1;}
+.modal-footer{padding:0 28px 22px;display:flex;gap:10px;justify-content:flex-end;flex-shrink:0;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+/* Resume Viewer */
+.resume-upload-zone{border:2px dashed var(--border2);border-radius:14px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(255,255,255,0.02);}
+.resume-upload-zone:hover,.resume-upload-zone.drag-over{border-color:var(--indigo-light);background:var(--indigo-dim);}
+.resume-upload-icon{font-size:2.4rem;margin-bottom:12px;}
+.resume-upload-zone h3{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:6px;}
+.resume-upload-zone p{font-size:0.78rem;color:var(--muted);}
+.resume-viewer-wrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.resume-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.resume-filename{font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.resume-filename-icon{width:22px;height:22px;background:rgba(239,68,68,0.15);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:#ef4444;}
+.resume-actions{display:flex;gap:6px;}
+.resume-btn{padding:5px 11px;border-radius:7px;font-size:0.76rem;cursor:pointer;border:1px solid var(--border2);background:var(--surface3);color:var(--text);transition:all .15s;}
+.resume-btn:hover{border-color:var(--indigo-light);color:var(--indigo-light);}
+.resume-btn.danger{color:rgba(239,68,68,0.7);border-color:rgba(239,68,68,0.2);}
+.resume-btn.danger:hover{color:var(--red);border-color:var(--red);}
+.resume-frame-wrap{height:460px;}
+.resume-frame-wrap iframe{width:100%;height:100%;border:none;background:#fff;}
+.no-resume{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;gap:10px;}
+.no-resume-icon{font-size:2.5rem;}
+.no-resume p{font-size:0.84rem;color:var(--muted);}
+/* Scheduler */
+.scheduler-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sched-label{font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.cal-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);}
+.cal-month{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;}
+.cal-nav{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 8px;border-radius:6px;transition:all .15s;}
+.cal-nav:hover{background:var(--surface3);color:var(--text);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-dow{text-align:center;font-size:0.65rem;font-weight:700;color:var(--muted);padding:8px 0;letter-spacing:.5px;}
+.cal-day{text-align:center;padding:7px 2px;font-size:0.79rem;cursor:pointer;border-radius:7px;margin:1px;transition:all .15s;color:var(--muted);}
+.cal-day:hover:not(.empty):not(.past){background:var(--surface3);color:var(--text);}
+.cal-day.today{color:var(--indigo-light);font-weight:700;}
+.cal-day.selected{background:var(--indigo);color:#fff;font-weight:700;}
+.cal-day.past{opacity:0.3;cursor:default;}
+.cal-day.empty{cursor:default;}
+.time-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;}
+.time-slot{padding:7px;border-radius:8px;border:1px solid var(--border2);background:var(--surface3);font-size:0.76rem;cursor:pointer;text-align:center;color:var(--muted);transition:all .15s;}
+.time-slot:hover{border-color:var(--indigo-light);color:var(--text);}
+.time-slot.selected{background:var(--indigo-dim);border-color:var(--indigo-light);color:var(--indigo-light);font-weight:600;}
+.sched-form{display:grid;gap:12px;}
+.sched-form .field{margin:0;}
+.datetime-badge{background:var(--indigo-dim);border:1px solid rgba(99,102,241,0.3);border-radius:8px;padding:8px 12px;font-size:0.8rem;color:var(--indigo-light);font-weight:600;margin-bottom:4px;display:none;}
+.datetime-badge.visible{display:block;}
+.interview-list{display:grid;gap:8px;margin-top:16px;}
+.interview-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px;}
+.interview-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:4px;}
+.interview-info{flex:1;min-width:0;}
+.interview-title{font-size:0.85rem;font-weight:600;}
+.interview-meta{font-size:0.74rem;color:var(--muted);margin-top:2px;}
+.interview-del{background:none;border:none;color:rgba(239,68,68,0.4);cursor:pointer;font-size:1rem;transition:color .15s;padding:0 2px;}
+.interview-del:hover{color:var(--red);}
 .toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:12px;font-size:0.88rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;}
 .toast.show{transform:none;opacity:1;}
 .toast.success{background:#065f46;color:#a7f3d0;border:1px solid #059669;}
@@ -312,15 +425,86 @@ textarea{resize:vertical;min-height:100px;}
 <div class="modal-overlay" id="applicantModal">
   <div class="modal">
     <div class="modal-header">
-      <h2 id="appModalName">Applicant</h2>
-      <button class="modal-close" onclick="closeApplicantModal()">×</button>
+      <div>
+        <h2 id="appModalName">Applicant</h2>
+        <div class="modal-header-meta" id="appModalMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeApplicantModal()">&#215;</button>
     </div>
-    <div class="modal-body" id="appModalBody"></div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchModalTab('overview',this)">&#128100; Overview</button>
+      <button class="modal-tab" onclick="switchModalTab('resume',this)">&#128196; Resume</button>
+      <button class="modal-tab" onclick="switchModalTab('schedule',this)">&#128197; Schedule Interview</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-pane active" id="tab-overview">
+        <div id="appModalBody"></div>
+      </div>
+      <div class="tab-pane" id="tab-resume">
+        <div id="resumeViewerContent"></div>
+      </div>
+      <div class="tab-pane" id="tab-schedule">
+        <div class="scheduler-split">
+          <div>
+            <div class="sched-label">Pick a Date</div>
+            <div class="cal-wrap">
+              <div class="cal-header">
+                <button class="cal-nav" onclick="calNav(-1)">&#8249;</button>
+                <div class="cal-month" id="calMonth"></div>
+                <button class="cal-nav" onclick="calNav(1)">&#8250;</button>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+            <div style="margin-top:14px;">
+              <div class="sched-label">Pick a Time</div>
+              <div class="time-slots" id="timeSlots"></div>
+            </div>
+          </div>
+          <div>
+            <div class="sched-label">Interview Details</div>
+            <div class="datetime-badge" id="datetimeBadge"></div>
+            <div class="sched-form">
+              <div class="field">
+                <label>Interview Type</label>
+                <select id="schedType">
+                  <option value="Video Call">Video Call</option>
+                  <option value="Phone Call">Phone Call</option>
+                  <option value="In Person">In Person</option>
+                  <option value="Technical Round">Technical Round</option>
+                  <option value="HR Round">HR Round</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Duration</label>
+                <select id="schedDuration">
+                  <option value="30 min">30 minutes</option>
+                  <option value="45 min">45 minutes</option>
+                  <option value="1 hour" selected>1 hour</option>
+                  <option value="1.5 hours">1.5 hours</option>
+                  <option value="2 hours">2 hours</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Meeting Link / Location</label>
+                <input type="text" id="schedLink" placeholder="e.g. meet.google.com/abc or Office address">
+              </div>
+              <div class="field">
+                <label>Notes for Candidate</label>
+                <textarea id="schedNotes" style="min-height:70px" placeholder="Preparation tips, what to bring, etc."></textarea>
+              </div>
+              <button class="btn-primary" style="width:100%" onclick="scheduleInterview()">Schedule Interview</button>
+            </div>
+            <div id="interviewList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="modal-footer">
       <button class="btn-secondary" onclick="closeApplicantModal()">Close</button>
     </div>
   </div>
 </div>
+<!-- Resume is uploaded by the student on their dashboard -->
 
 <div class="toast" id="toast"></div>
 
@@ -535,14 +719,17 @@ function renderApplicantRows(applicants) {
   el.innerHTML=applicants.map(a=>{
     const initials=(a.student_name||a.student_email||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
     const skills=Array.isArray(a.skills)?a.skills:[];
+    const appliedDate=new Date(a.applied_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const metaParts=[a.job_title, a.qualification, a.city].filter(Boolean);
+    const metaHTML=metaParts.map((p,i)=>`<span>${p}</span>${i<metaParts.length-1?'<span class="app-meta-dot"></span>':''}`).join('');
     return `<div class="applicant-row" id="ar-${a.id}">
       <div class="app-avatar">${a.pic?`<img src="${a.pic}">`:`${initials}`}</div>
       <div class="app-info">
         <div class="app-name">${a.student_name||a.student_email}</div>
-        <div class="app-meta">${a.job_title||''} · ${a.qualification||'N/A'} · ${a.city||'N/A'}</div>
-        ${skills.length?`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;">${skills.slice(0,4).map(s=>`<span style="background:var(--surface3);border:1px solid var(--border);color:var(--muted);font-size:0.7rem;padding:2px 7px;border-radius:5px;">${s}</span>`).join('')}</div>`:''}
+        <div class="app-meta">${metaHTML}</div>
+        ${skills.length?`<div class="app-skills">${skills.slice(0,4).map(s=>`<span class="app-skill-tag">${s}</span>`).join('')}</div>`:''}
       </div>
-      <div style="font-size:0.76rem;color:var(--muted);">${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>
+      <div class="app-date">${appliedDate}</div>
       <select class="status-select status-${a.status}" onchange="updateStatus(${a.id},this)">
         <option ${a.status==='Applied'?'selected':''}>Applied</option>
         <option ${a.status==='Reviewed'?'selected':''}>Reviewed</option>
@@ -581,32 +768,255 @@ async function updateStatus(appId, selectEl) {
   } catch(e){ toast(e.message,'error'); }
 }
 
+// ── Modal State ──────────────────────────────────────────
+let currentApplicantId = null;
+let resumeStore = {}; // { appId: { name, dataUrl } }
+let interviewStore = {}; // { appId: [ {...} ] }
+let calState = { year: new Date().getFullYear(), month: new Date().getMonth() };
+let selectedDate = null;
+let selectedTime = null;
+
+function switchModalTab(tab, btn) {
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab==='resume') renderResumeTab();
+  if (tab==='schedule') { renderCalendar(); renderTimeSlots(); renderInterviewList(); }
+}
+
 function showApplicantDetail(id) {
-  const a=allApplicants.find(x=>x.id===id);
-  if(!a) return;
-  const skills=Array.isArray(a.skills)?a.skills:[];
-  document.getElementById('appModalName').textContent=a.student_name||a.student_email;
-  document.getElementById('appModalBody').innerHTML=`
-    <div style="display:grid;gap:14px;">
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:0.86rem;">
-        <div><span style="color:var(--muted)">Email:</span> ${a.student_email}</div>
-        <div><span style="color:var(--muted)">Phone:</span> ${a.phone||'N/A'}</div>
-        <div><span style="color:var(--muted)">City:</span> ${a.city||'N/A'}</div>
-        <div><span style="color:var(--muted)">Qualification:</span> ${a.qualification||'N/A'}</div>
-        <div style="grid-column:1/-1"><span style="color:var(--muted)">Applied for:</span> ${a.job_title} · ${new Date(a.applied_at).toLocaleDateString()}</div>
+  const a = allApplicants.find(x=>x.id===id);
+  if (!a) return;
+  currentApplicantId = id;
+  selectedDate = null; selectedTime = null;
+  // Reset to overview tab
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.modal-tab').classList.add('active');
+  document.getElementById('tab-overview').classList.add('active');
+
+  document.getElementById('appModalName').textContent = a.student_name||a.student_email;
+  document.getElementById('appModalMeta').textContent = (a.job_title||'') + (a.city ? ' · '+a.city : '');
+
+  const skills = Array.isArray(a.skills)?a.skills:[];
+  document.getElementById('appModalBody').innerHTML = `
+    <div style="display:grid;gap:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:0.86rem;">
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Email</span><div style="margin-top:3px">${a.student_email}</div></div>
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Phone</span><div style="margin-top:3px">${a.phone||'—'}</div></div>
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">City</span><div style="margin-top:3px">${a.city||'—'}</div></div>
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Qualification</span><div style="margin-top:3px">${a.qualification||'—'}</div></div>
+        <div style="grid-column:1/-1"><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Applied For</span><div style="margin-top:3px">${a.job_title} · ${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div></div>
       </div>
-      ${a.about?`<div><div style="font-size:0.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">About</div><p style="font-size:0.86rem;color:var(--muted);line-height:1.6">${a.about}</p></div>`:''}
-      ${skills.length?`<div><div style="font-size:0.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Skills</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${skills.map(s=>`<span style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:0.78rem;padding:3px 9px;border-radius:6px;">${s}</span>`).join('')}</div></div>`:''}
-      ${a.cover_letter?`<div><div style="font-size:0.76rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;">Cover Letter</div><p style="font-size:0.86rem;color:var(--muted);line-height:1.6;background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">${a.cover_letter}</p></div>`:''}
+      ${a.about?`<div><div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">About</div><p style="font-size:0.85rem;color:var(--muted);line-height:1.7;background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">${a.about}</p></div>`:''}
+      ${skills.length?`<div><div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Skills</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${skills.map(s=>`<span style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:0.78rem;padding:4px 10px;border-radius:6px;">${s}</span>`).join('')}</div></div>`:''}
+      ${a.cover_letter?`<div><div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Cover Letter</div><p style="font-size:0.85rem;color:var(--muted);line-height:1.7;background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">${a.cover_letter}</p></div>`:''}
       ${a.linkedin||a.github?`<div style="display:flex;gap:10px;flex-wrap:wrap;">
-        ${a.linkedin?`<a href="${a.linkedin}" target="_blank" style="padding:6px 14px;background:rgba(10,102,194,0.15);border:1px solid rgba(10,102,194,0.3);color:#60a5fa;border-radius:8px;font-size:0.8rem;text-decoration:none;">LinkedIn ↗</a>`:''}
-        ${a.github?`<a href="${a.github}" target="_blank" style="padding:6px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:0.8rem;text-decoration:none;">GitHub ↗</a>`:''}
+        ${a.linkedin?`<a href="${a.linkedin}" target="_blank" style="padding:7px 14px;background:rgba(10,102,194,0.15);border:1px solid rgba(10,102,194,0.3);color:#60a5fa;border-radius:8px;font-size:0.8rem;text-decoration:none;font-weight:600;">LinkedIn ↗</a>`:''}
+        ${a.github?`<a href="${a.github}" target="_blank" style="padding:7px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:0.8rem;text-decoration:none;font-weight:600;">GitHub ↗</a>`:''}
       </div>`:''}
     </div>`;
   document.getElementById('applicantModal').classList.add('open');
 }
 
-function closeApplicantModal(){ document.getElementById('applicantModal').classList.remove('open'); }
+function closeApplicantModal() {
+  document.getElementById('applicantModal').classList.remove('open');
+}
+
+// ── Resume Viewer ─────────────────────────────────────────
+// Resume is uploaded by the STUDENT on their dashboard.
+// Company reads it from the shared localStorage key 'studentResume'
+// In a real app this would come from the server via the application record.
+
+function getStudentResume(applicantId) {
+  // First check if this applicant's resume was sent with their application
+  const a = allApplicants.find(x=>x.id===applicantId);
+  if (a && a.resume_data) {
+    try { return JSON.parse(a.resume_data); } catch(e) {}
+  }
+  // Fallback: read from shared localStorage (demo mode — same browser session)
+  try {
+    return JSON.parse(localStorage.getItem('studentResume') || 'null');
+  } catch(e) { return null; }
+}
+
+function renderResumeTab() {
+  const el = document.getElementById('resumeViewerContent');
+  const resume = getStudentResume(currentApplicantId);
+  if (!resume) {
+    el.innerHTML = `
+      <div class="no-resume">
+        <div class="no-resume-icon">📄</div>
+        <p style="font-weight:600;font-size:0.9rem;color:var(--text)">No resume attached</p>
+        <p>This applicant hasn't uploaded a resume yet.</p>
+        <p style="margin-top:6px;font-size:0.74rem;color:rgba(121,134,165,0.6)">Students upload their resume from their Student Dashboard → Resume section.</p>
+      </div>`;
+    return;
+  }
+  const isPdf = resume.name.toLowerCase().endsWith('.pdf');
+  el.innerHTML = `
+    <div class="resume-viewer-wrap">
+      <div class="resume-toolbar">
+        <div class="resume-filename">
+          <div class="resume-filename-icon">${isPdf?'PDF':'DOC'}</div>
+          ${resume.name}
+        </div>
+        <div class="resume-actions">
+          <a class="resume-btn" href="${resume.data||resume.dataUrl}" download="${resume.name}">⬇ Download</a>
+        </div>
+      </div>
+      <div class="resume-frame-wrap">
+        ${isPdf
+          ? `<iframe src="${resume.data||resume.dataUrl}" title="Resume"></iframe>`
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;padding:40px;text-align:center;background:var(--surface2);">
+               <div style="font-size:2rem;">📝</div>
+               <p style="font-size:0.85rem;color:var(--muted)">Word documents can't be previewed in browser.<br>Click Download to open in Word.</p>
+               <a href="${resume.data||resume.dataUrl}" download="${resume.name}" class="btn-primary" style="text-decoration:none;font-size:0.82rem;padding:8px 18px;">Download to View</a>
+             </div>`
+        }
+      </div>
+    </div>`;
+}
+
+// ── Interview Scheduler ───────────────────────────────────
+const TIME_SLOTS = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM',
+                    '12:00 PM','02:00 PM','02:30 PM','03:00 PM','03:30 PM','04:00 PM','04:30 PM','05:00 PM'];
+
+function renderCalendar() {
+  const now = new Date();
+  const { year, month } = calState;
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonth').textContent = `${monthNames[month]} ${year}`;
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const today = now.toDateString();
+  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for (let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
+  for (let d=1;d<=daysInMonth;d++) {
+    const date = new Date(year,month,d);
+    const isPast = date < new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const isToday = date.toDateString()===today;
+    const isSel = selectedDate && date.toDateString()===selectedDate.toDateString();
+    const cls = ['cal-day', isPast?'past':'', isToday&&!isSel?'today':'', isSel?'selected':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" ${!isPast?`onclick="selectCalDay(${year},${month},${d})"`:''}>${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
+
+function calNav(dir) {
+  calState.month += dir;
+  if (calState.month<0) { calState.month=11; calState.year--; }
+  if (calState.month>11) { calState.month=0; calState.year++; }
+  renderCalendar();
+}
+
+function selectCalDay(y,m,d) {
+  selectedDate = new Date(y,m,d);
+  selectedTime = null;
+  renderCalendar();
+  renderTimeSlots();
+  updateDatetimeBadge();
+}
+
+function renderTimeSlots() {
+  const el = document.getElementById('timeSlots');
+  if (!selectedDate) {
+    el.innerHTML = `<div style="grid-column:1/-1;font-size:0.78rem;color:var(--muted);padding:8px 0;">Select a date first</div>`;
+    return;
+  }
+  el.innerHTML = TIME_SLOTS.map(t=>`
+    <div class="time-slot ${selectedTime===t?'selected':''}" onclick="selectTime('${t}')">${t}</div>
+  `).join('');
+}
+
+function selectTime(t) {
+  selectedTime = t;
+  renderTimeSlots();
+  updateDatetimeBadge();
+}
+
+function updateDatetimeBadge() {
+  const el = document.getElementById('datetimeBadge');
+  if (selectedDate && selectedTime) {
+    const opts = {weekday:'short',day:'numeric',month:'short',year:'numeric'};
+    el.textContent = `📅 ${selectedDate.toLocaleDateString('en-IN',opts)} at ${selectedTime}`;
+    el.classList.add('visible');
+  } else {
+    el.textContent='';
+    el.classList.remove('visible');
+  }
+}
+
+async function scheduleInterview() {
+  if (!selectedDate || !selectedTime) return toast('Please select a date and time','error');
+  const a = allApplicants.find(x=>x.id===currentApplicantId);
+  if (!a) return;
+  const opts={weekday:'short',day:'numeric',month:'short',year:'numeric'};
+  const entry = {
+    id: Date.now(),
+    date: selectedDate.toLocaleDateString('en-IN',opts),
+    time: selectedTime,
+    type: document.getElementById('schedType').value,
+    duration: document.getElementById('schedDuration').value,
+    link: document.getElementById('schedLink').value.trim(),
+    notes: document.getElementById('schedNotes').value.trim(),
+    jobTitle: a?.job_title || '',
+    companyName: user?.company_name || '',
+  };
+  // Save to local UI store
+  if (!interviewStore[currentApplicantId]) interviewStore[currentApplicantId]=[];
+  interviewStore[currentApplicantId].push(entry);
+
+  // POST to server so student gets notified via /api/my-interviews
+  try {
+    await api.post('/api/interviews', {
+      application_id: a.id,
+      student_email: a.student_email,
+      job_title: a.job_title || '',
+      interview_date: entry.date,
+      interview_time: entry.time,
+      interview_type: entry.type,
+      duration: entry.duration,
+      meeting_link: entry.link,
+      notes: entry.notes,
+    });
+    toast('Interview scheduled & student notified! ✓','success');
+  } catch(e) {
+    toast('Scheduled locally — server error: ' + e.message, 'error');
+  }
+
+  selectedDate=null; selectedTime=null;
+  document.getElementById('schedLink').value='';
+  document.getElementById('schedNotes').value='';
+  renderCalendar(); renderTimeSlots(); updateDatetimeBadge(); renderInterviewList();
+}
+
+function renderInterviewList() {
+  const el = document.getElementById('interviewList');
+  const list = interviewStore[currentApplicantId]||[];
+  if (!list.length) { el.innerHTML=''; return; }
+  const typeIcon = {'Video Call':'🎥','Phone Call':'📞','In Person':'🏢','Technical Round':'💻','HR Round':'👤'};
+  el.innerHTML = `<div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:18px;margin-bottom:8px;">Scheduled Interviews</div>
+    <div style="display:grid;gap:8px;">` +
+    list.map(iv=>`
+      <div class="interview-item">
+        <div class="interview-dot"></div>
+        <div class="interview-info">
+          <div class="interview-title">${typeIcon[iv.type]||'📅'} ${iv.type} · ${iv.duration}</div>
+          <div class="interview-meta">${iv.date} at ${iv.time}${iv.link?` · ${iv.link}`:''}</div>
+          ${iv.notes?`<div style="font-size:0.74rem;color:var(--muted);margin-top:4px;font-style:italic;">${iv.notes}</div>`:''}
+        </div>
+        <button class="interview-del" onclick="deleteInterview(${iv.id})" title="Remove">🗑</button>
+      </div>`).join('') + '</div>';
+}
+
+function deleteInterview(ivId) {
+  if (!interviewStore[currentApplicantId]) return;
+  interviewStore[currentApplicantId] = interviewStore[currentApplicantId].filter(i=>i.id!==ivId);
+  renderInterviewList();
+  toast('Interview removed','success');
+}
 
 // PROFILE
 function fillProfileForm() {

@@ -97,6 +97,24 @@ async function initDb() {
     UNIQUE KEY uq_apply (job_id, student_email)
   )`);
 
+  await pool.query(`CREATE TABLE IF NOT EXISTS interviews (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    application_id INT NOT NULL,
+    student_email VARCHAR(255) NOT NULL,
+    company_email VARCHAR(255) NOT NULL,
+    job_title VARCHAR(255),
+    company_name VARCHAR(255),
+    interview_date VARCHAR(100),
+    interview_time VARCHAR(50),
+    interview_type VARCHAR(100),
+    duration VARCHAR(50),
+    meeting_link TEXT,
+    notes TEXT,
+    is_read TINYINT DEFAULT 0,
+    scheduled_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+  )`);
+
   console.log('Database ready');
 }
 
@@ -351,6 +369,51 @@ app.get('/api/admin/stats', async (req, res) => {
   const [[{jobs}]] = await pool.query(`SELECT COUNT(*) as jobs FROM jobs WHERE is_active=1`);
   const [[{applications}]] = await pool.query(`SELECT COUNT(*) as applications FROM applications`);
   res.json({ students, companies, jobs, applications });
+});
+
+
+// INTERVIEWS
+// Company schedules an interview for an applicant
+app.post('/api/interviews', auth, async (req, res) => {
+  if (req.session.role !== 'company') return res.status(403).json({ error: 'Companies only' });
+  const { application_id, student_email, job_title, interview_date, interview_time,
+          interview_type, duration, meeting_link, notes } = req.body || {};
+  if (!application_id || !student_email) return res.status(400).json({ error: 'Missing fields' });
+  const [cR] = await pool.query('SELECT company_name FROM users WHERE email=?', [req.session.email]);
+  const company_name = cR[0]?.company_name || req.session.email;
+  await pool.query(
+    `INSERT INTO interviews (application_id,student_email,company_email,job_title,company_name,
+      interview_date,interview_time,interview_type,duration,meeting_link,notes)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+    [application_id, student_email, req.session.email, job_title||'', company_name,
+     interview_date||'', interview_time||'', interview_type||'', duration||'', meeting_link||'', notes||'']
+  );
+  res.json({ success: true, message: 'Interview scheduled and student notified' });
+});
+
+// Student gets their own interview notifications
+app.get('/api/my-interviews', auth, async (req, res) => {
+  if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
+  const [rows] = await pool.query(
+    `SELECT * FROM interviews WHERE student_email=? ORDER BY scheduled_at DESC`,
+    [req.session.email]
+  );
+  res.json({ interviews: rows });
+});
+
+// Student marks interview as read
+app.put('/api/interviews/:id/read', auth, async (req, res) => {
+  if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
+  await pool.query('UPDATE interviews SET is_read=1 WHERE id=? AND student_email=?',
+    [req.params.id, req.session.email]);
+  res.json({ success: true });
+});
+
+// Student marks all interviews as read
+app.put('/api/interviews/read-all', auth, async (req, res) => {
+  if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
+  await pool.query('UPDATE interviews SET is_read=1 WHERE student_email=?', [req.session.email]);
+  res.json({ success: true });
 });
 
 app.listen(PORT, async () => { await initDb(); console.log(`Server running at http://localhost:${PORT}`); });

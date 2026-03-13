@@ -1,649 +1,1103 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Company Portal | Internship & Job Portal</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Company Dashboard | InternSkill</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --indigo:#4f46e5;--indigo-light:#6366f1;--indigo-dim:rgba(99,102,241,0.15);
+  --teal:#0d9488;--amber:#f59e0b;--green:#22c55e;--red:#ef4444;
+  --bg:#0a0a12;--surface:#111120;--surface2:#18182a;--surface3:#1e1e32;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --text:#e8eaf6;--muted:#7986a5;
+  --sidebar:260px;
+}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);display:flex;}
+aside{width:var(--sidebar);flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;}
+.brand{padding:22px 20px 18px;border-bottom:1px solid var(--border);}
+.brand-logo{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;background:linear-gradient(135deg,var(--teal),var(--indigo-light));-webkit-background-clip:text;background-clip:text;color:transparent;}
+.brand-sub{font-size:0.7rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+.nav{flex:1;padding:16px 10px;overflow-y:auto;}
+.nav-section{font-size:0.65rem;font-weight:700;color:rgba(255,255,255,0.2);letter-spacing:2px;text-transform:uppercase;padding:0 10px;margin:16px 0 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:none;background:transparent;color:rgba(200,215,255,0.5);font-family:'Inter',sans-serif;font-size:0.86rem;font-weight:500;cursor:pointer;width:100%;text-align:left;transition:all .15s;}
+.nav-item svg{width:16px;height:16px;flex-shrink:0;}
+.nav-item:hover{background:var(--indigo-dim);color:var(--text);}
+.nav-item.active{background:linear-gradient(90deg,rgba(99,102,241,0.25),rgba(99,102,241,0.08));color:var(--indigo-light);border:1px solid rgba(99,102,241,0.2);}
+.nav-item.logout{color:rgba(239,68,68,0.6);}
+.nav-item.logout:hover{background:rgba(239,68,68,0.08);color:var(--red);}
+aside footer{padding:14px 20px;border-top:1px solid var(--border);font-size:0.68rem;color:rgba(255,255,255,0.15);text-align:center;}
+main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
+.topbar{height:60px;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 24px;flex-shrink:0;}
+.page-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;}
+.page-sub{font-size:0.72rem;color:var(--muted);margin-top:1px;}
+.user-pill{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;background:var(--surface2);border:1px solid var(--border);border-radius:30px;cursor:pointer;}
+.av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--indigo-light));display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;overflow:hidden;position:relative;}
+.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.content{flex:1;overflow-y:auto;padding:28px;}
+.section{display:none;}
+.section.active{display:block;}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px;}
+.stat-val{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800;line-height:1;}
+.stat-label{font-size:0.75rem;color:var(--muted);margin-top:4px;}
+.stat-card.indigo .stat-val{color:var(--indigo-light);}
+.stat-card.teal .stat-val{color:var(--teal);}
+.stat-card.amber .stat-val{color:var(--amber);}
+.stat-card.green .stat-val{color:var(--green);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px;}
+.card-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;}
+.btn-add{padding:8px 16px;background:linear-gradient(135deg,var(--indigo),var(--indigo-light));color:#fff;border:none;border-radius:9px;font-family:'Syne',sans-serif;font-size:0.82rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-add:hover{box-shadow:0 4px 14px rgba(99,102,241,0.4);}
+.job-listing{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:16px;}
+.job-listing:hover{border-color:var(--border2);}
+.listing-title{font-weight:700;font-size:0.92rem;margin-bottom:3px;}
+.listing-meta{font-size:0.78rem;color:var(--muted);}
+.badge-pill{display:inline-flex;padding:3px 9px;border-radius:20px;font-size:0.7rem;font-weight:700;}
+.badge-active{background:rgba(34,197,94,0.12);color:var(--green);}
+.badge-intern{background:rgba(13,148,136,0.12);color:var(--teal);}
+.badge-job{background:rgba(99,102,241,0.12);color:var(--indigo-light);}
+.badge-closed{background:rgba(148,163,184,0.1);color:var(--muted);}
+.listing-actions{display:flex;gap:8px;flex-shrink:0;}
+.action-btn{padding:6px 12px;border-radius:8px;font-size:0.78rem;cursor:pointer;transition:all .2s;border:1px solid var(--border);}
+.view-btn{background:var(--indigo-dim);color:var(--indigo-light);border-color:rgba(99,102,241,0.25);}
+.view-btn:hover{border-color:rgba(99,102,241,0.5);}
+.del-btn{background:rgba(239,68,68,0.08);color:rgba(239,68,68,0.7);border-color:rgba(239,68,68,0.2);}
+.del-btn:hover{color:var(--red);border-color:var(--red);}
+.toggle-btn{background:transparent;color:var(--muted);}
+.toggle-btn:hover{color:var(--text);}
+/* ── Applicant Card ── */
+.applicant-row{
+  display:grid;
+  grid-template-columns: 44px 1fr auto auto auto;
+  align-items:center;
+  gap:16px;
+  padding:14px 16px;
+  margin-bottom:8px;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  transition:border-color .15s, box-shadow .15s;
+}
+.applicant-row:hover{
+  border-color:var(--border2);
+  box-shadow:0 2px 12px rgba(0,0,0,0.2);
+}
+.app-avatar{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--indigo),var(--teal));
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:0.88rem;flex-shrink:0;
+  overflow:hidden;position:relative;
+}
+.app-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:12px;}
+.app-info{min-width:0;}
+.app-name{font-weight:600;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.app-meta{
+  font-size:0.75rem;color:var(--muted);margin-top:3px;
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.app-meta-dot{
+  width:3px;height:3px;border-radius:50%;
+  background:var(--muted);opacity:0.5;flex-shrink:0;
+}
+.app-skills{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px;}
+.app-skill-tag{
+  background:var(--surface3);border:1px solid var(--border);
+  color:var(--muted);font-size:0.69rem;padding:2px 8px;
+  border-radius:5px;font-weight:500;
+}
+.app-date{
+  font-size:0.74rem;color:var(--muted);white-space:nowrap;
+  flex-shrink:0;
+}
+.status-select{
+  padding:6px 10px;
+  background:var(--surface3);
+  border:1px solid var(--border2);
+  border-radius:9px;
+  color:var(--text);
+  font-size:0.78rem;
+  font-weight:600;
+  cursor:pointer;
+  outline:none;
+  flex-shrink:0;
+  min-width:120px;
+  transition:border-color .15s;
+}
+.status-select:hover{border-color:rgba(99,102,241,0.4);}
+.status-select option{background:#1e1e32;}
+.status-Applied{color:var(--indigo-light);}
+.status-Reviewed{color:var(--amber);}
+.status-Shortlisted{color:var(--teal);}
+.status-Hired{color:var(--green);}
+.status-Rejected{color:var(--red);}
+/* Forms */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.field{margin-bottom:0;}
+.field.full{grid-column:1/-1;}
+label{display:block;font-size:0.75rem;font-weight:600;color:var(--muted);margin-bottom:5px;letter-spacing:.5px;text-transform:uppercase;}
+input,select,textarea{width:100%;padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-family:'Inter',sans-serif;font-size:0.88rem;outline:none;transition:border-color .2s;}
+input:focus,select:focus,textarea:focus{border-color:var(--indigo-light);}
+input::placeholder,textarea::placeholder{color:rgba(148,163,184,0.4);}
+select option{background:#1e1e32;}
+textarea{resize:vertical;min-height:100px;}
+.form-actions{display:flex;gap:12px;margin-top:20px;}
+.btn-primary{padding:10px 22px;background:linear-gradient(135deg,var(--indigo),var(--indigo-light));color:#fff;border:none;border-radius:10px;font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;cursor:pointer;transition:all .2s;}
+.btn-primary:hover{box-shadow:0 4px 14px rgba(99,102,241,0.4);}
+.btn-secondary{padding:10px 22px;background:transparent;color:var(--muted);border:1px solid var(--border2);border-radius:10px;font-family:'Inter',sans-serif;font-size:0.88rem;cursor:pointer;}
+.btn-secondary:hover{color:var(--text);}
+.skills-input-area{display:flex;flex-wrap:wrap;gap:6px;padding:10px;background:rgba(255,255,255,0.04);border:1px solid var(--border2);border-radius:9px;min-height:48px;cursor:text;}
+.skills-input-area:focus-within{border-color:var(--indigo-light);}
+.skill-chip{display:flex;align-items:center;gap:5px;background:var(--indigo-dim);border:1px solid rgba(99,102,241,0.25);color:var(--indigo-light);font-size:0.78rem;padding:3px 8px;border-radius:6px;}
+.skill-chip button{background:none;border:none;color:inherit;cursor:pointer;font-size:0.9rem;line-height:1;padding:0 2px;}
+.skill-input{border:none;background:transparent;color:var(--text);font-size:0.85rem;outline:none;min-width:120px;padding:2px 4px;}
+.skill-input::placeholder{color:rgba(148,163,184,0.35);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;place-items:center;backdrop-filter:blur(4px);}
+.modal-overlay.open{display:grid;}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:20px;width:92%;max-width:820px;max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;}
+.modal-header{padding:22px 28px 0;display:flex;justify-content:space-between;align-items:flex-start;flex-shrink:0;}
+.modal-header h2{font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:800;}
+.modal-header-meta{font-size:0.76rem;color:var(--muted);margin-top:3px;}
+.modal-close{background:none;border:none;color:var(--muted);font-size:1.4rem;cursor:pointer;line-height:1;}
+.modal-close:hover{color:var(--text);}
+/* Modal Tabs */
+.modal-tabs{display:flex;gap:4px;padding:16px 28px 0;border-bottom:1px solid var(--border);flex-shrink:0;}
+.modal-tab{padding:8px 16px;border-radius:8px 8px 0 0;border:none;background:transparent;color:var(--muted);font-family:'Inter',sans-serif;font-size:0.83rem;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:-1px;border-bottom:2px solid transparent;}
+.modal-tab:hover{color:var(--text);}
+.modal-tab.active{color:var(--indigo-light);border-bottom-color:var(--indigo-light);font-weight:600;}
+.modal-body{padding:22px 28px;flex:1;}
+.modal-footer{padding:0 28px 22px;display:flex;gap:10px;justify-content:flex-end;flex-shrink:0;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+/* Resume Viewer */
+.resume-upload-zone{border:2px dashed var(--border2);border-radius:14px;padding:48px 24px;text-align:center;cursor:pointer;transition:all .2s;background:rgba(255,255,255,0.02);}
+.resume-upload-zone:hover,.resume-upload-zone.drag-over{border-color:var(--indigo-light);background:var(--indigo-dim);}
+.resume-upload-icon{font-size:2.4rem;margin-bottom:12px;}
+.resume-upload-zone h3{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;margin-bottom:6px;}
+.resume-upload-zone p{font-size:0.78rem;color:var(--muted);}
+.resume-viewer-wrap{border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.resume-toolbar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.resume-filename{font-size:0.8rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+.resume-filename-icon{width:22px;height:22px;background:rgba(239,68,68,0.15);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:800;color:#ef4444;}
+.resume-actions{display:flex;gap:6px;}
+.resume-btn{padding:5px 11px;border-radius:7px;font-size:0.76rem;cursor:pointer;border:1px solid var(--border2);background:var(--surface3);color:var(--text);transition:all .15s;}
+.resume-btn:hover{border-color:var(--indigo-light);color:var(--indigo-light);}
+.resume-btn.danger{color:rgba(239,68,68,0.7);border-color:rgba(239,68,68,0.2);}
+.resume-btn.danger:hover{color:var(--red);border-color:var(--red);}
+.resume-frame-wrap{height:460px;}
+.resume-frame-wrap iframe{width:100%;height:100%;border:none;background:#fff;}
+.no-resume{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 24px;text-align:center;gap:10px;}
+.no-resume-icon{font-size:2.5rem;}
+.no-resume p{font-size:0.84rem;color:var(--muted);}
+/* Scheduler */
+.scheduler-split{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+.sched-label{font-size:0.7rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;}
+.cal-wrap{background:var(--surface2);border:1px solid var(--border);border-radius:12px;overflow:hidden;}
+.cal-header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--border);}
+.cal-month{font-family:'Syne',sans-serif;font-size:0.9rem;font-weight:700;}
+.cal-nav{background:none;border:none;color:var(--muted);font-size:1.1rem;cursor:pointer;padding:2px 8px;border-radius:6px;transition:all .15s;}
+.cal-nav:hover{background:var(--surface3);color:var(--text);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-dow{text-align:center;font-size:0.65rem;font-weight:700;color:var(--muted);padding:8px 0;letter-spacing:.5px;}
+.cal-day{text-align:center;padding:7px 2px;font-size:0.79rem;cursor:pointer;border-radius:7px;margin:1px;transition:all .15s;color:var(--muted);}
+.cal-day:hover:not(.empty):not(.past){background:var(--surface3);color:var(--text);}
+.cal-day.today{color:var(--indigo-light);font-weight:700;}
+.cal-day.selected{background:var(--indigo);color:#fff;font-weight:700;}
+.cal-day.past{opacity:0.3;cursor:default;}
+.cal-day.empty{cursor:default;}
+.time-slots{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px;}
+.time-slot{padding:7px;border-radius:8px;border:1px solid var(--border2);background:var(--surface3);font-size:0.76rem;cursor:pointer;text-align:center;color:var(--muted);transition:all .15s;}
+.time-slot:hover{border-color:var(--indigo-light);color:var(--text);}
+.time-slot.selected{background:var(--indigo-dim);border-color:var(--indigo-light);color:var(--indigo-light);font-weight:600;}
+.sched-form{display:grid;gap:12px;}
+.sched-form .field{margin:0;}
+.datetime-badge{background:var(--indigo-dim);border:1px solid rgba(99,102,241,0.3);border-radius:8px;padding:8px 12px;font-size:0.8rem;color:var(--indigo-light);font-weight:600;margin-bottom:4px;display:none;}
+.datetime-badge.visible{display:block;}
+.interview-list{display:grid;gap:8px;margin-top:16px;}
+.interview-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;display:flex;align-items:flex-start;gap:12px;}
+.interview-dot{width:9px;height:9px;border-radius:50%;background:var(--teal);flex-shrink:0;margin-top:4px;}
+.interview-info{flex:1;min-width:0;}
+.interview-title{font-size:0.85rem;font-weight:600;}
+.interview-meta{font-size:0.74rem;color:var(--muted);margin-top:2px;}
+.interview-del{background:none;border:none;color:rgba(239,68,68,0.4);cursor:pointer;font-size:1rem;transition:color .15s;padding:0 2px;}
+.interview-del:hover{color:var(--red);}
+.toast{position:fixed;bottom:24px;right:24px;padding:12px 20px;border-radius:12px;font-size:0.88rem;font-weight:600;z-index:999;transform:translateY(80px);opacity:0;transition:all .3s;pointer-events:none;}
+.toast.show{transform:none;opacity:1;}
+.toast.success{background:#065f46;color:#a7f3d0;border:1px solid #059669;}
+.toast.error{background:#7f1d1d;color:#fca5a5;border:1px solid #dc2626;}
+.empty{text-align:center;padding:50px 20px;}
+.empty-icon{font-size:3rem;margin-bottom:12px;}
+.empty h3{font-family:'Syne',sans-serif;font-size:1.1rem;margin-bottom:6px;}
+.empty p{color:var(--muted);font-size:0.88rem;}
+.pic-wrapper{display:flex;align-items:center;gap:18px;margin-bottom:24px;}
+.pic-large{width:72px;height:72px;border-radius:14px;background:linear-gradient(135deg,var(--teal),var(--indigo-light));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.3rem;overflow:hidden;position:relative;flex-shrink:0;}
+.pic-large img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:14px;}
+.pic-upload-btn{padding:7px 14px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);border-radius:8px;font-size:0.8rem;cursor:pointer;transition:all .2s;display:inline-block;}
+.pic-upload-btn:hover{border-color:var(--indigo-light);}
+.verified-banner{background:rgba(29,161,242,0.12);border:1px solid rgba(29,161,242,0.3);border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:0.85rem;color:#7dd3fc;}
+@media(max-width:768px){aside{display:none;}.stats{grid-template-columns:1fr 1fr;}.form-grid{grid-template-columns:1fr;}}
+</style>
 </head>
-<body style="margin: 0; padding: 0; background: #240454; display: flex; align-items: center; justify-content: center; height: 100vh; font-family: Poppins, sans-serif; color: #e6eef8;">
-    <div style="text-align: center;">
-        <h1>Redirecting to ATS Dashboard...</h1>
-        <p>If you are not redirected automatically, <a href="ats-dashboard.html" style="color: #00d4ff; text-decoration: none;">click here</a></p>
+<body>
+
+<aside>
+  <div class="brand">
+    <div class="brand-logo">InternSkill</div>
+    <div class="brand-sub">Company Portal</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Overview</div>
+    <button class="nav-item active" data-section="dashboard" onclick="showSection('dashboard',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      Dashboard
+    </button>
+    <div class="nav-section">Jobs</div>
+    <button class="nav-item" data-section="post" onclick="showSection('post',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+      Post Job / Internship
+    </button>
+    <button class="nav-item" data-section="listings" onclick="showSection('listings',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+      My Listings
+    </button>
+    <div class="nav-section">Talent</div>
+    <button class="nav-item" data-section="applicants" onclick="showSection('applicants',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+      All Applicants
+    </button>
+    <div class="nav-section">Company</div>
+    <button class="nav-item" data-section="profile" onclick="showSection('profile',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+      Company Profile
+    </button>
+    <button class="nav-item logout" onclick="doLogout()">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+      Logout
+    </button>
+  </nav>
+  <footer>© 2026 InternSkill</footer>
+</aside>
+
+<main>
+  <div class="topbar">
+    <div>
+      <div class="page-title" id="pageTitle">Dashboard</div>
+      <div class="page-sub" id="pageSub">Manage your hiring</div>
     </div>
-    <script>
-        // Auto-redirect to ATS dashboard
-        window.location.href = 'ats-dashboard.html';
+    <div class="user-pill" onclick="showSection('profile',null)">
+      <div class="av" id="topAvatar">?</div>
+      <span style="font-size:0.82rem;font-weight:600" id="topName">Company</span>
+    </div>
+  </div>
 
-        
-        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    </style>
-</head>
-<body class="bg-slate-50 text-slate-800 font-sans h-screen flex overflow-hidden">
+  <div class="content">
 
-    <aside class="w-72 bg-dark-900 text-white flex flex-col shadow-2xl z-20 hidden md:flex">
-        <div class="h-24 flex items-center px-8 border-b border-slate-800">
-            <div class="w-10 h-10 bg-gradient-to-br from-brand-400 to-brand-600 rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-brand-500/30">
-                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-            </div>
-            <div>
-                <span class="text-xl font-bold tracking-tight block leading-none">TechNova</span>
-                <span class="text-xs text-slate-400 tracking-widest uppercase font-semibold">Enterprise</span>
-            </div>
+    <!-- DASHBOARD -->
+    <div id="sec-dashboard" class="section active">
+      <div class="stats">
+        <div class="stat-card indigo"><div class="stat-val" id="statJobs">0</div><div class="stat-label">Active Listings</div></div>
+        <div class="stat-card teal"><div class="stat-val" id="statApps">0</div><div class="stat-label">Total Applicants</div></div>
+        <div class="stat-card amber"><div class="stat-val" id="statShortlisted">0</div><div class="stat-label">Shortlisted</div></div>
+        <div class="stat-card green"><div class="stat-val" id="statHired">0</div><div class="stat-label">Hired</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+        <div class="card">
+          <div class="card-title">Recent Listings <a href="javascript:void(0)" onclick="showSection('listings',null)" style="font-size:0.8rem;color:var(--indigo-light);text-decoration:none;font-family:'Inter',sans-serif;font-weight:500;">View all →</a></div>
+          <div id="recentListings"></div>
         </div>
-
-        <nav class="flex-1 px-4 py-8 space-y-2 overflow-y-auto">
-            <p class="px-4 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Main Menu</p>
-            
-            <button onclick="nav('dashboard', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl bg-brand-600 text-white shadow-lg shadow-brand-900/50 transition-all group">
-                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
-                Dashboard Overview
-            </button>
-            
-            <button onclick="nav('applicants', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
-                <div class="relative mr-3">
-                    <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                    <span class="absolute -top-1 -right-1 h-2 w-2 bg-red-500 rounded-full animate-pulse"></span>
-                </div>
-                Applicants (ATS)
-            </button>
-            
-            <p class="px-4 text-xs font-bold text-slate-500 uppercase tracking-wider mb-2 mt-8">Recruitment</p>
-
-            <button onclick="nav('jobs', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
-                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                Post New Job
-            </button>
-            
-            <button onclick="nav('mails', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
-                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                Mail History
-            </button>
-            
-            <button onclick="nav('profile', this)" class="nav-item w-full flex items-center px-4 py-4 text-sm font-medium rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
-                <svg class="w-5 h-5 mr-3 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
-                Company Profile
-            </button>
-        </nav>
-
-        <div class="p-6 border-t border-slate-800 text-xs text-slate-500 text-center">
-            &copy; 2026 TechNova Inc. <br> v2.5.0 (Enterprise)
+        <div class="card">
+          <div class="card-title">Recent Applicants <a href="javascript:void(0)" onclick="showSection('applicants',null)" style="font-size:0.8rem;color:var(--indigo-light);text-decoration:none;font-family:'Inter',sans-serif;font-weight:500;">View all →</a></div>
+          <div id="recentApplicants"></div>
         </div>
-    </aside>
-
-    <main class="flex-1 flex flex-col h-screen overflow-hidden bg-slate-50 relative">
-        
-        <header class="h-20 bg-white border-b border-slate-200 flex items-center justify-between px-8 z-10 shadow-sm">
-            
-            <div>
-                <h1 id="page-title" class="text-2xl font-bold text-slate-800 tracking-tight">Dashboard Overview</h1>
-                <p class="text-xs text-slate-400 mt-0.5">Manage your hiring pipeline efficiently</p>
-            </div>
-
-            <div class="flex items-center gap-6">
-                <button class="relative p-2 text-slate-400 hover:text-brand-600 transition-colors">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                    <span class="absolute top-1 right-1 h-2 w-2 bg-red-500 rounded-full border border-white"></span>
-                </button>
-
-                <div class="flex items-center gap-3 pl-6 border-l border-slate-200 cursor-pointer hover:bg-slate-50 p-2 rounded-lg transition-colors">
-                    <div class="text-right hidden md:block">
-                        <p class="text-sm font-bold text-slate-800">Ashish Sarkate</p>
-                        <p class="text-xs text-brand-600 font-semibold uppercase tracking-wide">Senior HR Manager</p>
-                    </div>
-                    <div class="relative">
-                        <div class="w-10 h-10 rounded-full bg-slate-800 text-white flex items-center justify-center font-bold border-2 border-brand-500 shadow-sm">AS</div>
-                        <span class="absolute bottom-0 right-0 block h-3 w-3 rounded-full bg-green-500 ring-2 ring-white"></span>
-                    </div>
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
-                </div>
-            </div>
-        </header>
-
-        <div class="flex-1 overflow-y-auto p-6 md:p-10 scroll-smooth">
-            
-            <div id="dashboard" class="section fade-in block">
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
-                        <div class="p-4 rounded-xl bg-blue-50 text-blue-600 mr-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Total Applicants</p>
-                            <p class="text-3xl font-extrabold text-slate-800">124</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
-                        <div class="p-4 rounded-xl bg-purple-50 text-purple-600 mr-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Pending Review</p>
-                            <p class="text-3xl font-extrabold text-slate-800">38</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
-                        <div class="p-4 rounded-xl bg-green-50 text-green-600 mr-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Hired Candidates</p>
-                            <p class="text-3xl font-extrabold text-slate-800">8</p>
-                        </div>
-                    </div>
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center hover:shadow-md transition-shadow">
-                        <div class="p-4 rounded-xl bg-orange-50 text-orange-600 mr-4">
-                            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                        </div>
-                        <div>
-                            <p class="text-sm text-slate-500 font-bold uppercase tracking-wide">Active Jobs</p>
-                            <p id="activeJobsStat" class="text-3xl font-extrabold text-slate-800">2</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
-                    <h3 class="text-lg font-bold text-slate-800 mb-6 flex items-center">
-                        <span class="w-2 h-6 bg-brand-500 rounded mr-3"></span>
-                        Recent Recruitment Activity
-                    </h3>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="text-xs font-semibold tracking-wide text-slate-500 uppercase border-b border-slate-200 bg-slate-50">
-                                    <th class="px-4 py-3">Candidate</th>
-                                    <th class="px-4 py-3">Role</th>
-                                    <th class="px-4 py-3">Status</th>
-                                    <th class="px-4 py-3">Date</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-100 text-sm">
-                                <tr class="hover:bg-slate-50">
-                                    <td class="px-4 py-3 font-medium text-slate-700">John Doe</td>
-                                    <td class="px-4 py-3">Frontend Dev</td>
-                                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-bold text-yellow-700 bg-yellow-100 rounded-full">Pending</span></td>
-                                    <td class="px-4 py-3 text-slate-500">2 mins ago</td>
-                                </tr>
-                                <tr class="hover:bg-slate-50">
-                                    <td class="px-4 py-3 font-medium text-slate-700">Sarah Smith</td>
-                                    <td class="px-4 py-3">Java Backend</td>
-                                    <td class="px-4 py-3"><span class="px-2 py-1 text-xs font-bold text-red-700 bg-red-100 rounded-full">Rejected</span></td>
-                                    <td class="px-4 py-3 text-slate-500">1 hour ago</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-
-            <div id="applicants" class="section hidden fade-in">
-                <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-                    
-                    <div id="app-1" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
-                        <div class="h-2 bg-brand-500 w-full"></div> <div class="p-6">
-                            <div class="flex justify-between items-start mb-6">
-                                <div class="flex items-center">
-                                    <div class="h-14 w-14 rounded-full bg-slate-100 flex items-center justify-center text-xl font-bold text-slate-600 mr-4 border-2 border-white shadow-md">SK</div>
-                                    <div>
-                                        <h3 class="text-lg font-bold text-slate-800 group-hover:text-brand-600 transition-colors">Swaraj Koyande</h3>
-                                        <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">Java Backend</p>
-                                    </div>
-                                </div>
-                                <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-xs font-bold border border-slate-200">New</span>
-                            </div>
-
-                            <div class="mb-6 space-y-3">
-                                <div class="flex items-center text-xs text-slate-500">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                    Skills: Java, Spring Boot, AWS
-                                </div>
-                                <div class="flex items-center text-xs text-slate-500">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                    Applied: Feb 10, 2026
-                                </div>
-                            </div>
-
-                            <button onclick="viewResume(1)" class="w-full mb-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                Review Resume
-                            </button>
-
-                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                <button class="btn-analyze w-full bg-slate-900 text-white py-3 rounded-lg text-sm font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2" onclick="analyze(1)">
-                                    <svg class="w-5 h-5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                    Run AI Analysis
-                                </button>
-
-                                <div id="res-1" class="hidden mt-4">
-                                    <div class="flex justify-between items-end mb-2">
-                                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Match Score</span>
-                                        <span id="score-text-1" class="text-2xl font-black text-slate-800">0%</span>
-                                    </div>
-                                    <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden mb-4 shadow-inner">
-                                        <div id="fill-1" class="h-full bg-green-500 w-0 transition-all duration-1000 ease-out"></div>
-                                    </div>
-                                    
-                                    <div class="flex gap-3">
-                                        <button onclick="decide(1, 'Rejected', 'Swaraj Koyande')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-red-600 hover:bg-red-50 border border-red-200 transition-colors">Reject</button>
-                                        <button onclick="decide(1, 'Approved', 'Swaraj Koyande')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-colors">Approve</button>
-                                    </div>
-                                </div>
-                                <div id="status-1" class="hidden mt-4 text-center text-sm font-bold p-3 rounded-lg border"></div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div id="app-2" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hover:shadow-xl transition-all duration-300 group">
-                        <div class="h-2 bg-purple-500 w-full"></div>
-                        <div class="p-6">
-                            <div class="flex justify-between items-start mb-6">
-                                <div class="flex items-center">
-                                    <div class="h-14 w-14 rounded-full bg-slate-100 flex items-center justify-center text-xl font-bold text-slate-600 mr-4 border-2 border-white shadow-md">KB</div>
-                                    <div>
-                                        <h3 class="text-lg font-bold text-slate-800 group-hover:text-purple-600 transition-colors">Karan Bhoir</h3>
-                                        <p class="text-xs text-slate-500 font-medium uppercase tracking-wide">UX Designer</p>
-                                    </div>
-                                </div>
-                                <span class="bg-slate-100 text-slate-600 px-3 py-1 rounded-lg text-xs font-bold border border-slate-200">New</span>
-                            </div>
-
-                            <div class="mb-6 space-y-3">
-                                <div class="flex items-center text-xs text-slate-500">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                    Skills: Figma, CSS, Photoshop
-                                </div>
-                                <div class="flex items-center text-xs text-slate-500">
-                                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                                    Applied: Feb 11, 2026
-                                </div>
-                            </div>
-
-                            <button onclick="viewResume(2)" class="w-full mb-4 py-2.5 rounded-xl border border-slate-200 text-slate-600 font-semibold text-sm hover:bg-slate-50 transition-colors flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
-                                Review Resume
-                            </button>
-
-                            <div class="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                                <button class="btn-analyze w-full bg-slate-900 text-white py-3 rounded-lg text-sm font-bold hover:bg-slate-800 transition shadow-lg shadow-slate-900/20 flex items-center justify-center gap-2" onclick="analyze(2)">
-                                    <svg class="w-5 h-5 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
-                                    Run AI Analysis
-                                </button>
-
-                                <div id="res-2" class="hidden mt-4">
-                                    <div class="flex justify-between items-end mb-2">
-                                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">AI Match Score</span>
-                                        <span id="score-text-2" class="text-2xl font-black text-slate-800">0%</span>
-                                    </div>
-                                    <div class="h-3 w-full bg-slate-200 rounded-full overflow-hidden mb-4 shadow-inner">
-                                        <div id="fill-2" class="h-full bg-red-500 w-0 transition-all duration-1000 ease-out"></div>
-                                    </div>
-                                    
-                                    <div class="flex gap-3">
-                                        <button onclick="decide(2, 'Rejected', 'Karan Bhoir')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-white text-red-600 hover:bg-red-50 border border-red-200 transition-colors">Reject</button>
-                                        <button onclick="decide(2, 'Approved', 'Karan Bhoir')" class="flex-1 py-2.5 rounded-lg text-sm font-bold bg-brand-600 text-white hover:bg-brand-700 shadow-md shadow-brand-600/30 transition-colors">Approve</button>
-                                    </div>
-                                </div>
-                                <div id="status-2" class="hidden mt-4 text-center text-sm font-bold p-3 rounded-lg border"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="jobs" class="section hidden fade-in">
-                <div class="w-full bg-white p-10 rounded-3xl shadow-lg border border-slate-100 relative overflow-hidden">
-                    <div class="absolute top-0 right-0 p-10 opacity-5">
-                        <svg class="w-64 h-64" fill="currentColor" viewBox="0 0 24 24"><path d="M20 6h-4V4c0-1.11-.89-2-2-2h-4c-1.11 0-2 .89-2 2v2H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-6 0h-4V4h4v2z"/></svg>
-                    </div>
-                    
-                    <h2 class="text-3xl font-extrabold text-slate-800 mb-2 relative z-10">Create Job Opening</h2>
-                    <p class="text-slate-500 text-base mb-10 relative z-10">Configure your job posting and set the AI screening parameters.</p>
-                    
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 relative z-10">
-                        <div class="space-y-6">
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Job Title</label>
-                                <input type="text" id="jobTitle" placeholder="e.g. Senior Full Stack Engineer" class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition font-medium text-lg shadow-sm">
-                            </div>
-                            
-                            <div class="grid grid-cols-2 gap-6">
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">Employment Type</label>
-                                    <select class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition bg-white">
-                                        <option>Full Time</option>
-                                        <option>Internship</option>
-                                        <option>Contract</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">Location</label>
-                                    <select class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition bg-white">
-                                        <option>Remote</option>
-                                        <option>On-Site (Mumbai)</option>
-                                        <option>Hybrid</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Estimated Salary Range</label>
-                                <div class="flex items-center gap-4">
-                                    <input type="text" placeholder="Min" class="w-full px-5 py-4 rounded-xl border border-slate-200 outline-none">
-                                    <span class="text-slate-400 font-bold">-</span>
-                                    <input type="text" placeholder="Max" class="w-full px-5 py-4 rounded-xl border border-slate-200 outline-none">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="space-y-6">
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Required Skills (AI Tags)</label>
-                                <div class="relative">
-                                    <input type="text" id="jobSkills" placeholder="React, Java, AWS, Python..." class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition font-medium text-lg shadow-sm pl-12">
-                                    <svg class="w-6 h-6 text-slate-400 absolute left-4 top-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 20l4-16m2 16l4-16M6 9h14M4 15h14"></path></svg>
-                                </div>
-                                <p class="text-xs text-brand-600 mt-2 font-medium">✨ These tags will be used by the Applicant Tracking System to score resumes.</p>
-                            </div>
-                            
-                            <div>
-                                <label class="block text-sm font-bold text-slate-700 mb-2">Job Description</label>
-                                <textarea rows="5" class="w-full px-5 py-4 rounded-xl border border-slate-200 focus:border-brand-500 focus:ring-4 focus:ring-brand-50 outline-none transition resize-none" placeholder="Describe the role responsibilities..."></textarea>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="mt-10 pt-8 border-t border-slate-100 flex justify-end gap-4 relative z-10">
-                        <button class="px-8 py-3 rounded-xl font-bold text-slate-500 hover:bg-slate-50 transition">Save Draft</button>
-                        <button onclick="postJob()" class="bg-slate-900 text-white px-10 py-3 rounded-xl font-bold shadow-xl shadow-slate-900/20 hover:bg-slate-800 hover:scale-105 transition transform">🚀 Publish Job Opening</button>
-                    </div>
-                </div>
-                
-                <div class="mt-8">
-                    <h3 class="text-lg font-bold text-slate-800 mb-4">Active Listings</h3>
-                    <div id="postedJobsList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-                    <p id="noJobsMessage" class="text-slate-400 italic">No jobs posted yet.</p>
-                </div>
-            </div>
-
-            <div id="mails" class="section hidden fade-in">
-                <div class="w-full bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
-                    <div class="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                        <div>
-                            <h2 class="text-2xl font-extrabold text-slate-800">Communication Log</h2>
-                            <p class="text-slate-500 text-sm mt-1">Audit trail of automated emails sent to applicants.</p>
-                        </div>
-                        <button class="px-5 py-2 bg-white border border-slate-200 rounded-lg text-sm font-bold text-slate-600 shadow-sm hover:bg-slate-50">Export Logs</button>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left">
-                            <thead class="bg-slate-50 text-xs uppercase text-slate-500 font-bold border-b border-slate-100">
-                                <tr>
-                                    <th class="px-8 py-4">Status</th>
-                                    <th class="px-8 py-4">Recipient</th>
-                                    <th class="px-8 py-4">Subject</th>
-                                    <th class="px-8 py-4">Date Sent</th>
-                                    <th class="px-8 py-4">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="mailTableBody" class="divide-y divide-slate-100 text-sm">
-                                </tbody>
-                        </table>
-                        <div id="emptyMailState" class="p-12 text-center text-slate-400 italic">
-                            No emails sent yet. Approve or reject candidates to generate logs.
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div id="profile" class="section hidden fade-in">
-                <div class="w-full bg-white rounded-3xl shadow-lg border border-slate-100 overflow-hidden">
-                    <div class="h-48 bg-gradient-to-r from-slate-800 to-slate-900 relative">
-                        <div class="absolute bottom-4 right-6 text-white text-xs opacity-50">Recommended Size: 1600x400px</div>
-                    </div>
-
-                    <div class="px-10 pb-10 relative">
-                        <div class="w-32 h-32 bg-white rounded-2xl border-4 border-white shadow-xl -mt-16 flex items-center justify-center relative cursor-pointer group mb-6">
-                            <span class="text-3xl font-black text-slate-800">TN</span>
-                            <div class="absolute inset-0 bg-black/50 rounded-xl hidden group-hover:flex items-center justify-center text-white text-xs font-bold transition">Change Logo</div>
-                        </div>
-
-                        <h2 class="text-3xl font-extrabold text-slate-800 mb-8">Company Settings</h2>
-
-                        <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
-                            <div class="space-y-6">
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">Company Name</label>
-                                    <input type="text" value="TechNova Solutions" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 font-medium">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">Industry / Sector</label>
-                                    <input type="text" value="SaaS / Software Development" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50">
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">Website URL</label>
-                                    <input type="text" value="https://technova.inc" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 text-brand-600">
-                                </div>
-                            </div>
-
-                            <div class="space-y-6">
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">About Us (Public)</label>
-                                    <textarea rows="6" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50 resize-none leading-relaxed">TechNova is a leading innovator in cloud solutions. We believe in empowering the next generation of engineers through rigorous training and real-world project experience.</textarea>
-                                </div>
-                                <div>
-                                    <label class="block text-sm font-bold text-slate-700 mb-2">Headquarters Address</label>
-                                    <input type="text" value="1204 Tech Park, Navi Mumbai, India" class="w-full px-5 py-4 rounded-xl border border-slate-200 bg-slate-50">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-10 pt-8 border-t border-slate-100 flex justify-end">
-                            <button class="bg-brand-600 text-white px-10 py-3 rounded-xl font-bold shadow-lg shadow-brand-600/30 hover:bg-brand-700 transition">Save Profile Changes</button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-    </main>
-
-    <div id="resumeModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-sm z-50 hidden flex items-center justify-center fade-in">
-        <div class="bg-white w-full max-w-2xl h-[85vh] rounded-2xl shadow-2xl flex flex-col relative overflow-hidden transform scale-100 transition-transform">
-            <div class="bg-slate-50 px-8 py-5 flex justify-between items-center border-b border-slate-200">
-                <h3 class="font-bold text-slate-700">Resume Preview</h3>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-3xl leading-none">&times;</button>
-            </div>
-            <div class="flex-1 overflow-y-auto p-12 bg-slate-100">
-                <div id="resumeContent" class="bg-white shadow-xl p-10 min-h-full border border-slate-200 text-sm leading-relaxed text-slate-700 rounded-sm"></div>
-            </div>
-            <div class="px-8 py-5 border-t border-slate-200 bg-white flex justify-end gap-3">
-                <button onclick="closeModal()" class="px-6 py-2.5 rounded-xl border border-slate-300 text-slate-600 font-bold hover:bg-slate-50">Close</button>
-                <button class="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold hover:bg-slate-800">Download PDF</button>
-            </div>
-        </div>
+      </div>
     </div>
 
-    <script>
-        // --- DATA ---
-        let jobs = JSON.parse(localStorage.getItem('jobs')) || [];
-        const applicants = [
-            { name: 'Swaraj Koyande', skills: ['Java', 'Spring Boot', 'AWS', 'MySQL'], role: 'Java Backend' },
-            { name: 'Karan Bhoir', skills: ['Figma', 'Photoshop', 'CSS'], role: 'UX Designer' }
-        ];
-        
-        // Dummy Mail Log
-        let mailLog = [];
+    <!-- POST JOB -->
+    <div id="sec-post" class="section">
+      <div class="card">
+        <div class="card-title">Post a New Job or Internship</div>
+        <div class="form-grid">
+          <div class="field full"><label>Job / Internship Title *</label><input type="text" id="jTitle" placeholder="e.g. Frontend Developer Intern"></div>
+          <div class="field">
+            <label>Type *</label>
+            <select id="jType">
+              <option>Full Time</option><option>Part Time</option>
+              <option>Internship</option><option>Remote</option><option>Contract</option>
+            </select>
+          </div>
+          <div class="field"><label>Location</label><input type="text" id="jLocation" placeholder="Mumbai, Delhi, Remote..."></div>
+          <div class="field"><label>Industry</label>
+            <select id="jIndustry">
+              <option value="">Select industry</option>
+              <option>Technology</option><option>Finance</option><option>Marketing</option>
+              <option>Healthcare</option><option>Education</option><option>Design</option>
+              <option>Sales</option><option>Operations</option><option>HR</option><option>Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Experience Required</label><input type="text" id="jExperience" placeholder="e.g. 0–1 years / Fresher"></div>
+          <div class="field"><label>Salary / Stipend Min (₹)</label><input type="number" id="jSalMin" placeholder="e.g. 15000"></div>
+          <div class="field"><label>Salary / Stipend Max (₹)</label><input type="number" id="jSalMax" placeholder="e.g. 40000"></div>
+          <div class="field"><label>No. of Openings</label><input type="number" id="jOpenings" value="1" min="1"></div>
+          <div class="field"><label>Application Deadline</label><input type="date" id="jDeadline"></div>
+          <div class="field full"><label>Job Description</label><textarea id="jDesc" placeholder="Describe the role, responsibilities, what the candidate will learn..."></textarea></div>
+          <div class="field full"><label>Required Skills</label>
+            <div class="skills-input-area" id="jobSkillsArea" onclick="document.getElementById('jobSkillInput').focus()">
+              <input class="skill-input" id="jobSkillInput" placeholder="Type skill and press Enter (e.g. React, Python...)" onkeydown="handleJobSkillInput(event)">
+            </div>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" onclick="postJob()">Post Job</button>
+          <button class="btn-secondary" onclick="resetJobForm()">Reset</button>
+        </div>
+      </div>
+    </div>
 
-        // --- NAVIGATION ---
-        function nav(sectionId, btn) {
-            document.querySelectorAll('.nav-item').forEach(el => {
-                el.classList.remove('bg-brand-600', 'text-white', 'shadow-lg');
-                el.classList.add('text-slate-400', 'hover:bg-slate-800');
-            });
-            btn.classList.remove('text-slate-400', 'hover:bg-slate-800');
-            btn.classList.add('bg-brand-600', 'text-white', 'shadow-lg');
+    <!-- LISTINGS -->
+    <div id="sec-listings" class="section">
+      <div class="card">
+        <div class="card-title">My Listings <button class="btn-add" onclick="showSection('post',document.querySelector('[data-section=post]'))">+ Post New</button></div>
+        <div id="listingsContent"></div>
+      </div>
+    </div>
 
-            document.querySelectorAll('.section').forEach(el => el.classList.add('hidden'));
-            document.getElementById(sectionId).classList.remove('hidden');
+    <!-- APPLICANTS -->
+    <div id="sec-applicants" class="section">
+      <div class="card">
+        <div class="card-title">All Applicants</div>
+        <div style="margin-bottom:16px;display:flex;gap:10px;">
+          <input style="flex:1;padding:9px 13px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:0.86rem;outline:none;" placeholder="Search by name, job..." id="appSearch" oninput="filterApplicants()">
+          <select style="padding:9px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:0.84rem;outline:none;cursor:pointer;" id="appStatusFilter" onchange="filterApplicants()">
+            <option value="">All Status</option>
+            <option>Applied</option><option>Reviewed</option><option>Shortlisted</option><option>Rejected</option><option>Hired</option>
+          </select>
+        </div>
+        <div id="applicantsContent"></div>
+      </div>
+    </div>
 
-            const titles = {
-                'dashboard': 'Dashboard Overview',
-                'applicants': 'Applicant Tracking System (ATS)',
-                'jobs': 'Job & Internship Management',
-                'mails': 'Sent Mail History',
-                'profile': 'Company Profile'
-            };
-            document.getElementById('page-title').innerText = titles[sectionId];
+    <!-- PROFILE -->
+    <div id="sec-profile" class="section">
+      <div class="card">
+        <div class="card-title">Company Profile</div>
+        <div id="verifiedBanner" style="display:none" class="verified-banner">
+          ✓ Verified Company — your listings show a verified badge to all candidates.
+        </div>
+        <div class="pic-wrapper">
+          <div class="pic-large" id="companyLogo">?</div>
+          <div>
+            <label class="pic-upload-btn" for="logoPicInput">🏢 Upload Logo</label>
+            <input type="file" id="logoPicInput" accept="image/*" style="display:none" onchange="handleLogoPic(this)">
+            <div style="font-size:0.76rem;color:var(--muted);margin-top:6px;">PNG, JPG up to 2MB</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field full"><label>Company Name</label><input type="text" id="cpName" placeholder="Tech Solutions Pvt Ltd"></div>
+          <div class="field"><label>HR / Contact Person</label><input type="text" id="cpContact" placeholder="Recruiter name"></div>
+          <div class="field"><label>Email (read only)</label><input type="email" id="cpEmail" readonly></div>
+          <div class="field"><label>Website</label><input type="url" id="cpWebsite" placeholder="https://yourcompany.com"></div>
+          <div class="field"><label>Location / City</label><input type="text" id="cpLocation" placeholder="Mumbai, Bangalore..."></div>
+          <div class="field full"><label>About Company</label><textarea id="cpAbout" placeholder="Tell candidates about your company, culture, mission..."></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn-primary" onclick="saveProfile()">Save Changes</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Change Password</div>
+        <div style="max-width:400px;display:grid;gap:14px;">
+          <div class="field"><label>Current Password</label><input type="password" id="curPass" placeholder="••••••••"></div>
+          <div class="field"><label>New Password</label><input type="password" id="newPass" placeholder="Min 6 characters"></div>
+          <div class="field"><label>Confirm New Password</label><input type="password" id="confPass" placeholder="Repeat"></div>
+          <button class="btn-primary" style="width:auto;align-self:start" onclick="changePassword()">Update Password</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Applicant Detail Modal -->
+<div class="modal-overlay" id="applicantModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 id="appModalName">Applicant</h2>
+        <div class="modal-header-meta" id="appModalMeta"></div>
+      </div>
+      <button class="modal-close" onclick="closeApplicantModal()">&#215;</button>
+    </div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" onclick="switchModalTab('overview',this)">&#128100; Overview</button>
+      <button class="modal-tab" onclick="switchModalTab('resume',this)">&#128196; Resume</button>
+      <button class="modal-tab" onclick="switchModalTab('schedule',this)">&#128197; Schedule Interview</button>
+    </div>
+    <div class="modal-body">
+      <div class="tab-pane active" id="tab-overview">
+        <div id="appModalBody"></div>
+      </div>
+      <div class="tab-pane" id="tab-resume">
+        <div id="resumeViewerContent"></div>
+      </div>
+      <div class="tab-pane" id="tab-schedule">
+        <div class="scheduler-split">
+          <div>
+            <div class="sched-label">Pick a Date</div>
+            <div class="cal-wrap">
+              <div class="cal-header">
+                <button class="cal-nav" onclick="calNav(-1)">&#8249;</button>
+                <div class="cal-month" id="calMonth"></div>
+                <button class="cal-nav" onclick="calNav(1)">&#8250;</button>
+              </div>
+              <div class="cal-grid" id="calGrid"></div>
+            </div>
+            <div style="margin-top:14px;">
+              <div class="sched-label">Pick a Time</div>
+              <div class="time-slots" id="timeSlots"></div>
+            </div>
+          </div>
+          <div>
+            <div class="sched-label">Interview Details</div>
+            <div class="datetime-badge" id="datetimeBadge"></div>
+            <div class="sched-form">
+              <div class="field">
+                <label>Interview Type</label>
+                <select id="schedType">
+                  <option value="Video Call">Video Call</option>
+                  <option value="Phone Call">Phone Call</option>
+                  <option value="In Person">In Person</option>
+                  <option value="Technical Round">Technical Round</option>
+                  <option value="HR Round">HR Round</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Duration</label>
+                <select id="schedDuration">
+                  <option value="30 min">30 minutes</option>
+                  <option value="45 min">45 minutes</option>
+                  <option value="1 hour" selected>1 hour</option>
+                  <option value="1.5 hours">1.5 hours</option>
+                  <option value="2 hours">2 hours</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Meeting Link / Location</label>
+                <input type="text" id="schedLink" placeholder="e.g. meet.google.com/abc or Office address">
+              </div>
+              <div class="field">
+                <label>Notes for Candidate</label>
+                <textarea id="schedNotes" style="min-height:70px" placeholder="Preparation tips, what to bring, etc."></textarea>
+              </div>
+              <button class="btn-primary" style="width:100%" onclick="scheduleInterview()">Schedule Interview</button>
+            </div>
+            <div id="interviewList"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeApplicantModal()">Close</button>
+    </div>
+  </div>
+</div>
+<!-- Resume is uploaded by the student on their dashboard -->
+
+<div class="toast" id="toast"></div>
+
+<script src="../api.js"></script>
+<script>
+let user = null;
+let myJobs = [];
+let allApplicants = [];
+let jobSkills = [];
+
+(async function init() {
+  if (!api.isLoggedIn()) { window.location.href = '../Login page/index.html'; return; }
+  user = api.getUser();
+  if (user?.role !== 'company') { window.location.href = '../Login page/index.html'; return; }
+  updateTopbar();
+  try {
+    const data = await api.get('/api/profile');
+    user = data.user; api.setUser(user);
+    updateTopbar();
+    fillProfileForm();
+  } catch(e){}
+  await Promise.all([loadMyJobs(), loadAllApplicants()]);
+  renderDashboard();
+})();
+
+function updateTopbar() {
+  if (!user) return;
+  const initials = (user.company_name||user.email||'C').slice(0,2).toUpperCase();
+  const av = document.getElementById('topAvatar');
+  av.innerHTML = user.pic ? `<img src="${user.pic}">` : initials;
+  document.getElementById('topName').textContent = user.company_name || user.email.split('@')[0];
+}
+
+const titles = { dashboard:'Dashboard', post:'Post a Job', listings:'My Listings', applicants:'All Applicants', profile:'Company Profile' };
+const subs   = { dashboard:'Manage your hiring', post:'Create a new job or internship listing', listings:'View and manage your postings', applicants:'Review and manage all applicants', profile:'Update your company information' };
+
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  if (el) el.classList.add('active');
+  else { const m=document.querySelector(`[data-section="${id}"]`); if(m) m.classList.add('active'); }
+  document.getElementById('pageTitle').textContent = titles[id]||id;
+  document.getElementById('pageSub').textContent = subs[id]||'';
+  if (id==='listings') renderListings();
+  if (id==='applicants') renderApplicants();
+}
+
+// JOBS
+async function loadMyJobs() {
+  try { const d=await api.get('/api/my-jobs'); myJobs=d.jobs||[]; } catch(e){ myJobs=[]; }
+}
+
+function renderDashboard() {
+  document.getElementById('statJobs').textContent = myJobs.filter(j=>j.is_active).length;
+  document.getElementById('statApps').textContent = allApplicants.length;
+  document.getElementById('statShortlisted').textContent = allApplicants.filter(a=>a.status==='Shortlisted').length;
+  document.getElementById('statHired').textContent = allApplicants.filter(a=>a.status==='Hired').length;
+
+  const lEl = document.getElementById('recentListings');
+  if (!myJobs.length) {
+    lEl.innerHTML=`<div class="empty"><div class="empty-icon">📋</div><h3>No listings yet</h3><p>Post your first job!</p></div>`;
+  } else {
+    lEl.innerHTML = myJobs.slice(0,4).map(j=>`
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:600;font-size:0.88rem">${j.title}</div>
+        <div style="font-size:0.76rem;color:var(--muted)">${j.type} · ${j.applicant_count||0} applicants</div></div>
+        <span class="badge-pill ${j.is_active?'badge-active':'badge-closed'}">${j.is_active?'Active':'Closed'}</span>
+      </div>`).join('');
+  }
+  const aEl = document.getElementById('recentApplicants');
+  const recent = allApplicants.slice(0,5);
+  if (!recent.length) {
+    aEl.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><h3>No applicants yet</h3></div>`;
+  } else {
+    aEl.innerHTML = recent.map(a=>`
+      <div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;">
+        <div><div style="font-weight:600;font-size:0.88rem">${a.student_name||a.student_email}</div>
+        <div style="font-size:0.76rem;color:var(--muted)">${a.job_title}</div></div>
+        <span style="font-size:0.75rem;font-weight:700;" class="status-${a.status}">${a.status}</span>
+      </div>`).join('');
+  }
+}
+
+function renderListings() {
+  const el = document.getElementById('listingsContent');
+  if (!myJobs.length) {
+    el.innerHTML=`<div class="empty"><div class="empty-icon">📝</div><h3>No listings yet</h3><p>Post your first job to start receiving applications!</p></div>`;
+    return;
+  }
+  el.innerHTML = myJobs.map(j=>`
+    <div class="job-listing">
+      <div style="flex:1;min-width:0;">
+        <div class="listing-title">${j.title} <span class="badge-pill ${j.type==='Internship'?'badge-intern':'badge-job'}">${j.type}</span></div>
+        <div class="listing-meta">${j.location||'No location'} · ${j.applicant_count||0} applicants · ${j.is_active?'Active':'Closed'}</div>
+      </div>
+      <div class="listing-actions">
+        <button class="action-btn view-btn" onclick="viewApplicantsForJob(${j.id})">View Applicants</button>
+        <button class="action-btn toggle-btn" onclick="toggleJobStatus(${j.id},${j.is_active})">${j.is_active?'Close':'Reopen'}</button>
+        <button class="action-btn del-btn" onclick="deleteJob(${j.id})">Delete</button>
+      </div>
+    </div>`).join('');
+}
+
+// POST JOB
+function handleJobSkillInput(e) {
+  if ((e.key==='Enter'||e.key===',') && e.target.value.trim()) {
+    e.preventDefault();
+    const v=e.target.value.trim().replace(/,$/,'');
+    if(v&&!jobSkills.includes(v)) { jobSkills.push(v); renderJobSkills(); }
+    document.getElementById('jobSkillInput').value='';
+  }
+  if(e.key==='Backspace'&&!e.target.value&&jobSkills.length){ jobSkills.pop(); renderJobSkills(); }
+}
+
+function renderJobSkills() {
+  const area=document.getElementById('jobSkillsArea');
+  const input=document.getElementById('jobSkillInput');
+  area.innerHTML='';
+  jobSkills.forEach(s=>{ const c=document.createElement('span'); c.className='skill-chip'; c.innerHTML=`${s}<button onclick="removeJobSkill('${s}')">×</button>`; area.appendChild(c); });
+  area.appendChild(input);
+}
+function removeJobSkill(s){jobSkills=jobSkills.filter(x=>x!==s);renderJobSkills();}
+
+async function postJob() {
+  const title=document.getElementById('jTitle').value.trim();
+  if(!title) return toast('Job title is required','error');
+  const body={
+    title,
+    type:document.getElementById('jType').value,
+    location:document.getElementById('jLocation').value.trim()||null,
+    industry:document.getElementById('jIndustry').value||null,
+    experience:document.getElementById('jExperience').value.trim()||null,
+    sal_min:document.getElementById('jSalMin').value||null,
+    sal_max:document.getElementById('jSalMax').value||null,
+    openings:parseInt(document.getElementById('jOpenings').value)||1,
+    deadline:document.getElementById('jDeadline').value||null,
+    description:document.getElementById('jDesc').value.trim()||null,
+    skills:[...jobSkills]
+  };
+  try {
+    await api.post('/api/jobs', body);
+    toast('Job posted successfully! 🎉','success');
+    resetJobForm();
+    await loadMyJobs();
+    renderDashboard();
+  } catch(e) { toast(e.message,'error'); }
+}
+
+function resetJobForm() {
+  ['jTitle','jLocation','jExperience','jSalMin','jSalMax','jDeadline','jDesc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('jOpenings').value='1';
+  document.getElementById('jType').value='Full Time';
+  document.getElementById('jIndustry').value='';
+  jobSkills=[]; renderJobSkills();
+}
+
+async function deleteJob(id) {
+  if(!confirm('Delete this job listing? All applications will be removed.')) return;
+  try {
+    await api.del('/api/jobs/'+id);
+    toast('Listing deleted','success');
+    await loadMyJobs();
+    renderListings();
+    renderDashboard();
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function toggleJobStatus(id, isActive) {
+  try {
+    const job = myJobs.find(j=>j.id===id);
+    if(!job) return;
+    await api.put('/api/jobs/'+id, { ...job, is_active: !isActive });
+    toast(isActive?'Listing closed':'Listing reopened','success');
+    await loadMyJobs();
+    renderListings();
+    renderDashboard();
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function viewApplicantsForJob(jobId) {
+  try {
+    const d = await api.get(`/api/jobs/${jobId}/applicants`);
+    const job = myJobs.find(j=>j.id===jobId);
+    showSection('applicants', document.querySelector('[data-section="applicants"]'));
+    // Filter to just this job
+    const el=document.getElementById('applicantsContent');
+    const applicants=d.applicants||[];
+    if(!applicants.length){
+      el.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><h3>No applicants for "${job?.title}"</h3></div>`;
+      return;
+    }
+    renderApplicantRows(applicants);
+  } catch(e){ toast(e.message,'error'); }
+}
+
+// APPLICANTS
+async function loadAllApplicants() {
+  try { const d=await api.get('/api/my-applicants'); allApplicants=d.applicants||[]; } catch(e){ allApplicants=[]; }
+}
+
+function renderApplicants() {
+  renderApplicantRows(allApplicants);
+}
+
+function renderApplicantRows(applicants) {
+  const el=document.getElementById('applicantsContent');
+  if(!applicants.length){
+    el.innerHTML=`<div class="empty"><div class="empty-icon">👥</div><h3>No applicants yet</h3><p>Applications will appear here when candidates apply.</p></div>`;
+    return;
+  }
+  el.innerHTML=applicants.map(a=>{
+    const initials=(a.student_name||a.student_email||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+    const skills=Array.isArray(a.skills)?a.skills:[];
+    const appliedDate=new Date(a.applied_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'});
+    const metaParts=[a.job_title, a.qualification, a.city].filter(Boolean);
+    const metaHTML=metaParts.map((p,i)=>`<span>${p}</span>${i<metaParts.length-1?'<span class="app-meta-dot"></span>':''}`).join('');
+    return `<div class="applicant-row" id="ar-${a.id}">
+      <div class="app-avatar">${a.pic?`<img src="${a.pic}">`:`${initials}`}</div>
+      <div class="app-info">
+        <div class="app-name">${a.student_name||a.student_email}</div>
+        <div class="app-meta">${metaHTML}</div>
+        ${skills.length?`<div class="app-skills">${skills.slice(0,4).map(s=>`<span class="app-skill-tag">${s}</span>`).join('')}</div>`:''}
+      </div>
+      <div class="app-date">${appliedDate}</div>
+      <select class="status-select status-${a.status}" onchange="updateStatus(${a.id},this)">
+        <option ${a.status==='Applied'?'selected':''}>Applied</option>
+        <option ${a.status==='Reviewed'?'selected':''}>Reviewed</option>
+        <option ${a.status==='Shortlisted'?'selected':''}>Shortlisted</option>
+        <option ${a.status==='Rejected'?'selected':''}>Rejected</option>
+        <option ${a.status==='Hired'?'selected':''}>Hired</option>
+      </select>
+      <button class="action-btn view-btn" onclick="showApplicantDetail(${a.id})">View</button>
+    </div>`;
+  }).join('');
+}
+
+function filterApplicants() {
+  const q=document.getElementById('appSearch').value.toLowerCase();
+  const s=document.getElementById('appStatusFilter').value;
+  document.querySelectorAll('.applicant-row').forEach(row=>{
+    const name=(row.querySelector('.app-name')?.textContent||'').toLowerCase();
+    const meta=(row.querySelector('.app-meta')?.textContent||'').toLowerCase();
+    const sel=row.querySelector('.status-select');
+    const status=sel?sel.value:'';
+    const mQ=!q||name.includes(q)||meta.includes(q);
+    const mS=!s||status===s;
+    row.style.display=mQ&&mS?'':'none';
+  });
+}
+
+async function updateStatus(appId, selectEl) {
+  const status=selectEl.value;
+  selectEl.className=`status-select status-${status}`;
+  try {
+    await api.put(`/api/applications/${appId}/status`, { status });
+    const app=allApplicants.find(a=>a.id===appId);
+    if(app) app.status=status;
+    toast(`Status → ${status}`,'success');
+    renderDashboard();
+  } catch(e){ toast(e.message,'error'); }
+}
+
+// ── Modal State ──────────────────────────────────────────
+let currentApplicantId = null;
+let resumeStore = {}; // { appId: { name, dataUrl } }
+let interviewStore = {}; // { appId: [ {...} ] }
+let calState = { year: new Date().getFullYear(), month: new Date().getMonth() };
+let selectedDate = null;
+let selectedTime = null;
+
+function switchModalTab(tab, btn) {
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab==='resume') renderResumeTab();
+  if (tab==='schedule') { renderCalendar(); renderTimeSlots(); renderInterviewList(); }
+}
+
+function showApplicantDetail(id) {
+  const a = allApplicants.find(x=>x.id===id);
+  if (!a) return;
+  currentApplicantId = id;
+  selectedDate = null; selectedTime = null;
+  // Reset to overview tab
+  document.querySelectorAll('.modal-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelector('.modal-tab').classList.add('active');
+  document.getElementById('tab-overview').classList.add('active');
+
+  document.getElementById('appModalName').textContent = a.student_name||a.student_email;
+  document.getElementById('appModalMeta').textContent = (a.job_title||'') + (a.city ? ' · '+a.city : '');
+
+  const skills = Array.isArray(a.skills)?a.skills:[];
+  document.getElementById('appModalBody').innerHTML = `
+    <div style="display:grid;gap:16px;">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:0.86rem;">
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Email</span><div style="margin-top:3px">${a.student_email}</div></div>
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Phone</span><div style="margin-top:3px">${a.phone||'—'}</div></div>
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">City</span><div style="margin-top:3px">${a.city||'—'}</div></div>
+        <div><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Qualification</span><div style="margin-top:3px">${a.qualification||'—'}</div></div>
+        <div style="grid-column:1/-1"><span style="color:var(--muted);font-size:0.73rem;text-transform:uppercase;letter-spacing:.5px;font-weight:700;">Applied For</span><div style="margin-top:3px">${a.job_title} · ${new Date(a.applied_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div></div>
+      </div>
+      ${a.about?`<div><div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">About</div><p style="font-size:0.85rem;color:var(--muted);line-height:1.7;background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">${a.about}</p></div>`:''}
+      ${skills.length?`<div><div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Skills</div><div style="display:flex;flex-wrap:wrap;gap:6px;">${skills.map(s=>`<span style="background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:0.78rem;padding:4px 10px;border-radius:6px;">${s}</span>`).join('')}</div></div>`:''}
+      ${a.cover_letter?`<div><div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;">Cover Letter</div><p style="font-size:0.85rem;color:var(--muted);line-height:1.7;background:var(--surface2);padding:14px;border-radius:10px;border:1px solid var(--border)">${a.cover_letter}</p></div>`:''}
+      ${a.linkedin||a.github?`<div style="display:flex;gap:10px;flex-wrap:wrap;">
+        ${a.linkedin?`<a href="${a.linkedin}" target="_blank" style="padding:7px 14px;background:rgba(10,102,194,0.15);border:1px solid rgba(10,102,194,0.3);color:#60a5fa;border-radius:8px;font-size:0.8rem;text-decoration:none;font-weight:600;">LinkedIn ↗</a>`:''}
+        ${a.github?`<a href="${a.github}" target="_blank" style="padding:7px 14px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);border-radius:8px;font-size:0.8rem;text-decoration:none;font-weight:600;">GitHub ↗</a>`:''}
+      </div>`:''}
+    </div>`;
+  document.getElementById('applicantModal').classList.add('open');
+}
+
+function closeApplicantModal() {
+  document.getElementById('applicantModal').classList.remove('open');
+}
+
+// ── Resume Viewer ─────────────────────────────────────────
+// Resume is uploaded by the STUDENT on their dashboard.
+// Company reads it from the shared localStorage key 'studentResume'
+// In a real app this would come from the server via the application record.
+
+function getStudentResume(applicantId) {
+  // First check if this applicant's resume was sent with their application
+  const a = allApplicants.find(x=>x.id===applicantId);
+  if (a && a.resume_data) {
+    try { return JSON.parse(a.resume_data); } catch(e) {}
+  }
+  // Fallback: read from shared localStorage (demo mode — same browser session)
+  try {
+    return JSON.parse(localStorage.getItem('studentResume') || 'null');
+  } catch(e) { return null; }
+}
+
+function renderResumeTab() {
+  const el = document.getElementById('resumeViewerContent');
+  const resume = getStudentResume(currentApplicantId);
+  if (!resume) {
+    el.innerHTML = `
+      <div class="no-resume">
+        <div class="no-resume-icon">📄</div>
+        <p style="font-weight:600;font-size:0.9rem;color:var(--text)">No resume attached</p>
+        <p>This applicant hasn't uploaded a resume yet.</p>
+        <p style="margin-top:6px;font-size:0.74rem;color:rgba(121,134,165,0.6)">Students upload their resume from their Student Dashboard → Resume section.</p>
+      </div>`;
+    return;
+  }
+  const isPdf = resume.name.toLowerCase().endsWith('.pdf');
+  el.innerHTML = `
+    <div class="resume-viewer-wrap">
+      <div class="resume-toolbar">
+        <div class="resume-filename">
+          <div class="resume-filename-icon">${isPdf?'PDF':'DOC'}</div>
+          ${resume.name}
+        </div>
+        <div class="resume-actions">
+          <a class="resume-btn" href="${resume.data||resume.dataUrl}" download="${resume.name}">⬇ Download</a>
+        </div>
+      </div>
+      <div class="resume-frame-wrap">
+        ${isPdf
+          ? `<iframe src="${resume.data||resume.dataUrl}" title="Resume"></iframe>`
+          : `<div style="display:flex;align-items:center;justify-content:center;height:100%;flex-direction:column;gap:12px;padding:40px;text-align:center;background:var(--surface2);">
+               <div style="font-size:2rem;">📝</div>
+               <p style="font-size:0.85rem;color:var(--muted)">Word documents can't be previewed in browser.<br>Click Download to open in Word.</p>
+               <a href="${resume.data||resume.dataUrl}" download="${resume.name}" class="btn-primary" style="text-decoration:none;font-size:0.82rem;padding:8px 18px;">Download to View</a>
+             </div>`
         }
+      </div>
+    </div>`;
+}
 
-        // --- JOB LOGIC ---
-        function renderJobs() {
-            const list = document.getElementById('postedJobsList');
-            const noMsg = document.getElementById('noJobsMessage');
-            list.innerHTML = '';
-            
-            if (jobs.length === 0) {
-                noMsg.style.display = 'block';
-            } else {
-                noMsg.style.display = 'none';
-                jobs.forEach(job => {
-                    list.innerHTML += `
-                        <div class="p-5 bg-white rounded-xl border border-slate-200 shadow-sm flex justify-between items-center">
-                            <div>
-                                <p class="font-bold text-slate-800 text-lg">${job.title}</p>
-                                <p class="text-sm text-slate-500 mt-1">Tags: ${job.skills.join(', ')}</p>
-                            </div>
-                            <span class="text-xs bg-green-100 text-green-700 px-3 py-1 rounded-full font-bold uppercase tracking-wide">Active</span>
-                        </div>
-                    `;
-                });
-                document.getElementById('activeJobsStat').innerText = jobs.length;
-            }
-        }
+// ── Interview Scheduler ───────────────────────────────────
+const TIME_SLOTS = ['09:00 AM','09:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM',
+                    '12:00 PM','02:00 PM','02:30 PM','03:00 PM','03:30 PM','04:00 PM','04:30 PM','05:00 PM'];
 
-        function postJob() {
-            const title = document.getElementById('jobTitle').value;
-            const skills = document.getElementById('jobSkills').value.split(',').map(s => s.trim()).filter(s => s);
-            if (title && skills.length) {
-                jobs.push({ title, skills });
-                localStorage.setItem('jobs', JSON.stringify(jobs));
-                renderJobs();
-                document.getElementById('jobTitle').value = '';
-                document.getElementById('jobSkills').value = '';
-                alert("Job Posted Successfully!");
-            } else {
-                alert("Please fill in Job Title and Skills.");
-            }
-        }
+function renderCalendar() {
+  const now = new Date();
+  const { year, month } = calState;
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('calMonth').textContent = `${monthNames[month]} ${year}`;
+  const firstDay = new Date(year,month,1).getDay();
+  const daysInMonth = new Date(year,month+1,0).getDate();
+  const today = now.toDateString();
+  let html = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for (let i=0;i<firstDay;i++) html+=`<div class="cal-day empty"></div>`;
+  for (let d=1;d<=daysInMonth;d++) {
+    const date = new Date(year,month,d);
+    const isPast = date < new Date(now.getFullYear(),now.getMonth(),now.getDate());
+    const isToday = date.toDateString()===today;
+    const isSel = selectedDate && date.toDateString()===selectedDate.toDateString();
+    const cls = ['cal-day', isPast?'past':'', isToday&&!isSel?'today':'', isSel?'selected':''].filter(Boolean).join(' ');
+    html+=`<div class="${cls}" ${!isPast?`onclick="selectCalDay(${year},${month},${d})"`:''}>${d}</div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+}
 
-        // --- MAIL LOGIC (NEW) ---
-        function renderMails() {
-            const tbody = document.getElementById('mailTableBody');
-            const empty = document.getElementById('emptyMailState');
-            tbody.innerHTML = '';
+function calNav(dir) {
+  calState.month += dir;
+  if (calState.month<0) { calState.month=11; calState.year--; }
+  if (calState.month>11) { calState.month=0; calState.year++; }
+  renderCalendar();
+}
 
-            if (mailLog.length === 0) {
-                empty.style.display = 'block';
-            } else {
-                empty.style.display = 'none';
-                mailLog.forEach(mail => {
-                    tbody.innerHTML += `
-                        <tr class="hover:bg-slate-50 border-b border-slate-50 group">
-                            <td class="px-8 py-4">
-                                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700">
-                                    <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span> Sent
-                                </span>
-                            </td>
-                            <td class="px-8 py-4 font-semibold text-slate-700">${mail.to}</td>
-                            <td class="px-8 py-4 text-slate-600">${mail.subject}</td>
-                            <td class="px-8 py-4 text-slate-500 text-xs">${mail.date}</td>
-                            <td class="px-8 py-4">
-                                <button class="text-brand-600 hover:text-brand-800 font-bold text-xs uppercase tracking-wide">View</button>
-                            </td>
-                        </tr>
-                    `;
-                });
-            }
-        }
+function selectCalDay(y,m,d) {
+  selectedDate = new Date(y,m,d);
+  selectedTime = null;
+  renderCalendar();
+  renderTimeSlots();
+  updateDatetimeBadge();
+}
 
-        function addMailLog(to, status) {
-            const subject = status === 'Approved' ? "Congrats! Interview Next Steps" : "Update on your application";
-            const date = new Date().toLocaleString();
-            mailLog.unshift({ to, subject, date }); // Add to top
-            renderMails();
-        }
+function renderTimeSlots() {
+  const el = document.getElementById('timeSlots');
+  if (!selectedDate) {
+    el.innerHTML = `<div style="grid-column:1/-1;font-size:0.78rem;color:var(--muted);padding:8px 0;">Select a date first</div>`;
+    return;
+  }
+  el.innerHTML = TIME_SLOTS.map(t=>`
+    <div class="time-slot ${selectedTime===t?'selected':''}" onclick="selectTime('${t}')">${t}</div>
+  `).join('');
+}
 
+function selectTime(t) {
+  selectedTime = t;
+  renderTimeSlots();
+  updateDatetimeBadge();
+}
 
-        // --- AI LOGIC ---
-        function analyze(id) {
-            const btn = document.querySelector(`#app-${id} .btn-analyze`);
-            const res = document.getElementById(`res-${id}`);
-            const fill = document.getElementById(`fill-${id}`);
-            const scoreText = document.getElementById(`score-text-${id}`);
+function updateDatetimeBadge() {
+  const el = document.getElementById('datetimeBadge');
+  if (selectedDate && selectedTime) {
+    const opts = {weekday:'short',day:'numeric',month:'short',year:'numeric'};
+    el.textContent = `📅 ${selectedDate.toLocaleDateString('en-IN',opts)} at ${selectedTime}`;
+    el.classList.add('visible');
+  } else {
+    el.textContent='';
+    el.classList.remove('visible');
+  }
+}
 
-            btn.innerHTML = `<svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Analyzing...`;
-            
-            setTimeout(() => {
-                btn.style.display = "none";
-                res.classList.remove("hidden");
-                const targetScore = id === 1 ? 94 : 35; 
-                scoreText.innerText = targetScore + "%";
-                fill.style.width = targetScore + "%";
-                if(targetScore < 50) fill.classList.replace('bg-green-500', 'bg-red-500');
-            }, 1500);
-        }
+const INTERVIEW_STORE_KEY = 'internSkillInterviews';
 
-        function decide(id, status, name) {
-            const res = document.getElementById(`res-${id}`);
-            const statusDiv = document.getElementById(`status-${id}`);
-            res.classList.add("hidden");
-            statusDiv.classList.remove("hidden");
-            
-            if(status === 'Approved') {
-                statusDiv.classList.add('bg-green-50', 'text-green-700', 'border-green-200');
-                statusDiv.innerHTML = `✅ Candidate Approved`;
-            } else {
-                statusDiv.classList.add('bg-red-50', 'text-red-700', 'border-red-200');
-                statusDiv.innerHTML = `❌ Candidate Rejected`;
-            }
-            
-            // Trigger Email Simulation
-            addMailLog(name, status);
-            alert(`System: Automated email sent to ${name} regarding ${status} status.`);
-        }
+function notifyStudent(applicantId, interviewEntry) {
+  // Write to the shared localStorage store so the student sees it
+  const a = allApplicants.find(x=>x.id===applicantId);
+  // Use student email or id as the key (must match what student dashboard reads)
+  const studentKey = a?.student_email || a?.student_id || String(applicantId);
+  try {
+    const all = JSON.parse(localStorage.getItem(INTERVIEW_STORE_KEY) || '{}');
+    if (!all[studentKey]) all[studentKey] = [];
+    all[studentKey].push(interviewEntry);
+    localStorage.setItem(INTERVIEW_STORE_KEY, JSON.stringify(all));
+  } catch(e) { console.error('Could not notify student:', e); }
+}
 
-        // --- RESUME ---
-        function viewResume(id) {
-            const app = applicants[id-1];
-            const content = `
-                <div class="text-center mb-8 pb-8 border-b border-slate-200">
-                    <h1 class="text-3xl font-black text-slate-800 mb-2">${app.name}</h1>
-                    <p class="text-slate-500 font-medium">${app.role} | Engineering Student</p>
-                    <div class="flex justify-center gap-4 mt-4 text-sm text-slate-600 font-medium">
-                        <span>📍 Mumbai, India</span>
-                        <span>📧 applicant@example.com</span>
-                    </div>
-                </div>
-                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Professional Summary</h3>
-                <p class="mb-8 text-slate-700 leading-relaxed">Passionate developer seeking internship opportunities. Highly skilled in ${app.skills.join(', ')}. Eager to contribute to enterprise-level projects.</p>
-                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Technical Stack</h3>
-                <div class="flex flex-wrap gap-2 mb-8">
-                    ${app.skills.map(s => `<span class="bg-slate-800 text-white px-3 py-1 rounded text-xs font-bold">${s}</span>`).join('')}
-                </div>
-                <h3 class="text-sm font-bold text-slate-400 uppercase tracking-widest mb-4">Education</h3>
-                <div>
-                    <p class="font-bold text-slate-800">Bachelor of Engineering (Computer Science)</p>
-                    <p class="text-slate-500">Mumbai University | 2024 - 2028</p>
-                </div>
-            `;
-            document.getElementById('resumeContent').innerHTML = content;
-            document.getElementById('resumeModal').classList.remove('hidden');
-        }
-        function closeModal() { document.getElementById('resumeModal').classList.add('hidden'); }
+function scheduleInterview() {
+  if (!selectedDate || !selectedTime) return toast('Please select a date and time','error');
+  if (!interviewStore[currentApplicantId]) interviewStore[currentApplicantId]=[];
+  const opts={weekday:'short',day:'numeric',month:'short',year:'numeric'};
+  const a = allApplicants.find(x=>x.id===currentApplicantId);
+  const entry = {
+    id: Date.now(),
+    date: selectedDate.toLocaleDateString('en-IN',opts),
+    time: selectedTime,
+    type: document.getElementById('schedType').value,
+    duration: document.getElementById('schedDuration').value,
+    link: document.getElementById('schedLink').value.trim(),
+    notes: document.getElementById('schedNotes').value.trim(),
+    jobTitle: a?.job_title || '',
+    companyName: user?.company_name || '',
+    read: false,
+    scheduledAt: new Date().toISOString(),
+  };
+  interviewStore[currentApplicantId].push(entry);
+  notifyStudent(currentApplicantId, entry);
+  selectedDate=null; selectedTime=null;
+  document.getElementById('schedLink').value='';
+  document.getElementById('schedNotes').value='';
+  renderCalendar(); renderTimeSlots(); updateDatetimeBadge(); renderInterviewList();
+  toast('Interview scheduled & student notified! ✓','success');
+}
 
-        renderJobs();
-        renderMails();
-    </script>
+function renderInterviewList() {
+  const el = document.getElementById('interviewList');
+  const list = interviewStore[currentApplicantId]||[];
+  if (!list.length) { el.innerHTML=''; return; }
+  const typeIcon = {'Video Call':'🎥','Phone Call':'📞','In Person':'🏢','Technical Round':'💻','HR Round':'👤'};
+  el.innerHTML = `<div style="font-size:0.72rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:18px;margin-bottom:8px;">Scheduled Interviews</div>
+    <div style="display:grid;gap:8px;">` +
+    list.map(iv=>`
+      <div class="interview-item">
+        <div class="interview-dot"></div>
+        <div class="interview-info">
+          <div class="interview-title">${typeIcon[iv.type]||'📅'} ${iv.type} · ${iv.duration}</div>
+          <div class="interview-meta">${iv.date} at ${iv.time}${iv.link?` · ${iv.link}`:''}</div>
+          ${iv.notes?`<div style="font-size:0.74rem;color:var(--muted);margin-top:4px;font-style:italic;">${iv.notes}</div>`:''}
+        </div>
+        <button class="interview-del" onclick="deleteInterview(${iv.id})" title="Remove">🗑</button>
+      </div>`).join('') + '</div>';
+}
+
+function deleteInterview(ivId) {
+  if (!interviewStore[currentApplicantId]) return;
+  interviewStore[currentApplicantId] = interviewStore[currentApplicantId].filter(i=>i.id!==ivId);
+  renderInterviewList();
+  toast('Interview removed','success');
+}
+
+// PROFILE
+function fillProfileForm() {
+  if(!user) return;
+  document.getElementById('cpName').value=user.company_name||'';
+  document.getElementById('cpContact').value=user.contact_person||'';
+  document.getElementById('cpEmail').value=user.email||'';
+  document.getElementById('cpWebsite').value=user.website||'';
+  document.getElementById('cpLocation').value=user.company_location||'';
+  document.getElementById('cpAbout').value=user.company_about||'';
+  const logoEl=document.getElementById('companyLogo');
+  logoEl.innerHTML=user.pic?`<img src="${user.pic}">`:(user.company_name||'C').slice(0,2).toUpperCase();
+  if(user.is_verified) document.getElementById('verifiedBanner').style.display='flex';
+}
+
+async function saveProfile() {
+  const body={
+    company_name:document.getElementById('cpName').value.trim(),
+    contact_person:document.getElementById('cpContact').value.trim(),
+    website:document.getElementById('cpWebsite').value.trim(),
+    company_location:document.getElementById('cpLocation').value.trim(),
+    company_about:document.getElementById('cpAbout').value.trim(),
+    pic:user.pic||null
+  };
+  try {
+    const d=await api.put('/api/profile',body);
+    user=d.user; api.setUser(user); updateTopbar();
+    toast('Profile saved! ✓','success');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+function handleLogoPic(input) {
+  const file=input.files[0]; if(!file) return;
+  if(file.size>5*1024*1024) return toast('Image must be under 5MB','error');
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const img=new Image();
+    img.onload=()=>{
+      const MAX=300;
+      let w=img.width,h=img.height;
+      if(w>h){if(w>MAX){h=Math.round(h*MAX/w);w=MAX;}}
+      else{if(h>MAX){w=Math.round(w*MAX/h);h=MAX;}}
+      const canvas=document.createElement('canvas');
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      user.pic=canvas.toDataURL('image/jpeg',0.75);
+      document.getElementById('companyLogo').innerHTML=`<img src="${user.pic}">`;
+      updateTopbar();
+    };
+    img.src=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+async function changePassword() {
+  const cur=document.getElementById('curPass').value;
+  const nw=document.getElementById('newPass').value;
+  const conf=document.getElementById('confPass').value;
+  if(!cur||!nw||!conf) return toast('Fill all fields','error');
+  if(nw.length<6) return toast('Min 6 characters','error');
+  if(nw!==conf) return toast('Passwords do not match','error');
+  try {
+    await api.put('/api/change-password',{current_password:cur,new_password:nw});
+    document.getElementById('curPass').value='';
+    document.getElementById('newPass').value='';
+    document.getElementById('confPass').value='';
+    toast('Password updated! ✓','success');
+  } catch(e){ toast(e.message,'error'); }
+}
+
+async function doLogout() {
+  if(!confirm('Log out?')) return;
+  await api.logout();
+  window.location.href='../Login page/index.html';
+}
+
+function toast(msg,type='success'){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.className=`toast ${type} show`;
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+document.getElementById('applicantModal').addEventListener('click',function(e){ if(e.target===this) closeApplicantModal(); });
+</script>
 </body>
 </html>
