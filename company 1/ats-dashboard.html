@@ -69,6 +69,26 @@ main{flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden;}
 .del-btn:hover{color:var(--red);border-color:var(--red);}
 .toggle-btn{background:transparent;color:var(--muted);}
 .toggle-btn:hover{color:var(--text);}
+
+/* ── Company Interview List Page ── */
+.co-interview-card{background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--teal);border-radius:12px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:start;transition:border-color .15s;}
+.co-interview-card:hover{border-color:rgba(13,148,136,0.5);}
+.co-interview-header{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.co-interview-icon{font-size:1.2rem;}
+.co-interview-title{font-family:'Syne',sans-serif;font-size:0.92rem;font-weight:700;}
+.co-interview-company{font-size:0.76rem;color:var(--muted);margin-top:1px;}
+.co-interview-meta{display:flex;flex-wrap:wrap;gap:10px;font-size:0.81rem;}
+.co-interview-meta-item{display:flex;align-items:center;gap:5px;color:var(--muted);}
+.co-interview-meta-item strong{color:var(--text);}
+.co-interview-notes{margin-top:10px;padding:10px 12px;background:rgba(255,255,255,0.03);border-radius:8px;font-size:0.79rem;color:var(--muted);font-style:italic;border:1px solid var(--border);}
+.co-interview-actions{display:flex;flex-direction:column;gap:6px;align-items:flex-end;}
+.co-interview-cancel{background:none;border:1px solid rgba(239,68,68,0.2);color:rgba(239,68,68,0.6);padding:5px 12px;border-radius:7px;font-size:0.76rem;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.co-interview-cancel:hover{border-color:var(--red);color:var(--red);}
+.co-interview-applicant{font-size:0.78rem;color:var(--indigo-light);cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
+.interviews-filter{display:flex;gap:10px;margin-bottom:18px;}
+.interviews-filter select{padding:8px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;color:var(--text);font-size:0.84rem;outline:none;cursor:pointer;}
+.interviews-filter select option{background:#1e1e32;}
+
 /* ── Applicant Card ── */
 .applicant-row{
   display:grid;
@@ -269,6 +289,11 @@ textarea{resize:vertical;min-height:100px;}
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       All Applicants
     </button>
+    <button class="nav-item" data-section="interviews" onclick="showSection('interviews',this)">
+      <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Interviews
+      <span style="margin-left:auto;background:var(--teal);color:#fff;font-size:0.6rem;padding:2px 6px;border-radius:10px;font-weight:700;display:none" id="interviewNavBadge"></span>
+    </button>
     <div class="nav-section">Company</div>
     <button class="nav-item" data-section="profile" onclick="showSection('profile',this)">
       <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-2 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
@@ -377,6 +402,32 @@ textarea{resize:vertical;min-height:100px;}
           </select>
         </div>
         <div id="applicantsContent"></div>
+      </div>
+    </div>
+
+
+    <!-- INTERVIEWS -->
+    <div id="sec-interviews" class="section">
+      <div class="card">
+        <div class="card-title">
+          All Scheduled Interviews
+          <button onclick="loadCompanyInterviews()" style="font-size:0.78rem;color:var(--muted);background:none;border:1px solid var(--border);padding:5px 12px;border-radius:8px;cursor:pointer;">↻ Refresh</button>
+        </div>
+        <div class="interviews-filter">
+          <select id="ivTypeFilter" onchange="filterCompanyInterviews()">
+            <option value="">All Types</option>
+            <option>Video Call</option>
+            <option>Phone Call</option>
+            <option>In Person</option>
+            <option>Technical Round</option>
+            <option>HR Round</option>
+          </select>
+          <select id="ivSortFilter" onchange="filterCompanyInterviews()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+        <div id="companyInterviewsContent"></div>
       </div>
     </div>
 
@@ -538,8 +589,8 @@ function updateTopbar() {
   document.getElementById('topName').textContent = user.company_name || user.email.split('@')[0];
 }
 
-const titles = { dashboard:'Dashboard', post:'Post a Job', listings:'My Listings', applicants:'All Applicants', profile:'Company Profile' };
-const subs   = { dashboard:'Manage your hiring', post:'Create a new job or internship listing', listings:'View and manage your postings', applicants:'Review and manage all applicants', profile:'Update your company information' };
+const titles = { dashboard:'Dashboard', post:'Post a Job', listings:'My Listings', applicants:'All Applicants', profile:'Company Profile', interviews:'Scheduled Interviews' };
+const subs   = { dashboard:'Manage your hiring', post:'Create a new job or internship listing', listings:'View and manage your postings', applicants:'Review and manage all applicants', profile:'Update your company information', interviews:'Track all interviews you have scheduled' };
 
 function showSection(id, el) {
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
@@ -551,6 +602,7 @@ function showSection(id, el) {
   document.getElementById('pageSub').textContent = subs[id]||'';
   if (id==='listings') renderListings();
   if (id==='applicants') renderApplicants();
+  if (id==='interviews') loadCompanyInterviews();
 }
 
 // JOBS
@@ -1085,6 +1137,97 @@ async function changePassword() {
     document.getElementById('confPass').value='';
     toast('Password updated! ✓','success');
   } catch(e){ toast(e.message,'error'); }
+}
+
+
+// ── Company Interviews Page ───────────────────────────────
+let companyInterviews = [];
+
+async function loadCompanyInterviews() {
+  const el = document.getElementById('companyInterviewsContent');
+  el.innerHTML = '<div style="color:var(--muted);font-size:0.86rem;padding:20px 0;">Loading...</div>';
+  try {
+    const data = await api.get('/api/company-interviews');
+    companyInterviews = data.interviews || [];
+  } catch(e) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">⚠️</div><h3>Could not load interviews</h3><p>${e.message}</p></div>`;
+    return;
+  }
+  updateInterviewNavBadge();
+  renderCompanyInterviews();
+}
+
+function updateInterviewNavBadge() {
+  const badge = document.getElementById('interviewNavBadge');
+  if (companyInterviews.length > 0) {
+    badge.style.display = '';
+    badge.textContent = companyInterviews.length;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+function filterCompanyInterviews() {
+  renderCompanyInterviews();
+}
+
+function renderCompanyInterviews() {
+  const el = document.getElementById('companyInterviewsContent');
+  const typeFilter = document.getElementById('ivTypeFilter')?.value || '';
+  const sort = document.getElementById('ivSortFilter')?.value || 'newest';
+
+  let list = [...companyInterviews];
+  if (typeFilter) list = list.filter(iv => iv.interview_type === typeFilter);
+  if (sort === 'oldest') list.reverse();
+
+  if (!list.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-icon">📅</div><h3>No interviews scheduled yet</h3><p>Schedule interviews from the All Applicants section.</p></div>`;
+    return;
+  }
+
+  const typeIcon = {'Video Call':'🎥','Phone Call':'📞','In Person':'🏢','Technical Round':'💻','HR Round':'👤'};
+  el.innerHTML = list.map(iv => `
+    <div class="co-interview-card">
+      <div>
+        <div class="co-interview-header">
+          <div class="co-interview-icon">${typeIcon[iv.interview_type] || '📅'}</div>
+          <div>
+            <div class="co-interview-title">${iv.interview_type} · ${iv.duration}</div>
+            <div class="co-interview-company">
+              <span class="co-interview-applicant" onclick="openApplicantFromInterview('${iv.student_email}')">${iv.student_name || iv.student_email}</span>
+              &nbsp;·&nbsp; ${iv.job_title || ''}
+            </div>
+          </div>
+        </div>
+        <div class="co-interview-meta">
+          <div class="co-interview-meta-item">📅 <strong>${iv.interview_date}</strong></div>
+          <div class="co-interview-meta-item">🕐 <strong>${iv.interview_time}</strong></div>
+          ${iv.meeting_link ? `<div class="co-interview-meta-item">🔗 <a href="${iv.meeting_link}" target="_blank" style="color:var(--indigo-light);font-size:0.8rem;">${iv.meeting_link}</a></div>` : ''}
+        </div>
+        ${iv.notes ? `<div class="co-interview-notes">💬 ${iv.notes}</div>` : ''}
+      </div>
+      <div class="co-interview-actions">
+        <div style="font-size:0.7rem;color:var(--muted);">Scheduled ${new Date(iv.scheduled_at).toLocaleDateString('en-IN',{day:'numeric',month:'short'})}</div>
+        <button class="co-interview-cancel" onclick="cancelInterview(${iv.id})">🗑 Cancel</button>
+      </div>
+    </div>`).join('');
+}
+
+function openApplicantFromInterview(email) {
+  const a = allApplicants.find(x => x.student_email === email);
+  if (a) showApplicantDetail(a.id);
+  else toast('Applicant not found in current list', 'error');
+}
+
+async function cancelInterview(id) {
+  if (!confirm('Cancel this interview? The student will no longer see it.')) return;
+  try {
+    await api.del('/api/interviews/' + id);
+    toast('Interview cancelled', 'success');
+    companyInterviews = companyInterviews.filter(iv => iv.id !== id);
+    updateInterviewNavBadge();
+    renderCompanyInterviews();
+  } catch(e) { toast(e.message, 'error'); }
 }
 
 async function doLogout() {

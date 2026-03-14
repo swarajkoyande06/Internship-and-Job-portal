@@ -416,4 +416,28 @@ app.put('/api/interviews/read-all', auth, async (req, res) => {
   res.json({ success: true });
 });
 
+
+// Company gets all interviews they scheduled
+app.get('/api/company-interviews', auth, async (req, res) => {
+  if (req.session.role !== 'company') return res.status(403).json({ error: 'Companies only' });
+  const [rows] = await pool.query(
+    `SELECT i.*, u.name as student_name FROM interviews i
+     LEFT JOIN users u ON i.student_email = u.email
+     WHERE i.company_email = ?
+     ORDER BY i.scheduled_at DESC`,
+    [req.session.email]
+  );
+  res.json({ interviews: rows });
+});
+
+// Cancel / delete an interview (company only)
+app.delete('/api/interviews/:id', auth, async (req, res) => {
+  if (req.session.role !== 'company') return res.status(403).json({ error: 'Companies only' });
+  const [rows] = await pool.query('SELECT company_email FROM interviews WHERE id=?', [req.params.id]);
+  if (!rows.length) return res.status(404).json({ error: 'Not found' });
+  if (rows[0].company_email !== req.session.email) return res.status(403).json({ error: 'Forbidden' });
+  await pool.query('DELETE FROM interviews WHERE id=?', [req.params.id]);
+  res.json({ success: true });
+});
+
 app.listen(PORT, async () => { await initDb(); console.log(`Server running at http://localhost:${PORT}`); });
