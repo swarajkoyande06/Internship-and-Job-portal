@@ -3,23 +3,32 @@
 //  Themes · Particles · Counters · API · Cards · Modal
 // ═══════════════════════════════════════════════════
 
-const THEMES = ['style.css','style2.css','style3.css','style4.css'];
 const API_URL = 'http://localhost:3000';
 let ALL_JOBS = [];
 
 /* ── THEME ───────────────────────────────────────── */
 let activeTheme = parseInt(localStorage.getItem('globalThemeIndex') || 0);
 
-function setTheme(i) {
+function setTheme(i, animate = true) {
   activeTheme = i;
   localStorage.setItem('globalThemeIndex', i);
-  document.getElementById('theme-style').href = THEMES[i];
+  document.documentElement.setAttribute('data-theme', i);
   document.querySelectorAll('.tdot').forEach((d,j) => d.classList.toggle('on', j===i));
+
+  if (animate) {
+    const flash = document.getElementById('theme-flash');
+    // Pick flash color per theme
+    const colors = ['rgba(91,94,244,.18)', 'rgba(37,99,235,.12)', 'rgba(13,148,136,.18)', 'rgba(184,151,58,.18)'];
+    flash.style.background = colors[i];
+    flash.classList.remove('flash');
+    void flash.offsetWidth; // reflow to restart animation
+    flash.classList.add('flash');
+  }
 }
 document.querySelectorAll('.tdot').forEach(d =>
   d.addEventListener('click', () => setTheme(+d.dataset.t))
 );
-setTheme(activeTheme); // apply on load
+setTheme(activeTheme, false); // apply on load without flash
 
 /* ── NAVBAR SCROLL ───────────────────────────────── */
 window.addEventListener('scroll', () =>
