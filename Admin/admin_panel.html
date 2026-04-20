@@ -1394,18 +1394,31 @@
             catch(e) { _users = []; }
             return _users;
         }
-        function getGlobalJobs()         { try { return JSON.parse(localStorage.getItem('globalJobs') || '[]'); } catch{ return []; } }
-        function getGlobalApplications() { try { return JSON.parse(localStorage.getItem('globalApplications') || '[]'); } catch{ return []; } }
+        async function fetchAllJobs(type) {
+            try {
+                const q = (type && type !== 'all') ? `?type=${encodeURIComponent(type === 'job' ? 'Full Time' : 'Internship')}` : '';
+                const d = await apiGet('/api/admin/jobs' + q);
+                return d.jobs || [];
+            }
+            catch(e) { return []; }
+        }
+        async function fetchAllApplications(status) {
+            try {
+                const q = (status && status !== 'all') ? '?status=' + encodeURIComponent(status) : '';
+                const d = await apiGet('/api/admin/applications' + q);
+                return d.applications || [];
+            } catch(e) { return []; }
+        }
 
         // ── DASHBOARD ─────────────────────────────────────────────
         async function loadDashboard() {
             const users = await fetchAllUsers();
-            const jobs  = getGlobalJobs();
-            const apps  = getGlobalApplications();
+            const jobs  = await fetchAllJobs();
+            const apps  = await fetchAllApplications();
             const students  = users.filter(u => u.role === 'student');
             const companies = users.filter(u => u.role === 'company');
             const verified  = users.filter(u => u.role === 'company' && u.is_verified);
-            const approved  = apps.filter(a => a.status === 'Approved');
+            const approved  = apps.filter(a => a.status === 'Hired' || a.status === 'Approved');
 
             $('total-users').textContent        = users.length;
             $('total-students').textContent     = students.length;
@@ -1537,9 +1550,10 @@
         }
 
         // ── JOBS ───────────────────────────────────────────────────
-        function loadJobs() {
-            const jobs  = getGlobalJobs();
+        async function loadJobs() {
             const tbody = $('jobs-table');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--t2);">Loading…</td></tr>';
+            const jobs = await fetchAllJobs(_jobTypeFilter);
             if (!jobs.length) {
                 tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">💼</div><p>No jobs found</p></div></td></tr>';
                 return;
@@ -1547,31 +1561,32 @@
             tbody.innerHTML = jobs.map(j => `
                 <tr>
                     <td style="color:var(--t1);font-weight:500;">${j.title || 'N/A'}</td>
-                    <td>${j.company_name || j.company || 'N/A'}</td>
+                    <td>${j.company_display || j.company_name || j.company || 'N/A'}</td>
                     <td><span class="badge ${j.type === 'Internship' ? 'pending' : 'active'}">${j.type || 'Full Time'}</span></td>
                     <td>${j.location || 'N/A'}</td>
-                    <td>${j.salary || 'N/A'}</td>
+                    <td>${(j.sal_min || j.sal_max) ? ((j.sal_min||'') + (j.sal_max ? '–'+j.sal_max : '')) : (j.salary || 'N/A')}</td>
                     <td><button class="act-btn act-delete" onclick='deleteJob("${j.id}")'>Delete</button></td>
                 </tr>`).join('');
         }
 
         // ── APPLICATIONS ───────────────────────────────────────────
-        function loadApplications() {
-            const apps  = getGlobalApplications();
+        async function loadApplications() {
             const tbody = $('applications-table');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--t2);">Loading…</td></tr>';
+            const apps = await fetchAllApplications(_appStatusFilter);
             if (!apps.length) {
                 tbody.innerHTML = '<tr><td colspan="6"><div class="empty"><div class="empty-icon">📄</div><p>No applications found</p></div></td></tr>';
                 return;
             }
             tbody.innerHTML = apps.map(a => {
-                const sc = a.status === 'Approved' ? 'active' : a.status === 'Rejected' ? 'rejected' : 'pending';
+                const sc = a.status === 'Hired' || a.status === 'Approved' ? 'active' : a.status === 'Rejected' ? 'rejected' : 'pending';
                 return `<tr>
-                    <td style="color:var(--t1);font-weight:500;">${a.student || a.name || 'N/A'}</td>
-                    <td>${a.jobTitle || a.title || 'N/A'}</td>
-                    <td>${a.company || 'N/A'}</td>
+                    <td style="color:var(--t1);font-weight:500;">${a.student_name || a.student_email || 'N/A'}</td>
+                    <td>${a.title || a.job_title || 'N/A'}</td>
+                    <td>${a.company_name || 'N/A'}</td>
                     <td><span class="badge ${sc}">${a.status || 'Applied'}</span></td>
-                    <td>${a.date ? new Date(a.date).toLocaleDateString() : 'N/A'}</td>
-                    <td><button class="act-btn act-delete" onclick='deleteApplication("${a.application_id}")'>Delete</button></td>
+                    <td>${a.applied_at ? new Date(a.applied_at).toLocaleDateString() : 'N/A'}</td>
+                    <td><button class="act-btn act-delete" onclick='deleteApplication(${a.id})'>Delete</button></td>
                 </tr>`;
             }).join('');
         }
@@ -1601,15 +1616,17 @@
                 loadUsers(); loadStudents(); loadCompanies(); loadDashboard();
             } catch { showToast('Delete failed – check server', '#f87171'); }
         }
-        function deleteJob(jobId) {
+        async function deleteJob(jobId) {
             if (!confirm('Delete this job?')) return;
-            localStorage.setItem('globalJobs', JSON.stringify(getGlobalJobs().filter(j => j.id !== jobId)));
+            try { await apiDelete('/api/admin/jobs/' + encodeURIComponent(jobId)); }
+            catch(e) { showToast('Delete failed', '#f87171'); return; }
             showToast('Job deleted', '#f87171');
             loadJobs(); loadDashboard();
         }
-        function deleteApplication(appId) {
+        async function deleteApplication(appId) {
             if (!confirm('Delete this application?')) return;
-            localStorage.setItem('globalApplications', JSON.stringify(getGlobalApplications().filter(a => a.application_id !== appId)));
+            try { await apiDelete('/api/admin/applications/' + appId); }
+            catch(e) { showToast('Delete failed', '#f87171'); return; }
             showToast('Application deleted', '#f87171');
             loadApplications(); loadDashboard();
         }
@@ -1651,8 +1668,10 @@
             btn.classList.add('active');
         }
         function filterUsersByType(t, btn)           { setActivePill(btn); loadUsers(); }
-        function filterJobsByType(t, btn)             { setActivePill(btn); loadJobs(); }
-        function filterApplicationsByStatus(s, btn)   { setActivePill(btn); loadApplications(); }
+        let _jobTypeFilter = 'all';
+        function filterJobsByType(t, btn) { setActivePill(btn); _jobTypeFilter = t; loadJobs(); }
+        let _appStatusFilter = 'all';
+        function filterApplicationsByStatus(s, btn) { setActivePill(btn); _appStatusFilter = s; loadApplications(); }
 
         // ── SETTINGS ───────────────────────────────────────────────
         function refreshData()  { loadDashboard(); showToast('Data refreshed ✓'); }
@@ -1662,9 +1681,12 @@
             showToast('localStorage cleared', '#fbbf24');
             setTimeout(() => location.reload(), 1200);
         }
-        function exportAllData() {
-            const data = { globalJobs: getGlobalJobs(), globalApplications: getGlobalApplications(), exportDate: new Date().toISOString() };
-            const link = document.createElement('a');
+        async function exportAllData() {
+            const jobs  = await fetchAllJobs();
+            const apps  = await fetchAllApplications();
+            const users = await fetchAllUsers();
+            const data  = { jobs, applications: apps, users, exportDate: new Date().toISOString() };
+            const link  = document.createElement('a');
             link.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
             link.download = 'internship-portal-backup-' + Date.now() + '.json';
             link.click();
@@ -1685,15 +1707,17 @@
             };
             reader.readAsText(file);
         }
-        function deleteAllJobs() {
-            if (!confirm('Delete ALL jobs?')) return;
-            localStorage.removeItem('globalJobs');
-            showToast('All jobs deleted', '#f87171');
-            loadJobs(); loadDashboard();
+        async function deleteAllJobs() {
+            if (!confirm('Delete ALL jobs? This cannot be undone.')) return;
+            try {
+                await apiDelete('/api/admin/jobs/all');
+                showToast('All jobs deleted', '#f87171');
+                loadJobs(); loadDashboard();
+            } catch(e) { showToast('Delete failed', '#f87171'); }
         }
-        function deleteAllApplications() {
+        async function deleteAllApplications() {
             if (!confirm('Delete ALL applications?')) return;
-            localStorage.removeItem('globalApplications');
+            try { await apiDelete('/api/admin/applications/all'); } catch(e) {}
             showToast('All applications deleted', '#f87171');
             loadApplications(); loadDashboard();
         }

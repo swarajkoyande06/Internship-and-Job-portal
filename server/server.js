@@ -363,6 +363,63 @@ app.get('/api/is-verified/:email', async (req, res) => {
   if (!rows.length) return res.json({ verified: false });
   res.json({ verified: rows[0].is_verified===1, verified_at: rows[0].verified_at });
 });
+// Admin: get ALL jobs (no company filter, no auth wall)
+app.get('/api/admin/jobs', async (req, res) => {
+  try {
+    const { type } = req.query;
+    let sql = `SELECT j.*, u.company_name as company_display FROM jobs j
+               LEFT JOIN users u ON j.company_email = u.email`;
+    const p = [];
+    if (type) { sql += ' WHERE j.type=?'; p.push(type); }
+    sql += ' ORDER BY j.posted_at DESC';
+    const [rows] = await pool.query(sql, p);
+    rows.forEach(j => { if (j.skills) try { j.skills = JSON.parse(j.skills); } catch(e) { j.skills = []; } });
+    res.json({ jobs: rows });
+  } catch (err) { res.status(500).json({ error: 'Server error' }); }
+});
+
+// Admin: force-delete any job by id
+app.delete('/api/admin/jobs/:id', async (req, res) => {
+  try {
+    if (req.params.id === 'all') {
+      await pool.query('DELETE FROM applications');
+      await pool.query('DELETE FROM jobs');
+    } else {
+      await pool.query('DELETE FROM applications WHERE job_id=?', [req.params.id]);
+      await pool.query('DELETE FROM jobs WHERE id=?', [req.params.id]);
+    }
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: 'Server error' }); }
+});
+
+// Admin: get ALL applications with student + job info
+app.get('/api/admin/applications', async (req, res) => {
+  try {
+    const { status } = req.query;
+    let sql = `SELECT a.*, j.title, j.company_name, u.name as student_display
+               FROM applications a
+               JOIN jobs j ON a.job_id = j.id
+               JOIN users u ON a.student_email = u.email`;
+    const p = [];
+    if (status && status !== 'all') { sql += ' WHERE a.status=?'; p.push(status); }
+    sql += ' ORDER BY a.applied_at DESC';
+    const [rows] = await pool.query(sql, p);
+    res.json({ applications: rows });
+  } catch (err) { res.status(500).json({ error: 'Server error' }); }
+});
+
+// Admin: force-delete application(s)
+app.delete('/api/admin/applications/:id', async (req, res) => {
+  try {
+    if (req.params.id === 'all') {
+      await pool.query('DELETE FROM applications');
+    } else {
+      await pool.query('DELETE FROM applications WHERE id=?', [req.params.id]);
+    }
+    res.json({ success: true });
+  } catch (err) { res.status(500).json({ error: 'Server error' }); }
+});
+
 app.get('/api/admin/stats', async (req, res) => {
   const [[{students}]] = await pool.query(`SELECT COUNT(*) as students FROM users WHERE role='student'`);
   const [[{companies}]] = await pool.query(`SELECT COUNT(*) as companies FROM users WHERE role='company'`);
