@@ -1394,6 +1394,7 @@
             catch(e) { _users = []; }
             return _users;
         }
+        let _jobTypeFilter = 'all';
         async function fetchAllJobs(type) {
             try {
                 const q = (type && type !== 'all') ? `?type=${encodeURIComponent(type === 'job' ? 'Full Time' : 'Internship')}` : '';
@@ -1402,6 +1403,7 @@
             }
             catch(e) { return []; }
         }
+        let _appStatusFilter = 'all';
         async function fetchAllApplications(status) {
             try {
                 const q = (status && status !== 'all') ? '?status=' + encodeURIComponent(status) : '';
@@ -1581,7 +1583,7 @@
             tbody.innerHTML = apps.map(a => {
                 const sc = a.status === 'Hired' || a.status === 'Approved' ? 'active' : a.status === 'Rejected' ? 'rejected' : 'pending';
                 return `<tr>
-                    <td style="color:var(--t1);font-weight:500;">${a.student_name || a.student_email || 'N/A'}</td>
+                    <td style="color:var(--t1);font-weight:500;">${a.student_display || a.student_name || a.student_email || 'N/A'}</td>
                     <td>${a.title || a.job_title || 'N/A'}</td>
                     <td>${a.company_name || 'N/A'}</td>
                     <td><span class="badge ${sc}">${a.status || 'Applied'}</span></td>
@@ -1668,9 +1670,7 @@
             btn.classList.add('active');
         }
         function filterUsersByType(t, btn)           { setActivePill(btn); loadUsers(); }
-        let _jobTypeFilter = 'all';
         function filterJobsByType(t, btn) { setActivePill(btn); _jobTypeFilter = t; loadJobs(); }
-        let _appStatusFilter = 'all';
         function filterApplicationsByStatus(s, btn) { setActivePill(btn); _appStatusFilter = s; loadApplications(); }
 
         // ── SETTINGS ───────────────────────────────────────────────

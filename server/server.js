@@ -396,7 +396,8 @@ app.delete('/api/admin/jobs/:id', async (req, res) => {
 app.get('/api/admin/applications', async (req, res) => {
   try {
     const { status } = req.query;
-    let sql = `SELECT a.*, j.title, j.company_name, u.name as student_display
+    let sql = `SELECT a.*, j.title, j.company_name,
+                      u.name as student_display, u.name as student_name
                FROM applications a
                JOIN jobs j ON a.job_id = j.id
                JOIN users u ON a.student_email = u.email`;
