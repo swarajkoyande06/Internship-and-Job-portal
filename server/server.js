@@ -31,10 +31,22 @@ function getSession(token) {
   if (Date.now() > s.expires) { sessions.delete(token); return null; }
   return s;
 }
+
+// Middleware: any logged-in user
 function auth(req, res, next) {
   const token = (req.headers['authorization'] || '').replace('Bearer ', '').trim();
   const s = getSession(token);
   if (!s) return res.status(401).json({ error: 'Unauthorized' });
+  req.session = s;
+  next();
+}
+
+// Middleware: admin only  ← NEW
+function adminAuth(req, res, next) {
+  const token = (req.headers['authorization'] || '').replace('Bearer ', '').trim();
+  const s = getSession(token);
+  if (!s) return res.status(401).json({ error: 'Unauthorized' });
+  if (s.role !== 'admin') return res.status(403).json({ error: 'Forbidden: Admins only' });
   req.session = s;
   next();
 }
@@ -118,19 +130,24 @@ async function initDb() {
   console.log('Database ready');
 }
 
-// AUTH
+// ─── AUTH ────────────────────────────────────────────────────────────────────
+
 app.post('/api/register', async (req, res) => {
   const { email, password, role, name, phone, birth_date, age, gender, qualification,
     company_name, contact_person, website, company_location } = req.body || {};
   if (!email || !password) return res.status(400).json({ error: 'Missing email or password' });
   if (password.length < 6) return res.status(400).json({ error: 'Password must be 6+ characters' });
+
+  // Prevent anyone from self-registering as admin
+  const safeRole = ['student', 'company'].includes(role) ? role : 'student';
+
   try {
     const [ex] = await pool.query('SELECT email FROM users WHERE email=?', [email]);
     if (ex.length) return res.status(409).json({ error: 'Email already registered' });
     const hash = await bcrypt.hash(password, 10);
     await pool.query(
       `INSERT INTO users (email,name,password_hash,role,phone,birth_date,age,gender,qualification,company_name,contact_person,website,company_location) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-      [email,name||null,hash,role||'student',phone||null,birth_date||null,age||null,gender||null,qualification||null,company_name||null,contact_person||null,website||null,company_location||null]
+      [email,name||null,hash,safeRole,phone||null,birth_date||null,age||null,gender||null,qualification||null,company_name||null,contact_person||null,website||null,company_location||null]
     );
     const [rows] = await pool.query('SELECT * FROM users WHERE email=?', [email]);
     const user = rows[0]; delete user.password_hash;
@@ -196,7 +213,8 @@ app.put('/api/change-password', auth, async (req, res) => {
   res.json({ success: true });
 });
 
-// JOBS
+// ─── JOBS ────────────────────────────────────────────────────────────────────
+
 app.get('/api/jobs', async (req, res) => {
   try {
     const { type, location, search, limit=50, offset=0 } = req.query;
@@ -272,7 +290,8 @@ app.get('/api/my-jobs', auth, async (req, res) => {
   res.json({ jobs: rows });
 });
 
-// APPLICATIONS
+// ─── APPLICATIONS ─────────────────────────────────────────────────────────────
+
 app.post('/api/jobs/:id/apply', auth, async (req, res) => {
   if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
   const [jobRows] = await pool.query('SELECT * FROM jobs WHERE id=? AND is_active=1', [req.params.id]);
@@ -336,39 +355,47 @@ app.get('/api/my-applicants', auth, async (req, res) => {
   res.json({ applicants: rows });
 });
 
-// ADMIN
-app.get('/api/admin/users', async (req, res) => {
-  const [rows] = await pool.query(`SELECT email,name,role,phone,age,gender,qualification,company_name,contact_person,website,company_location,is_verified,verified_at,created_at FROM users ORDER BY created_at DESC`);
-  res.json({ users: rows });
-});
-app.delete('/api/admin/users/:email', async (req, res) => {
-  const [r] = await pool.query('DELETE FROM users WHERE email=?', [req.params.email]);
-  if (!r.affectedRows) return res.status(404).json({ error: 'Not found' });
-  res.json({ success: true });
-});
-app.post('/api/admin/verify-company', async (req, res) => {
-  await pool.query('UPDATE users SET is_verified=1,verified_at=NOW() WHERE email=? AND role="company"', [req.body.email]);
-  res.json({ success: true });
-});
-app.post('/api/admin/unverify-company', async (req, res) => {
-  await pool.query('UPDATE users SET is_verified=0,verified_at=NULL WHERE email=?', [req.body.email]);
-  res.json({ success: true });
-});
+// ─── PUBLIC COMPANY ENDPOINTS ────────────────────────────────────────────────
+
 app.get('/api/verified-companies', async (req, res) => {
   const [rows] = await pool.query(`SELECT email,name,company_name,company_location,website,verified_at FROM users WHERE role='company' AND is_verified=1 ORDER BY verified_at DESC`);
   res.json({ verified: rows });
 });
+
+// NOTE: returns the same response whether email exists or not to prevent user enumeration
 app.get('/api/is-verified/:email', async (req, res) => {
-  const [rows] = await pool.query('SELECT is_verified,verified_at FROM users WHERE email=?', [req.params.email]);
-  if (!rows.length) return res.json({ verified: false });
+  const [rows] = await pool.query('SELECT is_verified,verified_at FROM users WHERE email=? AND role="company"', [req.params.email]);
+  if (!rows.length) return res.json({ verified: false, verified_at: null });
   res.json({ verified: rows[0].is_verified===1, verified_at: rows[0].verified_at });
 });
-// Admin: get ALL jobs (no company filter, no auth wall)
-app.get('/api/admin/jobs', async (req, res) => {
+
+// ─── ADMIN (all routes protected by adminAuth) ────────────────────────────────
+
+app.get('/api/admin/users', adminAuth, async (req, res) => {
+  const [rows] = await pool.query(`SELECT email,name,role,phone,age,gender,qualification,company_name,contact_person,website,company_location,is_verified,verified_at,created_at FROM users ORDER BY created_at DESC`);
+  res.json({ users: rows });
+});
+
+app.delete('/api/admin/users/:email', adminAuth, async (req, res) => {
+  const [r] = await pool.query('DELETE FROM users WHERE email=?', [req.params.email]);
+  if (!r.affectedRows) return res.status(404).json({ error: 'Not found' });
+  res.json({ success: true });
+});
+
+app.post('/api/admin/verify-company', adminAuth, async (req, res) => {
+  await pool.query('UPDATE users SET is_verified=1,verified_at=NOW() WHERE email=? AND role="company"', [req.body.email]);
+  res.json({ success: true });
+});
+
+app.post('/api/admin/unverify-company', adminAuth, async (req, res) => {
+  await pool.query('UPDATE users SET is_verified=0,verified_at=NULL WHERE email=?', [req.body.email]);
+  res.json({ success: true });
+});
+
+app.get('/api/admin/jobs', adminAuth, async (req, res) => {
   try {
     const { type } = req.query;
-    let sql = `SELECT j.*, u.company_name as company_display FROM jobs j
-               LEFT JOIN users u ON j.company_email = u.email`;
+    let sql = `SELECT j.*, u.company_name as company_display FROM jobs j LEFT JOIN users u ON j.company_email = u.email`;
     const p = [];
     if (type) { sql += ' WHERE j.type=?'; p.push(type); }
     sql += ' ORDER BY j.posted_at DESC';
@@ -378,8 +405,7 @@ app.get('/api/admin/jobs', async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// Admin: force-delete any job by id
-app.delete('/api/admin/jobs/:id', async (req, res) => {
+app.delete('/api/admin/jobs/:id', adminAuth, async (req, res) => {
   try {
     if (req.params.id === 'all') {
       await pool.query('DELETE FROM applications');
@@ -392,8 +418,7 @@ app.delete('/api/admin/jobs/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// Admin: get ALL applications with student + job info
-app.get('/api/admin/applications', async (req, res) => {
+app.get('/api/admin/applications', adminAuth, async (req, res) => {
   try {
     const { status } = req.query;
     let sql = `SELECT a.*, j.title, j.company_name,
@@ -409,8 +434,7 @@ app.get('/api/admin/applications', async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-// Admin: force-delete application(s)
-app.delete('/api/admin/applications/:id', async (req, res) => {
+app.delete('/api/admin/applications/:id', adminAuth, async (req, res) => {
   try {
     if (req.params.id === 'all') {
       await pool.query('DELETE FROM applications');
@@ -421,17 +445,16 @@ app.delete('/api/admin/applications/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ error: 'Server error' }); }
 });
 
-app.get('/api/admin/stats', async (req, res) => {
-  const [[{students}]] = await pool.query(`SELECT COUNT(*) as students FROM users WHERE role='student'`);
-  const [[{companies}]] = await pool.query(`SELECT COUNT(*) as companies FROM users WHERE role='company'`);
-  const [[{jobs}]] = await pool.query(`SELECT COUNT(*) as jobs FROM jobs WHERE is_active=1`);
-  const [[{applications}]] = await pool.query(`SELECT COUNT(*) as applications FROM applications`);
+app.get('/api/admin/stats', adminAuth, async (req, res) => {
+  const [[{students}]]    = await pool.query(`SELECT COUNT(*) as students FROM users WHERE role='student'`);
+  const [[{companies}]]   = await pool.query(`SELECT COUNT(*) as companies FROM users WHERE role='company'`);
+  const [[{jobs}]]        = await pool.query(`SELECT COUNT(*) as jobs FROM jobs WHERE is_active=1`);
+  const [[{applications}]]= await pool.query(`SELECT COUNT(*) as applications FROM applications`);
   res.json({ students, companies, jobs, applications });
 });
 
+// ─── INTERVIEWS ───────────────────────────────────────────────────────────────
 
-// INTERVIEWS
-// Company schedules an interview for an applicant
 app.post('/api/interviews', auth, async (req, res) => {
   if (req.session.role !== 'company') return res.status(403).json({ error: 'Companies only' });
   const { application_id, student_email, job_title, interview_date, interview_time,
@@ -449,7 +472,6 @@ app.post('/api/interviews', auth, async (req, res) => {
   res.json({ success: true, message: 'Interview scheduled and student notified' });
 });
 
-// Student gets their own interview notifications
 app.get('/api/my-interviews', auth, async (req, res) => {
   if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
   const [rows] = await pool.query(
@@ -459,7 +481,6 @@ app.get('/api/my-interviews', auth, async (req, res) => {
   res.json({ interviews: rows });
 });
 
-// Student marks interview as read
 app.put('/api/interviews/:id/read', auth, async (req, res) => {
   if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
   await pool.query('UPDATE interviews SET is_read=1 WHERE id=? AND student_email=?',
@@ -467,15 +488,12 @@ app.put('/api/interviews/:id/read', auth, async (req, res) => {
   res.json({ success: true });
 });
 
-// Student marks all interviews as read
 app.put('/api/interviews/read-all', auth, async (req, res) => {
   if (req.session.role !== 'student') return res.status(403).json({ error: 'Students only' });
   await pool.query('UPDATE interviews SET is_read=1 WHERE student_email=?', [req.session.email]);
   res.json({ success: true });
 });
 
-
-// Company gets all interviews they scheduled
 app.get('/api/company-interviews', auth, async (req, res) => {
   if (req.session.role !== 'company') return res.status(403).json({ error: 'Companies only' });
   const [rows] = await pool.query(
@@ -488,7 +506,6 @@ app.get('/api/company-interviews', auth, async (req, res) => {
   res.json({ interviews: rows });
 });
 
-// Cancel / delete an interview (company only)
 app.delete('/api/interviews/:id', auth, async (req, res) => {
   if (req.session.role !== 'company') return res.status(403).json({ error: 'Companies only' });
   const [rows] = await pool.query('SELECT company_email FROM interviews WHERE id=?', [req.params.id]);

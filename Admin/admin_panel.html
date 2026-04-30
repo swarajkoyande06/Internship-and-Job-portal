@@ -858,6 +858,27 @@
     </style>
 </head>
 <body>
+    <div id="admin-login-overlay" style="
+  display:none; position:fixed; inset:0; z-index:9999;
+  background:rgba(8,8,15,0.97); align-items:center; justify-content:center;">
+  <div style="
+    background:#0e0e1c; border:1px solid rgba(255,255,255,.1);
+    border-radius:16px; padding:40px; width:360px; text-align:center;">
+    <h2 style="font-family:'Bebas Neue',sans-serif; font-size:28px; color:#f4f4ff; margin-bottom:8px;">Admin Login</h2>
+    <p style="color:#94a3b8; font-size:14px; margin-bottom:24px;">Enter your admin credentials to continue.</p>
+    <input id="al-email" type="email" placeholder="Admin email"
+      style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+             background:rgba(255,255,255,.05);color:#f4f4ff;font-size:14px;margin-bottom:12px;outline:none;" />
+    <input id="al-pass" type="password" placeholder="Password"
+      style="width:100%;padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);
+             background:rgba(255,255,255,.05);color:#f4f4ff;font-size:14px;margin-bottom:8px;outline:none;" />
+    <p id="al-err" style="color:#f87171;font-size:13px;min-height:20px;margin-bottom:8px;"></p>
+    <button onclick="adminLogin()"
+      style="width:100%;padding:12px;border-radius:10px;border:none;
+             background:linear-gradient(135deg,#5b5ef4,#38bdf8);color:#fff;
+             font-size:15px;font-weight:600;cursor:pointer;">Sign in</button>
+  </div>
+</div>
     <!-- AMBIENT GLOWS -->
     <div class="ambient">
         <div class="glow g1"></div>
@@ -1383,10 +1404,59 @@
             setTimeout(() => t.style.display = 'none', 3000);
         }
 
+         // ── AUTH HELPERS ──────────────────────────────────────────
+        const adminToken = () => localStorage.getItem('adminToken') || '';
+        const authHeaders = () => ({
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer ' + adminToken()
+        });
+ 
+        async function adminLogin() {
+          const email = document.getElementById('al-email').value.trim();
+          const pass  = document.getElementById('al-pass').value;
+          const err   = document.getElementById('al-err');
+          err.textContent = '';
+          try {
+            const res  = await fetch(API + '/api/login', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ email, password: pass })
+            });
+            const data = await res.json();
+            if (!res.ok || data.error)      { err.textContent = data.error || 'Login failed'; return; }
+            if (data.user?.role !== 'admin') { err.textContent = 'Access denied: not an admin account'; return; }
+            localStorage.setItem('adminToken', data.token);
+            document.getElementById('admin-login-overlay').style.display = 'none';
+            loadDashboard();
+          } catch(e) { err.textContent = 'Cannot connect to server'; }
+        }
+ 
+        function adminLogout() {
+          fetch(API + '/api/logout', { method:'POST', headers: authHeaders() }).catch(()=>{});
+          localStorage.removeItem('adminToken');
+          showLoginOverlay();
+        }
+ 
+        function showLoginOverlay() {
+          document.getElementById('admin-login-overlay').style.display = 'flex';
+        }
+ 
         // ── API HELPERS ───────────────────────────────────────────
-        async function apiGet(path)       { return (await fetch(API + path)).json(); }
-        async function apiPost(path, body){ return (await fetch(API + path, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) })).json(); }
-        async function apiDelete(path)    { return (await fetch(API + path, { method:'DELETE' })).json(); }
+        async function apiGet(path) {
+          const res = await fetch(API + path, { headers: authHeaders() });
+          if (res.status === 401 || res.status === 403) { showLoginOverlay(); return {}; }
+          return res.json();
+        }
+        async function apiPost(path, body) {
+          const res = await fetch(API + path, { method:'POST', headers: authHeaders(), body: JSON.stringify(body) });
+          if (res.status === 401 || res.status === 403) { showLoginOverlay(); return {}; }
+          return res.json();
+        }
+        async function apiDelete(path) {
+          const res = await fetch(API + path, { method:'DELETE', headers: authHeaders() });
+          if (res.status === 401 || res.status === 403) { showLoginOverlay(); return {}; }
+          return res.json();
+        }
 
         let _users = [];
         async function fetchAllUsers() {
@@ -2042,9 +2112,31 @@
 
         // ── INIT ───────────────────────────────────────────────────
         window.addEventListener('DOMContentLoaded', () => {
-            loadDashboard();
+            // Press Enter on password field to submit
+            document.getElementById('al-pass').addEventListener('keydown', e => {
+              if (e.key === 'Enter') adminLogin();
+            });
+ 
+            if (!adminToken()) {
+                // No token — show login overlay immediately
+                showLoginOverlay();
+            } else {
+                // Has a token — verify it's still valid by hitting a protected endpoint
+                fetch(API + '/api/admin/stats', { headers: authHeaders() })
+                  .then(r => {
+                    if (r.status === 401 || r.status === 403) {
+                      localStorage.removeItem('adminToken');
+                      showLoginOverlay();
+                    } else {
+                      loadDashboard();
+                    }
+                  })
+                  .catch(() => showLoginOverlay());
+            }
             console.log('InternSkill Admin Panel loaded');
         });
+ 
+        
     </script>
 </body>
 </html>
